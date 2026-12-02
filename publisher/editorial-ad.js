@@ -20,7 +20,8 @@
   }});
 
   cmp.callbackQueue.push({CONSENT_MODE_DATA_READY() {
-    const granted = cmp.ConsentModePurposeStatusEnum?.CONSENT_MODE_PURPOSE_STATUS_GRANTED;
+    const statuses = cmp.ConsentModePurposeStatusEnum;
+    const granted = statuses?.CONSENT_MODE_PURPOSE_STATUS_GRANTED ?? statuses?.GRANTED;
     const status = cmp.getGoogleConsentModeValues?.();
     const allowed = typeof granted === 'number' && status &&
       status.adStoragePurposeConsentStatus === granted &&
