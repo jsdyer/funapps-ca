@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173a36">
+  <meta name="description" content="Draw to the button with the last stone. Play the daily curling challenge, practise solo, or pass the sheet between two players.">
+  <title>Last Rock Curling | FunApps</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="game.mjs"></script>
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64">
+<link rel="icon" href="favicon.png" type="image/png" sizes="96x96">
+<link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
+</head>
+<body>
+  <main>
+    <header>
+      <a href="/#arcade">← FunApps arcade</a>
+      <h1>Last Rock <em>Curling</em></h1>
+      <p>One stone left. Get closer to the centre of the rings than blue.</p>
+    </header>
+    <fieldset class="modes" aria-label="Game mode">
+      <legend class="sr">Game mode</legend>
+      <label><input type="radio" name="mode" value="daily" checked><span>Daily draw</span></label>
+      <label><input type="radio" name="mode" value="practice"><span>Practice</span></label>
+      <label><input type="radio" name="mode" value="duo"><span>Two players</span></label>
+    </fieldset>
+    <div class="play-area">
+      <section class="rink" aria-label="Curling sheet">
+        <div class="rink-top"><span id="sheet-name">Daily ice</span><span id="curl-note"></span></div>
+        <canvas id="sheet" width="488" height="700" role="img" aria-label="Curling sheet with two blue stones and your red stone."></canvas>
+      </section>
+      <section class="desk" aria-label="Shot controls">
+        <div class="desk-inner">
+          <h2 id="turn">Your last stone</h2>
+          <p id="status" role="status">Set your line and weight, then deliver.</p>
+          <p id="placement"></p>
+          <div id="settings">
+            <label class="range-label" for="aim">Aim <output id="aim-value" for="aim">Centre</output></label>
+            <input type="range" id="aim" min="-85" max="85" value="0">
+            <label class="range-label" for="weight">Weight <output id="weight-value" for="weight">50 · Draw</output></label>
+            <input type="range" id="weight" min="20" max="80" value="50">
+          </div>
+          <div class="actions">
+            <button id="deliver" type="button" class="primary">Deliver stone</button>
+            <button id="sweep" type="button" class="primary" aria-pressed="false" hidden>Sweep</button>
+            <button id="next" type="button" class="primary" hidden>Throw again</button>
+            <button id="share" type="button" hidden>Share result</button>
+          </div>
+          <p id="best" class="record" hidden></p>
+          <textarea id="copy-text" readonly aria-label="Result to copy" hidden></textarea>
+          <span id="share-status" role="status" class="record"></span>
+        </div>
+        <details>
+          <summary>How to play</summary>
+          <p>Aim the dashed line and use weight to choose how far your stone travels. On normal ice, a weight near 50 is a draw to the tee line. Fast ice carries farther and slow ice needs more weight. Account for the curl direction above the sheet.</p>
+          <p>During a shot, tap Sweep or press S to turn sweeping on and off. Sweeping takes the stone farther and straightens its path. You can bump the blue stones. A rock outside the rings cannot score.</p>
+          <p>In two-player mode you each throw once on the same starting layout. The closer red stone wins the end. Play two ends, with a different player going first each time. Ties split the end.</p>
+          <p>Every daily draw uses the same ice for everyone on that UTC date. Replay it as often as you like. Your daily best stays in this browser.</p>
+        </details>
+      </section>
+    </div>
+    <noscript>Enable JavaScript to throw a stone.</noscript>
+  </main>
+</body>
+</html>

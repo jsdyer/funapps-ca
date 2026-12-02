@@ -21,7 +21,29 @@ class CatalogueBuildTests(unittest.TestCase):
         self.assertIn("https://funapps.ca/packet-trace/", urls)
         self.assertTrue(all("netlify.app" not in url for url in urls))
         expected_play = sum(bool(game.get("include_play_url_in_sitemap")) for game in games)
-        self.assertEqual(len(games) + 2 + expected_play + len(build.lifestyle.routes(build.lifestyle.read("apps.json"))), len(urls))
+        self.assertEqual(len(games) + 3 + len(build.INFO_PAGES) + expected_play + len(build.lifestyle.routes(build.lifestyle.read("apps.json"))), len(urls))
+
+    def test_verification_and_editorial_ads_are_enabled_separately(self):
+        publisher = build.publisher
+        options = {"ADSENSE_PUBLISHER_ID": "ca-pub-1111222233334444"}
+        with patch.dict("os.environ", {}, clear=True):
+            self.assertEqual(publisher.verification(publisher.settings()), "")
+            self.assertEqual(publisher.article_placement(publisher.settings()), "")
+        with patch.dict("os.environ", options, clear=True):
+            self.assertIn("ca-pub-1111222233334444", publisher.verification(publisher.settings()))
+            self.assertEqual(publisher.article_placement(publisher.settings()), "")
+        with patch.dict("os.environ", {**options, "ADSENSE_ARTICLE_SLOT": "1234567890"}, clear=True):
+            with self.assertRaises(ValueError):
+                publisher.settings()
+        options.update(ADSENSE_ARTICLE_SLOT="1234567890", ADSENSE_CMP="google-privacy-messaging")
+        with patch.dict("os.environ", options, clear=True):
+            self.assertIn('data-ad-slot="1234567890"', publisher.article_placement(publisher.settings()))
+        with patch.dict("os.environ", {**options, "CONTEXT": "deploy-preview"}, clear=True):
+            self.assertEqual(publisher.settings(), publisher.Adsense())
+        for invalid in ["pub-0000000000000000", 'pub-1234"><script>', "ca-"]:
+            with self.subTest(invalid=invalid), patch.dict("os.environ", {"ADSENSE_PUBLISHER_ID": invalid}, clear=True):
+                with self.assertRaises(ValueError):
+                    publisher.settings()
 
     def test_analytics_requires_an_explicit_public_site(self):
         with patch.dict("os.environ", {}, clear=True):

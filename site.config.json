@@ -4,22 +4,41 @@
   "description": "Play Canadian browser games, find a short outing in Halifax or Langley, and pick a game or gift priced in Canadian dollars.",
   "games": [
     {
+      "slug": "last-rock-curling",
+      "name": "Last Rock Curling",
+      "url": "https://funapps.ca/play/last-rock-curling/",
+      "description": "You have the last stone. Set your line and weight, sweep around a guard and outdraw blue. Play the daily draw or pass the sheet between two players.",
+      "category": "Tabletop & puzzles",
+      "icon": "🥌",
+      "color": "#b4d2c9",
+      "controls": [
+        "Use the aim and weight sliders, then deliver. Tap Sweep or press S during the shot to carry farther with less curl.",
+        "Beat the closest blue stone in the daily and practice draws. In a two-player match, take turns on identical ice and play two ends."
+      ],
+      "local_bundle": true,
+      "include_play_url_in_sitemap": true,
+      "play_updated_at": "2026-12-01",
+      "detail_updated_at": "2026-12-01",
+      "featured": true
+    },
+    {
       "slug": "crokinole-night",
       "name": "Crokinole Night",
       "url": "https://funapps.ca/play/crokinole-night/",
-      "description": "Pass one board between two players. Flick discs around eight pegs, bank a centre-hole 20, or knock your opponent into the ditch.",
+      "description": "Flick discs around eight pegs on a shared board, or take six solo shots at targets that get smaller each round.",
       "category": "Tabletop & puzzles",
       "icon": "🔴",
       "color": "#d9bd91",
       "controls": [
-        "Choose a starting position, aim and strength with the sliders. Press Flick disc.",
-        "Pass the screen after each shot. Each player gets six discs. Discs left on the board score by ring."
+        "Drag the starting disc toward your target and lift to flick. A longer drag adds power. You can also use the position, aim and strength sliders and the Flick disc button.",
+        "In Two players, pass the screen after each shot. Each player gets six discs. Land in the centre hole for 20 or score by ring.",
+        "Choose Solo targets for a six-shot drill. The last shot is for the centre hole. Your best score stays in this browser."
       ],
       "featured": true,
       "local_bundle": true,
       "include_play_url_in_sitemap": true,
-      "play_updated_at": "2026-11-26",
-      "detail_updated_at": "2026-11-26"
+      "play_updated_at": "2026-12-01",
+      "detail_updated_at": "2026-12-01"
     },
     {
       "slug": "rideau-lockmaster",
@@ -36,7 +55,7 @@
       "featured": true,
       "local_bundle": true,
       "include_play_url_in_sitemap": true,
-      "play_updated_at": "2026-11-26",
+      "play_updated_at": "2026-12-01",
       "detail_updated_at": "2026-11-26"
     },
     {
@@ -54,7 +73,7 @@
       "featured": true,
       "local_bundle": true,
       "include_play_url_in_sitemap": true,
-      "play_updated_at": "2026-11-26",
+      "play_updated_at": "2026-12-01",
       "detail_updated_at": "2026-11-26"
     },
     {
@@ -868,12 +887,13 @@
       "color": "#a6ccdc",
       "audited_at": "2026-11-26",
       "release_layout": "original-static",
-      "play_updated_at": "2026-11-26",
+      "play_updated_at": "2026-12-01",
       "controls": [
         "Start the flight and drag, move the mouse or use the arrows to steer into the test rings.",
-        "Keep clear of gulls, red tape and missiles as the test programme advances."
+        "Keep clear of gulls, red tape and missiles as the test programme advances.",
+        "Use Pause or press P to stop and resume. M toggles sound. The reduced-effects option is available in the opening and pause menus."
       ],
-      "detail_updated_at": "2026-11-26"
+      "detail_updated_at": "2026-12-01"
     },
     {
       "slug": "loonie-meltdown",
@@ -1030,5 +1050,6 @@
     }
   ],
   "updated_at": "2026-11-26",
-  "game_pages_updated_at": "2026-11-26"
+  "game_pages_updated_at": "2026-11-26",
+  "homepage_updated_at": "2026-12-01"
 }

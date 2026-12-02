@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://rip.funapps.ca/sitemap.xml
+Sitemap: https://loquacious-kashata-3d2d49.netlify.app/sitemap.xml

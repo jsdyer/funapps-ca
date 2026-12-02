@@ -132,6 +132,6 @@ def publish(dist, base, page_head, apps):
 <p class="source-note" id="source-note">{escape(note)}</p>{summary}<p id="count" role="status"></p>
 <div class="results">{cards}</div><p id="no-results" hidden>No matches for these choices. Try another filter or reset.</p>
 <script type="application/json" id="app-state">{json.dumps(state)}</script>
-<footer class="app-footer"><a href="/games/{app['related_game']['slug']}/">Try {escape(app['related_game']['name'])}</a><a href="/">FunApps home</a><a href="/#{heading.lower().replace(" ","-")}">More ways to {heading.lower()}</a></footer></main></body></html>'''
+<footer class="app-footer"><a href="/games/{app['related_game']['slug']}/">Try {escape(app['related_game']['name'])}</a><a href="/">FunApps home</a><a href="/#{heading.lower().replace(" ","-")}">More ways to {heading.lower()}</a><a href="/privacy/">Privacy</a><a href="/contact/">About &amp; contact</a></footer></main></body></html>'''
             (destination / "index.html").write_text(head + markup)
         apply_favicons(slug, root)

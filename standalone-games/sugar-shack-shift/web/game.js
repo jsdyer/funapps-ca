@@ -24,6 +24,7 @@
   }
   function update(note){
     const done=turn>=12;$('day').textContent=done?'Shift complete':'Turn '+(turn+1)+' of 12';
+    $('density').setAttribute('aria-valuenow', syrup);
     $('reading').textContent=syrup+'/100';$('needle').style.left='calc('+Math.min(100,syrup)+'% - 2px)';
     $('tally').textContent=bottles+' bottled · '+points+' points';$('forecast').textContent=done?'The sugarhouse is closed.':'Next boil: '+weather[winds[turn]]+'. Heat '+heat+'/12. '+logs+' logs left.';
     $('stoke').disabled=done||logs===0;$('simmer').disabled=done;$('draw').disabled=done;

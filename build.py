@@ -4,7 +4,7 @@
 import html
 import os
 from uuid import UUID
-from scripts import lifestyle
+from scripts import lifestyle, publisher
 from scripts.game_favicons import apply_favicons
 from datetime import date
 import json
@@ -25,6 +25,10 @@ PUBLIC_FILES = (
 PACKET_FILES = ("index.html", "app.js", "styles.css", "engine.js", "scene.js")
 BLACK_FRIDAY_PATH = "/articles/avro-arrow-black-friday/"
 BLACK_FRIDAY_PUBLISHED = "2026-11-26"
+INFO_PAGES = {
+    "privacy": ("Privacy at FunApps", "How FunApps handles browser saves, hosting, analytics and advertising."),
+    "contact": ("About & contact", "Meet the developer behind FunApps and get in touch about a game, correction or collaboration."),
+}
 
 
 def esc(value):
@@ -118,10 +122,10 @@ def game_card(game):
 </article>'''
 
 
-def page_head(title, description, canonical, data=None):
+def page_head(title, description, canonical, data=None, *, analytics=True):
     return f'''<!doctype html>
 <html lang="en-CA"><head>
-<meta charset="utf-8">{analytics_tag()}<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">{analytics_tag() if analytics else ""}<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title><meta name="description" content="{esc(description)}">
 <link rel="canonical" href="{esc(canonical)}"><meta name="theme-color" content="#253f36">
 <meta property="og:type" content="website"><meta property="og:title" content="{esc(title)}">
@@ -172,11 +176,11 @@ def detail_page(config, game, games, apps=()):
 <div class="detail-art" style="--card-color: {game['color']}" aria-hidden="true"><img src="/icons/{game['slug']}.png" alt="" width="128" height="128"><span class="detail-art-label">A little time, well wasted.</span></div>
 </section>{controls}
 <section class="detail-related" aria-labelledby="more-title"><p class="eyebrow">Keep the good time going</p><h2 id="more-title">One more round?</h2><div class="arcade-grid">{''.join(game_card(other) for other in related)}</div></section>
-</main><footer class="detail-footer"><a href="/">Back to all FunApps</a><span>Small games. Good company.</span><a href="https://coolcode.ca/">Explore CoolCode</a></footer>
+</main><footer class="detail-footer"><a href="/">Back to all FunApps</a><a href="/privacy/">Privacy</a><a href="/contact/">About &amp; contact</a><a href="https://coolcode.ca/">Explore CoolCode</a></footer>
 </body></html>'''
 
 
-def black_friday_page(base, games):
+def black_friday_page(base, games, ads=None):
     canonical = base + BLACK_FRIDAY_PATH
     headline = "Canada’s other Black Friday: the day the Avro Arrow was cancelled"
     description = "Discover Canada’s aviation Black Friday on February 20, 1959, how it differs from retail Black Friday and Cyber Monday, and play the free Avro Arrow game."
@@ -192,6 +196,7 @@ def black_friday_page(base, games):
     head = head.replace('property="og:type" content="website"', 'property="og:type" content="article"')
     head = head.replace("</head>", f'<meta property="article:published_time" content="{BLACK_FRIDAY_PUBLISHED}">\n</head>')
     body = (ROOT / "articles" / "avro-arrow-black-friday.html").read_text(encoding="utf-8")
+    body = body.replace("<!-- ARTICLE_AD -->", publisher.article_placement(ads or publisher.Adsense()))
     return head + body.replace("<!-- ARROW_PLAY_URL -->", esc(arrow["url"]))
 
 
@@ -199,6 +204,7 @@ def sitemap_urls(config, games, apps=None):
     base = config["base_url"].rstrip("/")
     host = urlsplit(base).hostname
     urls = [base + "/"] + [base + detail_path(game) for game in games] + [base + "/packet-trace/", base + BLACK_FRIDAY_PATH]
+    urls.extend(f"{base}/{slug}/" for slug in INFO_PAGES)
     if apps is None:
         apps = lifestyle.read("apps.json")
     urls.extend(base + path for path in lifestyle.routes(apps))
@@ -222,6 +228,7 @@ def build():
             bundle = ROOT / "standalone-games" / game["slug"] / "web"
             if not (bundle / "index.html").is_file():
                 raise ValueError(f"{game['slug']}: missing web/index.html; build the game first")
+    ads = publisher.settings()
     source = (ROOT / "index.html").read_text()
     markers = ("<!-- STRUCTURED_DATA -->", "<!-- GAME_COUNT -->", "<!-- CATALOGUE_START -->", "<!-- CATALOGUE_END -->")
     for marker in markers:
@@ -238,6 +245,7 @@ def build():
     source = source.replace("<!-- STRUCTURED_DATA -->", '<script type="application/ld+json">' + json_ld(data) + '</script>')
     source = source.replace("<!-- APP_SHELVES -->", lifestyle.home_sections(apps))
     source = source.replace("<!-- ANALYTICS -->", analytics_tag())
+    source = source.replace("<!-- PUBLISHER_VERIFICATION -->", publisher.verification(ads))
     source = source.replace("<!-- GAME_COUNT -->", str(len(games)))
     source = re.sub(r"<!-- CATALOGUE_START -->.*?<!-- CATALOGUE_END -->",
                     lambda _: '<div class="arcade-grid" id="arcade-grid">\n' + "\n".join(game_card(game) for game in games) + '\n</div>',
@@ -247,6 +255,19 @@ def build():
         shutil.rmtree(DIST)
     DIST.mkdir()
     (DIST / "index.html").write_text(source)
+    if ads.publisher:
+        (DIST / "ads.txt").write_text(f"google.com, {ads.publisher}, DIRECT, f08c47fec0942fa0\n")
+    if ads.article_slot:
+        shutil.copy2(ROOT / "publisher" / "editorial-ad.js", DIST / "editorial-ad.js")
+    for slug, (title, description) in INFO_PAGES.items():
+        destination = DIST / slug
+        destination.mkdir()
+        body = (ROOT / "publisher" / (slug + ".html")).read_text(encoding="utf-8")
+        if slug == "privacy":
+            body = publisher.privacy_body(body, bool(analytics_tag()), ads)
+        head = page_head(title + " | FunApps", description, f"{base}/{slug}/", analytics=False)
+        footer = '<footer class="detail-footer"><a href="/">FunApps home</a><a href="/privacy/">Privacy</a><a href="/contact/">About &amp; contact</a></footer>'
+        (destination / "index.html").write_text(head + body + footer + "</body></html>", encoding="utf-8")
     for name in PUBLIC_FILES:
         shutil.copy2(ROOT / name, DIST / name)
     icons = DIST / "icons"
@@ -276,7 +297,7 @@ def build():
             (play_dir / "index.html").write_text(page)
     story = DIST / BLACK_FRIDAY_PATH.strip("/")
     story.mkdir(parents=True)
-    (story / "index.html").write_text(black_friday_page(base, games), encoding="utf-8")
+    (story / "index.html").write_text(black_friday_page(base, games, ads), encoding="utf-8")
     lifestyle.publish(DIST, base, page_head, apps)
     app_urls = {base + path for path in lifestyle.routes(apps)}
     ET.register_namespace("", "http://www.sitemaps.org/schemas/sitemap/0.9")
@@ -284,7 +305,9 @@ def build():
     for url in sitemap_urls(config, games):
         element = ET.SubElement(sitemap, "url")
         ET.SubElement(element, "loc").text = url
-        modified = config.get("updated_at") if url in (base + "/", base + "/packet-trace/") else None
+        modified = config.get("updated_at") if url == base + "/packet-trace/" else None
+        if url == base + "/":
+            modified = config.get("homepage_updated_at", config.get("updated_at"))
         if url == base + BLACK_FRIDAY_PATH:
             modified = BLACK_FRIDAY_PUBLISHED
         if url in app_urls:
