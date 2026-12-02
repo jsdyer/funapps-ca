@@ -7,6 +7,12 @@
 .detail-copy h1 {font-size:clamp(42px,6vw,82px);font-family:Georgia,serif;font-weight:400;line-height:1.06;margin:20px 0 24px;letter-spacing:-2px;}
 .detail-description {font-size:20px;line-height:1.7;max-width:560px;color:var(--muted);}
 .detail-play {display:inline-flex;margin-top:14px;gap:20px;align-items:center;font-size:16px;}
+.guide-actions {display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:14px;}
+.guide-actions .detail-play {margin:0;}
+.guide-actions button {min-height:44px;padding:10px 14px;border:1px solid var(--ink);border-radius:5px;background:transparent;color:var(--ink);font-weight:700;cursor:pointer;}
+.guide-actions [role=status]:not(:empty),.guide-actions textarea {width:100%;max-width:36rem;}
+.guide-actions [role=status] {font-size:.88rem;}
+.guide-actions textarea {padding:.5rem;font:inherit;}
 .detail-note {font-size:14px;color:var(--muted);margin-top:16px;}
 .detail-art {min-height:350px;border-radius:12px;background:var(--card-color);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:32px;overflow:hidden;position:relative;border:1px solid #253f361a;}
 .detail-art > img {border-radius:18px;filter:drop-shadow(0 9px 0 #253f3614);}

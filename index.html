@@ -7,11 +7,13 @@
   <meta name="description" content="Play Canadian browser games, find a short outing in Halifax or Langley, and pick a game or gift priced in Canadian dollars.">
   <title>FunApps — Canadian Games, Local Outings &amp; Small Finds</title>
   <link rel="canonical" href="https://funapps.ca/">
-  <meta property="og:title" content="FunApps — Small games. Big detours.">
+  <meta property="og:title" content="FunApps — The Harbour Arcade">
   <meta property="og:description" content="Play Canadian browser games, find a short outing in Halifax or Langley, and pick a game or gift priced in Canadian dollars.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://funapps.ca/">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://funapps.ca/art/maritime-harbour.webp">
+  <meta property="og:image:alt" content="An illustrated Atlantic Canadian harbour">
+  <meta name="twitter:card" content="summary_large_image">
   <!-- STRUCTURED_DATA -->
   <!-- ANALYTICS -->
   <!-- PUBLISHER_VERIFICATION -->
@@ -36,49 +38,35 @@
   <script src="app.js" defer></script>
   <script src="catalogue.js" defer></script>
 </head>
-<body>
+<body class="home-page">
 <a class="skip-link" href="#arcade">Skip to games</a>
 <header class="site-header">
   <a class="brand" href="#top" aria-label="funapps.ca home"><span class="brand-mark" aria-hidden="true">✳</span> funapps<span>.ca</span></a>
   <nav aria-label="Main navigation"><a href="#arcade">Play</a><a href="#go-out">Go out</a><a href="#find-a-deal">Find a deal</a><a href="#games">Little breaks</a></nav>
 </header>
 <main id="top">
-  <section class="hero" aria-labelledby="hero-title">
-    <div class="hero-copy">
-      <div class="eyebrow"><span class="tiny-sun">✳</span> A LITTLE CORNER OF THE INTERNET <span class="eyebrow-line"></span> MADE IN CANADA</div>
-      <h1 id="hero-title">Small games.<br><em>Big detours.</em></h1>
-      <p>Flick a crokinole disc, take the scenic route around Halifax or Langley, or find a game for under $15 CAD.</p>
-      <div class="hero-actions"><a class="button button-dark" data-umami-event="game-launch" data-umami-event-game="last-rock-curling" href="/play/last-rock-curling/">Play Last Rock Curling</a><a class="text-button" href="#arcade">Browse all games</a></div>
-      <div class="hero-foot"><span>✳ &nbsp; MADE FOR YOUR IN-BETWEEN MOMENTS</span><span>YOUR NEXT GOOD DISTRACTION</span></div>
-    </div>
-    <div class="hero-art" aria-label="Illustration of a lakeside sunset, mountains and trees" role="img">
-      <svg viewBox="0 0 620 620" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <defs><clipPath id="scene"><rect x="26" y="25" width="568" height="568" rx="285"/></clipPath></defs>
-        <circle cx="310" cy="309" r="284" fill="#e9a97f"/>
-        <g clip-path="url(#scene)">
-          <path fill="#efc18f" d="M0 0h620v289H0z"/><circle cx="341" cy="212" r="79" fill="#f9df99"/>
-          <path fill="#aa6a67" d="M-20 352 144 158l81 95 53-65 175 175z"/><path fill="#d18d79" d="m81 354 183-205 201 205z"/><path fill="#f0c59f" d="m264 149 43 44-24-9-18 12-19-9-22 10z"/>
-          <path fill="#6c8d80" d="M-20 357c124-47 221-48 322 0 100-61 219-48 338 5v100H-20z"/>
-          <path fill="#8ab3a4" d="M-20 397c129-31 221-20 319 0s218 12 341-4v240H-20z"/>
-          <path d="M158 447h241M264 471h166M109 495h216M347 511h118" stroke="#d8d9af" stroke-width="5" stroke-linecap="round" opacity=".8"/>
-          <path fill="#274d43" d="M-30 469c106-27 161-19 236 27 57 34 98 87 150 145H-30z"/>
-          <path fill="#385e4d" d="M650 436c-94-18-164 14-224 74-50 50-74 83-100 130h324z"/>
-          <g fill="#294c3e"><path d="M75 436V302l-47 81h22l-33 47h34l-27 33h78l-23-33h26l-27-47h19z"/><path d="M544 453V280l-59 100h27l-44 65h41l-34 42h113l-32-42h35l-37-65h24z"/><path d="M456 497V384l-38 63h20l-27 40h25l-21 27h74l-20-27h23l-24-40h18z"/></g>
-          <path d="M254 431q38 29 78 0h-78z" fill="#b75548"/><path d="m290 423 20-27" stroke="#f8e5bb" stroke-width="5" stroke-linecap="round"/>
-        </g>
-        <circle cx="310" cy="309" r="284" fill="none" stroke="#304c3f" stroke-width="3"/>
-        <g fill="#304c3f"><path d="m87 94 4-13 4 13 13 4-13 4-4 13-4-13-13-4z"/><path d="m516 120 3-9 3 9 9 3-9 3-3 9-3-9-9-3z"/></g>
-      </svg>
-      <div class="art-stamp"><span>COME ON</span><strong>IN.</strong><span>✦ PLAY A WHILE ✦</span></div>
-      <span class="art-caption">A CANADIAN KIND OF PLAY.</span>
+  <section class="harbour" aria-labelledby="hero-title">
+    <div class="harbour-inner">
+      <div class="harbour-copy">
+        <h1 id="hero-title">The harbour<br><em>arcade.</em></h1>
+        <p>Canadian browser games with a little East Coast charm. Take the last shot on today’s curling ice or find a new favourite.</p>
+        <a class="curling-launch" data-umami-event="game-launch" data-umami-event-game="last-rock-curling" data-umami-event-source="hero" href="/play/last-rock-curling/">
+          <img src="/icons/last-rock-curling.png" width="46" height="46" alt="">
+          <span>Play Last Rock Curling</span><span class="launch-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="harbour-browse" href="#arcade">Browse all games</a>
+      </div>
+      <img class="harbour-print" src="/art/maritime-harbour.webp"
+        srcset="/art/maritime-harbour-small.webp 720w, /art/maritime-harbour.webp 1440w"
+        sizes="(max-width: 720px) 90vw, (max-width: 1450px) 52vw, 796px"
+        width="1440" height="960" fetchpriority="high" alt="A red lobster boat beside fishing sheds, with gulls and a lighthouse across the harbour">
     </div>
   </section>
-  <div class="ticker" aria-hidden="true"><span>TAKE A BREAK</span> ✳ <span>PLAY A LITTLE</span> ✳ <span>STAY CURIOUS</span> ✳ <span>TAKE A BREAK</span> ✳ <span>PLAY A LITTLE</span> ✳ <span>STAY CURIOUS</span> ✳</div>
   <!-- APP_SHELVES -->
   <section class="arcade-section" id="arcade" aria-labelledby="arcade-title">
     <div class="section-head"><div><div class="eyebrow"><span class="tiny-sun">✳</span> THE FUNAPPS ARCADE</div><h2 id="arcade-title">The Canadian <em>arcade.</em></h2></div><div class="section-intro"><p>Throw the last stone, work a canal lock, or serve the next donair. <strong><!-- GAME_COUNT --> games</strong> to get happily sidetracked.</p></div></div>
     <div class="catalogue-controls" hidden><label>Find a game<input id="arcade-search" type="search" placeholder="Mountains, Québec, boats…" autocomplete="off"></label><label>Your kind of fun<select id="arcade-category"><option value="all">All games</option></select></label><button id="arcade-reset" type="button">Reset</button></div>
-    <p id="arcade-count" class="collection-count" role="status" aria-live="polite"></p>
+    <p id="arcade-count" class="collection-count" role="status"></p>
     <!-- CATALOGUE_START -->
     <p>The arcade catalogue is generated when the site builds.</p>
     <!-- CATALOGUE_END -->
@@ -87,7 +75,7 @@
   <section class="next-section" id="canadian-stories" aria-labelledby="stories-title"><div><div class="eyebrow"><span class="tiny-sun">✳</span> A CANADIAN CURIOSITY</div><h2 id="stories-title">Canada’s other <em>Black Friday.</em></h2><p>Before Black Friday became a familiar shopping tradition, Canada’s Avro Arrow programme came to an abrupt end on February 20, 1959. Discover the history, the surprising coincidence and the origins of Cyber Monday.</p><p><a class="button button-dark" href="/articles/avro-arrow-black-friday/">Read the story</a></p></div><span class="next-mark" aria-hidden="true">✳</span></section>
   <section class="games-section" id="games" aria-labelledby="games-heading">
     <div class="section-head"><div><div class="eyebrow"><span class="tiny-sun">✳</span> YOUR LITTLE FUN BREAK</div><h2 id="games-heading">Or take the <em>scenic route.</em></h2></div><div class="section-intro"><p>Quizzes, puzzles and creative escapes that open right here. Save a favourite or leave it to chance.</p><button class="text-button" id="surprise" type="button">Surprise me</button></div></div>
-    <div class="game-tools" aria-label="Explore the collection">
+    <div class="game-tools">
       <div class="filters" role="group" aria-label="Filter activities"><button type="button" class="filter-button active" data-filter="all" aria-pressed="true">All activities</button><button type="button" class="filter-button" data-filter="puzzles" aria-pressed="false">Puzzles & games</button><button type="button" class="filter-button" data-filter="explore" aria-pressed="false">Explore & create</button><button type="button" class="filter-button" data-filter="favorites" aria-pressed="false">Saved <span aria-hidden="true">♥</span></button></div>
       <p class="filter-note" id="filter-note" aria-live="polite"></p>
     </div>

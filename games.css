@@ -4,7 +4,7 @@
 .fg-title { color: #273f35; font: 700 clamp(2rem, 4vw, 3rem)/1.05 Georgia, serif; letter-spacing: -.035em; margin: 0 0 .75rem; }
 .fg-intro, .fg-copy { color: #52645a; font-size: 1rem; line-height: 1.6; max-width: 42rem; margin: 0; }
 .fg-panel { background: #f7f4eb; border: 1px solid #dddccf; border-radius: 1rem; padding: clamp(1rem, 4vw, 1.75rem); }
-.fg-counter { color: #66766b; font: 700 .75rem/1.4 ui-monospace, monospace; letter-spacing: .04em; margin: 0 0 1rem; }
+.fg-counter { color: #526257; font: 700 .75rem/1.4 ui-monospace, monospace; letter-spacing: .04em; margin: 0 0 1rem; }
 .fg-question { color: #273f35; font: 700 clamp(1.2rem, 3vw, 1.6rem)/1.3 Georgia, serif; margin: 0 0 1.2rem; }
 .fg-choices { display: grid; gap: .6rem; }
 .fg-button, .fg-choice, .fg-card, .fg-square, .fg-link { font: inherit; cursor: pointer; }
@@ -36,6 +36,6 @@
 .fg-square { background: #fffaf0; border: 1px solid #d8d8c7; border-radius: .7rem; color: #314a39; font-size: clamp(.72rem, 2vw, .9rem); font-weight: 700; min-height: 98px; padding: .6rem; }
 .fg-square:hover { border-color: #789780; }
 .fg-square.is-selected { background: #d9ead9; border-color: #6b9871; box-shadow: inset 0 0 0 2px #6b9871; }
-.fg-button:focus-visible, .fg-choice:focus-visible, .fg-card:focus-visible, .fg-square:focus-visible, .fg-link:focus-visible, .fg-input:focus-visible { outline: 3px solid #d8744d; outline-offset: 3px; }
+.fg-button:focus-visible, .fg-choice:focus-visible, .fg-card:focus-visible, .fg-square:focus-visible, .fg-link:focus-visible, .fg-input:focus-visible { outline: 3px solid #934d39; outline-offset: 3px; }
 [hidden] { display: none !important; }
 @media (max-width: 450px) { .fg-memory { gap: .4rem; } .fg-bingo { gap: .35rem; } .fg-square { min-height: 88px; } }

@@ -17,8 +17,8 @@
       ],
       "local_bundle": true,
       "include_play_url_in_sitemap": true,
-      "play_updated_at": "2026-12-01",
-      "detail_updated_at": "2026-12-01",
+      "play_updated_at": "2026-12-02",
+      "detail_updated_at": "2026-12-02",
       "featured": true
     },
     {
@@ -1051,5 +1051,5 @@
   ],
   "updated_at": "2026-11-26",
   "game_pages_updated_at": "2026-11-26",
-  "homepage_updated_at": "2026-12-01"
+  "homepage_updated_at": "2026-12-02"
 }

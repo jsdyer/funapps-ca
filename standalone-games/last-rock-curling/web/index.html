@@ -6,7 +6,20 @@
   <meta name="theme-color" content="#173a36">
   <meta name="description" content="Draw to the button with the last stone. Play the daily curling challenge, practise solo, or pass the sheet between two players.">
   <title>Last Rock Curling | FunApps</title>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="FunApps">
+  <meta property="og:title" content="Last Rock Curling">
+  <meta property="og:description" content="One stone left. Can you beat blue? Play the daily draw, practise, or pass the sheet between two players.">
+  <meta property="og:url" content="https://funapps.ca/play/last-rock-curling/">
+  <meta property="og:image" content="https://funapps.ca/previews/last-rock-curling.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Last Rock Curling with two blue stones on the sheet and a shot aimed at the button.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://funapps.ca/previews/last-rock-curling.jpg">
+  <meta name="twitter:image:alt" content="Last Rock Curling with two blue stones on the sheet and a shot aimed at the button.">
   <link rel="stylesheet" href="style.css">
+  <!-- OPTIONAL_GAME_ANALYTICS -->
   <script type="module" src="game.mjs"></script>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64">
 <link rel="icon" href="favicon.png" type="image/png" sizes="96x96">
@@ -15,16 +28,23 @@
 <body>
   <main>
     <header>
-      <a href="/#arcade">← FunApps arcade</a>
+      <div class="game-links">
+        <a href="/#arcade">← FunApps arcade</a>
+        <button type="button" id="share-game" hidden>Share game</button>
+      </div>
       <h1>Last Rock <em>Curling</em></h1>
-      <p>One stone left. Get closer to the centre of the rings than blue.</p>
+      <p>Get closer to the centre than blue.</p>
     </header>
-    <fieldset class="modes" aria-label="Game mode">
+    <fieldset class="modes">
       <legend class="sr">Game mode</legend>
       <label><input type="radio" name="mode" value="daily" checked><span>Daily draw</span></label>
       <label><input type="radio" name="mode" value="practice"><span>Practice</span></label>
       <label><input type="radio" name="mode" value="duo"><span>Two players</span></label>
     </fieldset>
+    <div class="game-share-feedback">
+      <span id="game-share-status" role="status" class="record"></span>
+      <textarea id="game-copy" readonly aria-label="Game link to copy" hidden></textarea>
+    </div>
     <div class="play-area">
       <section class="rink" aria-label="Curling sheet">
         <div class="rink-top"><span id="sheet-name">Daily ice</span><span id="curl-note"></span></div>
@@ -53,8 +73,8 @@
         </div>
         <details>
           <summary>How to play</summary>
-          <p>Aim the dashed line and use weight to choose how far your stone travels. On normal ice, a weight near 50 is a draw to the tee line. Fast ice carries farther and slow ice needs more weight. Account for the curl direction above the sheet.</p>
-          <p>During a shot, tap Sweep or press S to turn sweeping on and off. Sweeping takes the stone farther and straightens its path. You can bump the blue stones. A rock outside the rings cannot score.</p>
+          <p>Aim the dashed line and use weight to choose how far your stone travels. On normal ice, a weight near 50 is a draw to the tee line. Fast ice carries farther and slow ice needs more weight. The stone positions and Aim use the same scale. Account for the curl direction above the sheet.</p>
+          <p>During a shot, use the Sweep button to turn sweeping on and off. When the button has keyboard focus, you can also press S. Sweeping takes the stone farther and straightens its path. You can bump the blue stones. A rock outside the rings cannot score.</p>
           <p>In two-player mode you each throw once on the same starting layout. The closer red stone wins the end. Play two ends, with a different player going first each time. Ties split the end.</p>
           <p>Every daily draw uses the same ice for everyone on that UTC date. Replay it as often as you like. Your daily best stays in this browser.</p>
         </details>

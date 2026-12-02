@@ -177,7 +177,19 @@ The hub builds the four apps under `/apps/` from `lifestyle/`. Outdoor plans inc
 
 Game Night requests Canadian prices for the titles in `lifestyle/store-games.json` through the Netlify function `game-prices`. The response is cached at the edge for 30 minutes. The app can use its committed snapshot for up to 24 hours if the store is unavailable. After that, it labels suggestions as unpriced. Both the store request and the four apps work without private API keys. Run `netlify dev` to exercise the function locally or serve `dist/` to check the static fallback.
 
-To activate Umami for the hub, add `UMAMI_SCRIPT_URL` and `UMAMI_WEBSITE_ID` to the Netlify project's build environment and rebuild. Both values are public fields from the site's Umami tracking snippet. Supply both together. The hub tracks pageviews, arcade launches, activity opens and saves, and outbound deal clicks. Standalone Netlify projects keep their own deployment settings.
+Umami is optional. With `UMAMI_SCRIPT_URL` and `UMAMI_WEBSITE_ID` unset, the build leaves out the tracker and sends no Umami events. The site's public tracking snippet supplies both settings if the publisher chooses to enable it. Configured pages respect Do Not Track. Standalone Netlify projects keep their own deployment settings.
+
+With Umami enabled, page views, activity opens and saves, and outbound deal clicks supplement these game events:
+
+| Event | When it fires | Event fields |
+| --- | --- | --- |
+| `game-launch` | A visitor follows a Play link on the hub or a guide. | Game slug and button location (`hero`, `arcade`, `guide`, or `related`). |
+| `game-share` | A guide or curling share action opens native sharing, copies to the clipboard or displays a manual copy field. Dismissing native sharing records no event. | Game slug, source (`guide`, `play`, or `result`), method (`native`, `clipboard`, or `manual`), and mode for curling. A manual event counts the field being offered. No method confirms a recipient opened the link. |
+| `curling-start` / `curling-finish` | First delivery and final measurement of a daily or practice draw or a two-player match. Each replay is a new round. | Mode (`daily`, `practice`, or `duo`). |
+
+Sharing also works with analytics off. Shared daily links retain the ice date in UTC. Practice and two-player links open a fresh game in the selected mode. The share and curling events omit result text, scores, clipboard contents, recipients and player identifiers.
+
+Game guides publish Open Graph and Twitter Card previews. The build uses a game's 1200 × 630 `og.jpg` or `og.png` in its `web/` or `project/public/` directory when available, and its 256 × 256 source icon for a square card otherwise. The direct curling page and its guide use the same preview of the sheet.
 
 ## Publisher and advertising settings
 

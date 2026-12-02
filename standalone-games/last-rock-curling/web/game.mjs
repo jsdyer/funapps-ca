@@ -1,8 +1,10 @@
 import { ice, stepTime, dailyDate, layout, deliver, advance, measure, compareDistances } from './ice.mjs';
 import { paintSheet, sideways } from './rink.mjs';
+import { shareGame, trackInteraction } from './share.mjs';
 
 const el = id => document.getElementById(id);
-const day = dailyDate(new URLSearchParams(location.search).get('day'));
+const params = new URLSearchParams(location.search);
+const day = dailyDate(params.get('day'));
 const aim = el('aim'), weight = el('weight'), canvas = el('sheet');
 const controls = document.querySelectorAll('input[name=mode]');
 let mode, board, phase, sweeping, end, shooter, scores, firstDistance, lastResult, shareMessage;
@@ -22,8 +24,9 @@ function rocksDescription() {
   const position = rock => {
     const lateral = Math.round(rock.x - ice.centre);
     const depth = Math.round(ice.tee - rock.y);
-    return (Math.abs(lateral) < 5 ? 'on centre' : (sideways() ? (lateral < 0 ? 'below centre' : 'above centre') : direction(lateral) + ' of centre')) +
-      (Math.abs(depth) < 5 ? ' on the tee line' : depth < 0 ? ' in front of the tee' : ' behind the tee');
+    const across = lateral === 0 ? 'on centre' : Math.abs(lateral) + ' ' + direction(lateral) + ' from centre';
+    const along = depth === 0 ? 'on the tee' : Math.abs(depth) + (depth < 0 ? ' in front of the tee' : ' behind the tee');
+    return across + ', ' + along;
   };
   return 'Blue sits ' + position(board.rocks[0]) + '. Its guard is ' + position(board.rocks[1]) + '.';
 }
@@ -75,6 +78,9 @@ function prepare(focus = false) {
   el('deliver').hidden = el('settings').hidden = false;
   el('sweep').hidden = el('next').hidden = el('share').hidden = el('copy-text').hidden = true;
   el('share-status').textContent = '';
+  el('game-share-status').textContent = '';
+  el('game-copy').hidden = true;
+  el('share-game').textContent = mode === 'daily' ? 'Share daily draw' : 'Share game';
   refreshBest();
   draw();
   if (focus) el('deliver').focus({preventScroll: true});
@@ -95,6 +101,7 @@ function finish() {
   lastResult = measure(board);
   const {distance, won, tied} = lastResult;
   const shotText = Number.isFinite(distance) ? 'Your stone finished ' + distance + ' cm from the button.' : 'Your stone finished outside the house.';
+  const wasSweeping = document.activeElement === el('sweep');
   el('sweep').hidden = true;
   el('next').hidden = false;
   if (mode === 'duo') {
@@ -130,8 +137,11 @@ function finish() {
     }
     refreshBest();
   }
+  if (!el('share').hidden) {
+    trackInteraction('curling-finish', {mode});
+  }
   canvas.setAttribute('aria-label', shotText);
-  el('next').focus({preventScroll: true});
+  if (wasSweeping) el('next').focus();
   draw();
 }
 function tick(now) {
@@ -150,11 +160,14 @@ function tick(now) {
 function throwStone() {
   if (phase !== 'ready') return;
   phase = 'moving';
+  if (mode !== 'duo' || (end === 1 && shooter === 0)) {
+    trackInteraction('curling-start', {mode});
+  }
   deliver(board, Number(aim.value), Number(weight.value));
   el('deliver').hidden = el('settings').hidden = true;
   el('sweep').hidden = false;
   el('sweep').focus({preventScroll: true});
-  el('status').textContent = 'Tap Sweep or press S for a longer, straighter run.';
+  el('status').textContent = 'Sweep for a longer, straighter run.';
   el('placement').textContent = '';
   lastTime = performance.now();
   remainder = 0;
@@ -170,20 +183,16 @@ function nextShot() {
   }
   prepare(true);
 }
-async function shareResult() {
+function shareCurling(result) {
   const url = new URL('https://funapps.ca/play/last-rock-curling/');
   if (mode === 'daily') url.searchParams.set('day', day);
-  const message = shareMessage + '\n' + url.href;
-  try {
-    if (navigator.share) { await navigator.share({text: shareMessage, url: url.href}); return; }
-    await navigator.clipboard.writeText(message);
-    el('share-status').textContent = 'Result and game link copied.';
-  } catch (error) {
-    if (error.name === 'AbortError') return;
-    const box = el('copy-text');
-    box.hidden = false; box.value = message; box.focus(); box.select();
-    el('share-status').textContent = 'Select and copy your result and game link.';
-  }
+  else url.searchParams.set('mode', mode);
+  return shareGame({
+    title: 'Last Rock Curling', url: url.href, text: result ? shareMessage : '',
+    status: el(result ? 'share-status' : 'game-share-status'),
+    field: el(result ? 'copy-text' : 'game-copy'),
+    details: {game: 'last-rock-curling', mode, source: result ? 'result' : 'play'}
+  });
 }
 aim.addEventListener('input', () => { selectedValues(); draw(); });
 weight.addEventListener('input', selectedValues);
@@ -191,8 +200,10 @@ controls.forEach(radio => radio.addEventListener('change', () => startMode(radio
 el('deliver').addEventListener('click', throwStone);
 el('sweep').addEventListener('click', () => setSweep(!sweeping));
 el('next').addEventListener('click', nextShot);
-el('share').addEventListener('click', shareResult);
-document.addEventListener('keydown', event => {
+el('share-game').hidden = false;
+el('share-game').addEventListener('click', () => shareCurling(false));
+el('share').addEventListener('click', () => shareCurling(true));
+el('sweep').addEventListener('keydown', event => {
   if (phase === 'moving' && event.key.toLowerCase() === 's' && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey) {
     event.preventDefault(); setSweep(!sweeping);
   }
@@ -207,4 +218,6 @@ window.addEventListener('resize', () => {
   }
   draw();
 });
-startMode('daily');
+const initialMode = [...controls].find(radio => radio.value === params.get('mode')) || controls[0];
+initialMode.checked = true;
+startMode(initialMode.value);

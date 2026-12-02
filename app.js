@@ -85,7 +85,7 @@
       }
       else button.type = 'button';
       button.className = 'play-button';
-      button.setAttribute('aria-label', `${explore ? 'Open' : 'Play'} ${game.title}`);
+      button.setAttribute('aria-label', `${explore ? 'Open' : 'Let’s play'} ${game.title}`);
       button.innerHTML = explore ? 'OPEN <span aria-hidden="true">↗</span>' : 'LET’S PLAY <span aria-hidden="true">↗</span>';
       if (!game.href) button.addEventListener('click', () => openGame(game, button));
       body.append(tag, heading, desc, button); card.append(art, body); grid.append(card);

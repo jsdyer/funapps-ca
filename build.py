@@ -106,9 +106,9 @@ def analytics_tag():
     return f'<script defer src="{esc(url)}" data-website-id="{website_id}" data-domains="funapps.ca,www.funapps.ca" data-do-not-track="true"></script>'
 
 
-def game_card(game):
+def game_card(game, source="arcade"):
     classes = "arcade-card featured" if game.get("featured") else "arcade-card"
-    event = f'data-umami-event="game-launch" data-umami-event-game="{esc(game["slug"])}"'
+    event = f'data-umami-event="game-launch" data-umami-event-game="{esc(game["slug"])}" data-umami-event-source="{esc(source)}"'
     category = ("Featured · " if game.get("featured") else "") + game["category"]
     search = " ".join(game[field] for field in ("name", "description", "category"))
     return f'''<article class="{classes}" data-category="{esc(game['category'])}" data-search="{esc(search)}">
@@ -116,13 +116,26 @@ def game_card(game):
   <div class="arcade-body"><span class="game-tag">{esc(category)}</span>
     <h3><a {event} href="{esc(game['url'])}">{esc(game['name'])}</a></h3>
     <p>{esc(game['description'])}</p>
-    <div class="arcade-actions"><a {event} class="arcade-direct" href="{esc(game['url'])}" aria-label="Play {esc(game['name'])}">Play now</a>
-    <a class="arcade-about" href="{detail_path(game)}">About this game</a></div>
+    <div class="arcade-actions"><a {event} class="arcade-direct" href="{esc(game['url'])}" aria-label="Play now, {esc(game['name'])}">Play now</a>
+    <a class="arcade-about" href="{detail_path(game)}" aria-label="About this game, {esc(game['name'])}">About this game</a></div>
   </div>
 </article>'''
 
 
-def page_head(title, description, canonical, data=None, *, analytics=True):
+def game_preview(slug):
+    game_dir = ROOT / "standalone-games" / slug
+    for directory in (game_dir / "web", game_dir / "project" / "public"):
+        for name in ("og.jpg", "og.png"):
+            if (directory / name).is_file():
+                return directory / name
+    return ROOT / "game-icons" / slug / "source.png"
+
+
+def page_head(title, description, canonical, data=None, *, analytics=True, preview_url=None, preview_alt="", wide=False):
+    preview = ""
+    if preview_url:
+        preview = (f'<meta property="og:image" content="{esc(preview_url)}"><meta property="og:image:alt" content="{esc(preview_alt)}">\n'
+                   f'<meta name="twitter:image" content="{esc(preview_url)}"><meta name="twitter:image:alt" content="{esc(preview_alt)}">')
     return f'''<!doctype html>
 <html lang="en-CA"><head>
 <meta charset="utf-8">{analytics_tag() if analytics else ""}<meta name="viewport" content="width=device-width, initial-scale=1">
@@ -130,7 +143,8 @@ def page_head(title, description, canonical, data=None, *, analytics=True):
 <link rel="canonical" href="{esc(canonical)}"><meta name="theme-color" content="#253f36">
 <meta property="og:type" content="website"><meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(description)}"><meta property="og:url" content="{esc(canonical)}">
-<meta property="og:site_name" content="FunApps"><meta name="twitter:card" content="summary">
+<meta property="og:site_name" content="FunApps"><meta name="twitter:card" content="{'summary_large_image' if wide else 'summary'}">
+{preview}
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64 128x128 256x256">
   <link rel="icon" href="/favicon.png" type="image/png" sizes="96x96">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/detail.css">
@@ -142,13 +156,15 @@ def page_head(title, description, canonical, data=None, *, analytics=True):
 def detail_page(config, game, games, apps=()):
     base = config["base_url"].rstrip("/")
     canonical = base + detail_path(game)
+    preview = game_preview(game["slug"])
+    preview_url = f"{base}/previews/{game['slug']}{preview.suffix}"
     data = {"@context": "https://schema.org", "@graph": [
         {"@type": "WebPage", "@id": canonical, "url": canonical,
          "name": game["name"] + " | FunApps", "description": game["description"],
          "mainEntity": {"@id": canonical + "#game"}},
         {"@type": "VideoGame", "@id": canonical + "#game", "name": game["name"],
          "description": game["description"], "url": game["url"],
-         "image": base + "/icons/" + game["slug"] + ".png",
+         "image": preview_url,
          "gamePlatform": "Web browser", "applicationCategory": "Game"},
         {"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "FunApps", "item": base + "/"},
@@ -165,19 +181,24 @@ def detail_page(config, game, games, apps=()):
                   if game["slug"] == "avro-arrow" else "")
     related = sorted((other for other in games if other["slug"] != game["slug"]),
                      key=lambda other: other["category"] != game["category"])[:3]
-    return page_head(game["name"] + " — Play online | FunApps", game["description"], canonical, data) + f'''
+    return page_head(game["name"] + " — Play online | FunApps", game["description"], canonical, data,
+                     preview_url=preview_url, preview_alt=f"Artwork for {game['name']}", wide=preview.stem == "og") + f'''
 <main id="main" class="detail-main">
 <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">FunApps</a><span aria-hidden="true">/</span><span>{esc(game['name'])}</span></nav>
 <section class="detail-hero">
 <div class="detail-copy"><p class="eyebrow">{esc(game['category'])} · A FunApps game</p>
 <h1>{esc(game['name'])}</h1><p class="detail-description">{esc(game['description'])}</p>
-<a data-umami-event="game-launch" data-umami-event-game="{game['slug']}" class="button button-dark detail-play" href="{esc(game['url'])}">Play {esc(game['name'])}</a>
+<div class="guide-actions" data-share-guide="{game['slug']}">
+<a data-umami-event="game-launch" data-umami-event-game="{game['slug']}" data-umami-event-source="guide" class="button button-dark detail-play" href="{esc(game['url'])}">Play {esc(game['name'])}</a>
+<button type="button" data-share-trigger hidden>Share game</button>
+<span role="status"></span><textarea readonly hidden rows="2" aria-label="Game link to copy"></textarea>
+</div>
 <p class="detail-note">Opens the game in this tab. No download needed.</p>{app_link}{story_link}</div>
 <div class="detail-art" style="--card-color: {game['color']}" aria-hidden="true"><img src="/icons/{game['slug']}.png" alt="" width="128" height="128"><span class="detail-art-label">A little time, well wasted.</span></div>
 </section>{controls}
-<section class="detail-related" aria-labelledby="more-title"><p class="eyebrow">Keep the good time going</p><h2 id="more-title">One more round?</h2><div class="arcade-grid">{''.join(game_card(other) for other in related)}</div></section>
+<section class="detail-related" aria-labelledby="more-title"><p class="eyebrow">Keep the good time going</p><h2 id="more-title">One more round?</h2><div class="arcade-grid">{''.join(game_card(other, "related") for other in related)}</div></section>
 </main><footer class="detail-footer"><a href="/">Back to all FunApps</a><a href="/privacy/">Privacy</a><a href="/contact/">About &amp; contact</a><a href="https://coolcode.ca/">Explore CoolCode</a></footer>
-</body></html>'''
+<script type="module" src="/share.mjs"></script></body></html>'''
 
 
 def black_friday_page(base, games, ads=None):
@@ -270,6 +291,9 @@ def build():
         (destination / "index.html").write_text(head + body + footer + "</body></html>", encoding="utf-8")
     for name in PUBLIC_FILES:
         shutil.copy2(ROOT / name, DIST / name)
+    # Serve the same portable sharing module on guides and in the standalone curling release.
+    shutil.copy2(ROOT / "standalone-games/last-rock-curling/web/share.mjs", DIST / "share.mjs")
+    shutil.copytree(ROOT / "art", DIST / "art")
     icons = DIST / "icons"
     shutil.copytree(ROOT / "activity-icons", icons)
     for slug in [game["slug"] for game in games] + ["packet-trace"]:
@@ -282,9 +306,13 @@ def build():
     packet = (packet_dir / "index.html").read_text()
     packet = packet.replace("</head>", f'<link rel="canonical" href="{esc(base)}/packet-trace/">\n</head>')
     (packet_dir / "index.html").write_text(packet)
+    previews = DIST / "previews"
+    previews.mkdir()
     for game in games:
         destination = DIST / "games" / game["slug"]
         destination.mkdir(parents=True)
+        preview = game_preview(game["slug"])
+        shutil.copy2(preview, previews / (game["slug"] + preview.suffix))
         (destination / "index.html").write_text(detail_page(config, game, games, apps))
         apply_favicons(game["slug"], destination)
         if game.get("local_bundle"):
@@ -292,6 +320,7 @@ def build():
             shutil.copytree(ROOT / "standalone-games" / game["slug"] / "web", play_dir)
             apply_favicons(game["slug"], play_dir)
             page = (play_dir / "index.html").read_text()
+            page = page.replace("<!-- OPTIONAL_GAME_ANALYTICS -->", analytics_tag())
             page = re.sub(r'<link\b[^>]*rel=[\"\']canonical[\"\'][^>]*>\s*', '', page, flags=re.I)
             page = page.replace("</head>", f'<link rel="canonical" href="{esc(game["url"])}">\n<meta name="funapps-game-id" content="{game["slug"]}">\n</head>', 1)
             (play_dir / "index.html").write_text(page)
