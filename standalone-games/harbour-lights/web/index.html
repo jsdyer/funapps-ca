@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f1e7">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Watch a Canadian coastal light, then hold and release your own lamp to repeat its published rhythm.">
+  <title>Harbour Lights · FunApps</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./game.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#hl-watch">Skip to game controls</a>
+  <div class="page">
+    <header class="masthead">
+      <a class="home-link" href="https://funapps.ca/#arcade" aria-label="FunApps arcade">
+        <span class="pennants" aria-hidden="true"><i></i><i></i><i></i></span>
+        <b>FunApps</b><span class="arcade-word">Arcade</span>
+      </a>
+      <a class="source-nav" href="https://coolcode.ca/lightkeeper/">Lightkeeper records</a>
+    </header>
+
+    <main id="hl-game" data-state="idle" data-lit="off" data-steady="false">
+      <header class="game-intro">
+        <h1>Harbour <em>Lights</em></h1>
+        <p>Watch a Canadian coastal light. Can you send its rhythm back?</p>
+      </header>
+
+      <div class="instrument">
+        <figure class="watch">
+          <div class="seascape" aria-hidden="true">
+            <div class="lamp"></div>
+          </div>
+          <figcaption class="watch-caption">
+            <span class="light-state"><i class="state-dot" aria-hidden="true"></i><span id="hl-flash">Light off</span></span>
+            <span class="watch-time"><span class="clock-icon" aria-hidden="true"></span><span id="hl-time">0.0 s</span></span>
+          </figcaption>
+        </figure>
+
+        <section class="console" aria-labelledby="hl-phase">
+          <div class="console-inner">
+            <p class="round" id="hl-round">Round 1 of 3</p>
+            <h2 id="hl-phase">On watch</h2>
+            <p id="hl-prompt" role="status">Watch one cycle, then hold the signal key to repeat each flash.</p>
+            <div class="controls">
+              <button class="watch-button" id="hl-watch" type="button">Watch signal</button>
+              <button class="signal-key" id="hl-key" type="button" disabled>
+                <span class="action-words">Hold to light</span><kbd aria-hidden="true">Space</kbd>
+              </button>
+              <button class="next-button" id="hl-next" type="button" hidden>Next signal</button>
+            </div>
+          </div>
+          <div class="preferences">
+          <label class="option" for="hl-steady">
+            <input id="hl-steady" type="checkbox">
+            <span>Steady light</span>
+          </label>
+          <label class="option" for="hl-sound"><input id="hl-sound" type="checkbox"><span>Cue tone</span></label>
+          </div>
+        </section>
+      </div>
+
+      <noscript><p class="noscript">Enable JavaScript to play, or explore the <a href="https://coolcode.ca/lightkeeper/">published light records in Lightkeeper</a>.</p></noscript>
+
+      <section id="hl-result" class="result" aria-labelledby="hl-name" hidden>
+        <header class="result-header">
+          <h2 id="hl-name">Light record</h2>
+          <strong id="hl-score"></strong>
+        </header>
+        <p id="hl-detail"></p>
+        <div class="traces">
+          <div class="trace-row"><span>Published cycle</span><div class="trace" id="hl-reference"></div></div>
+          <div class="trace-row"><span>Your signal</span><div class="trace" id="hl-attempt"></div></div>
+        </div>
+        <p class="evidence-text" id="hl-data"></p>
+        <div class="evidence-links">
+          <a id="hl-record" href="https://coolcode.ca/lightkeeper/">View Lightkeeper record</a>
+          <a id="hl-original" href="https://notmar.gc.ca/list-lights">Canadian Coast Guard source</a>
+        </div>
+      </section>
+
+      <footer class="game-footer">
+        <p>Signals from the <a href="https://notmar.gc.ca/list-lights">Canadian Coast Guard List of Lights</a>, via <a href="https://coolcode.ca/lightkeeper/">Lightkeeper</a>. The coastline is an illustration.</p>
+        <div class="footer-notes">
+        <details><summary>Signal data and licence</summary>
+          <p>Contains information published by the Canadian Coast Guard and Department of Fisheries and Oceans licensed under the <a href="https://www.canada.ca/en/canadian-coast-guard/corporate/publications/open-information-licence.html">Canadian Coast Guard Open Information Licence</a>. This Information is available in its original format for free download on the <a href="https://www.canada.ca/en/canadian-coast-guard.html">Canadian Coast Guard website</a> and the <a href="https://notmar.gc.ca/list-lights">Monthly Edition of the Notices to Mariners (NOTMAR) website</a>.</p>
+          <p><a href="https://github.com/jsdyer/lightkeeper/blob/76f0bcb478b6606017cd6eb5acedab3b41c8072d/web/data/lights.json">Lightkeeper’s November 20, 2026 data snapshot</a></p>
+        </details>
+        <details>
+          <summary>How to play</summary>
+          <p>Watch one signal cycle. When it’s your turn, hold the key down while the lamp would be lit and release it for the gaps. Use touch, a mouse or the space bar. Steady light keeps the lamp still while the text cues change. Cue tone plays a synthesized sound during each flash. Your final release ends the attempt. Each round reveals the source timings.</p>
+        </details>
+        </div>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

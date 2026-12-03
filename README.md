@@ -57,6 +57,14 @@ The builder rejects duplicate slugs, duplicate play URLs, unsafe URLs and malfor
 
 Run the focused build checks with `python3 -m unittest test_build.py`.
 
+## Harbour Lights trial
+
+The [Harbour Lights playtest](https://funapps.ca/play/harbour-lights/) is available by direct link. Its source lives in `standalone-games/harbour-lights/`. The round data comes from CoolCode's [Lightkeeper](https://coolcode.ca/lightkeeper/) and the Canadian Coast Guard List of Lights. The game shows the record for each round at the reveal.
+
+To verify the checked-in deck, run `python3 scripts/import_harbour_lights.py --check`. For an offline check, add `--checkout /path/to/lightkeeper` with the pinned revision available locally. To refresh it, review the identifiers and revision in the importer, confirm each listed timing and correction edition, regenerate the deck and run the game's tests. The ordinary FunApps build uses the saved deck.
+
+Run `node --test standalone-games/harbour-lights/rhythm.test.mjs` for timing and scoring checks. With Python Playwright and Chromium installed, run `python3 standalone-games/harbour-lights/test_browser.py http://localhost:8080` against the built site to play through three rounds with keyboard, mouse and touch.
+
 ## Regional games
 
 | Game | Browser technology | Play path |

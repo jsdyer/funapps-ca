@@ -324,6 +324,8 @@ def build():
             page = re.sub(r'<link\b[^>]*rel=[\"\']canonical[\"\'][^>]*>\s*', '', page, flags=re.I)
             page = page.replace("</head>", f'<link rel="canonical" href="{esc(game["url"])}">\n<meta name="funapps-game-id" content="{game["slug"]}">\n</head>', 1)
             (play_dir / "index.html").write_text(page)
+    # The Harbour Lights playtest has a direct link while its game design is under review.
+    shutil.copytree(ROOT / "standalone-games" / "harbour-lights" / "web", DIST / "play" / "harbour-lights")
     story = DIST / BLACK_FRIDAY_PATH.strip("/")
     story.mkdir(parents=True)
     (story / "index.html").write_text(black_friday_page(base, games, ads), encoding="utf-8")
