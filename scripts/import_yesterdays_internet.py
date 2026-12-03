@@ -66,7 +66,7 @@ RELEASES = [
     ("regular-user", "2001-07-26", 2, "regular Internet", None,
      "A regular internet user in half of households", "Statistics Canada reports that 51% of surveyed households had someone regularly online.",
      "The survey covered the ten provinces in 2000 and counted regular use from any location, including work, school and home."),
-    ("broadband-gap", "2003-09-23", 5, "broadband", None,
+    ("broadband-gap", "2003-09-23", 5, "Atlantic provinces", None,
      "Broadband’s east–west gap in print", "A federal study puts broadband at 61% in B.C. and 39% in the Atlantic provinces among households regularly online from home.",
      "The broadband study reports on 1999–2002. September 23, 2003 is the date Statistics Canada published these findings."),
     ("adult-surfers", "2006-08-15", 5, None, "internet-use-2005",

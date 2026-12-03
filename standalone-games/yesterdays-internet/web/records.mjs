@@ -135,7 +135,7 @@ export const records = [
     "title": "Broadband’s east–west gap in print",
     "clue": "A federal study puts broadband at 61% in B.C. and 39% in the Atlantic provinces among households regularly online from home.",
     "detail": "The broadband study reports on 1999–2002. September 23, 2003 is the date Statistics Canada published these findings.",
-    "recordUrl": "https://coolcode.ca/archive-shelf/?q=broadband&issue=2003-09-23",
+    "recordUrl": "https://coolcode.ca/archive-shelf/?q=Atlantic+provinces&issue=2003-09-23",
     "recordLabel": "Archive Shelf record",
     "sourceUrl": "https://publications.gc.ca/collections/collection_2017/statcan/11-001/CS11-001-2003-9-23-eng.pdf#page=5",
     "sourceLabel": "Statistics Canada, The Daily, p. 5"
