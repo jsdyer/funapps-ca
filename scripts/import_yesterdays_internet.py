@@ -31,7 +31,7 @@ BOARDS = [
 
 MILESTONES = [
     ("ottawa-project", "ottawa", "1991-11", "Ottawa’s FreeNet project begins",
-     "At Carleton University, two journalism faculty members bring a Cleveland community-network idea to the computing director.",
+     "At Carleton, two people from the journalism school bring an idea from Cleveland to the university’s computing director.",
      "National Capital FreeNet’s project history dates that approach to November 1991. The public opening came later.",
      "National Capital FreeNet project history"),
     ("ottawa-opens", "ottawa", "1993-02-01", "Ottawa opens its FreeNet to the public",
@@ -73,7 +73,7 @@ RELEASES = [
      "The survey counts 16.8 million adult internet users", "Statistics Canada publishes an estimate of how many adults used the internet for personal reasons.",
      "The 2005 survey estimated 68% of Canadians aged 18 or older had used the internet for personal reasons in the previous twelve months. It excluded the territories."),
     ("young-old", "2008-06-12", 4, None, "internet-use-2007",
-     "Internet use reaches 96% among young adults", "A survey release compares Canadians aged 16–24 with those aged 65 and older.",
+     "A survey puts internet use at 96% for ages 16–24", "A survey release compares Canadians aged 16–24 with those aged 65 and older.",
      "For 2007, Statistics Canada reported personal internet use by 96% of the younger group and 29% of the older group. The result appeared the following June."),
     ("online-orders", "2010-09-27", 2, None, "online-shopping-2009",
      "A $15.1-billion online shopping bill", "A Statistics Canada release tallies the value of goods and services Canadians ordered online.",

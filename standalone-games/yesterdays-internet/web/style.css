@@ -84,6 +84,11 @@ button:disabled { cursor: default; }
   .surface { padding: .9rem .65rem; }
 }
 @media (max-width: 390px) { .computer { display: none; } .arcade { gap: .4rem; } }
+@media (min-width: 360px) and (max-width: 390px) {
+  .intro { position: relative; }
+  .intro h1 { max-width: calc(100% - 2.9rem); }
+  .computer { display: block; position: absolute; top: 1rem; right: 0; --u: 1px; }
+}
 @media (forced-colors: active) { .window, .surface { border: 1px solid CanvasText; } }
 
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 1rem; margin-top: 1.4rem; align-items: stretch; }
