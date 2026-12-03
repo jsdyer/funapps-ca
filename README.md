@@ -57,13 +57,21 @@ The builder rejects duplicate slugs, duplicate play URLs, unsafe URLs and malfor
 
 Run the focused build checks with `python3 -m unittest test_build.py`.
 
-## Harbour Lights trial
+## Harbour Lights
 
-The [Harbour Lights playtest](https://funapps.ca/play/harbour-lights/) is available by direct link. Its source lives in `standalone-games/harbour-lights/`. The round data comes from CoolCode's [Lightkeeper](https://coolcode.ca/lightkeeper/) and the Canadian Coast Guard List of Lights. The game shows the record for each round at the reveal.
+The FunApps homepage features [Harbour Lights](https://funapps.ca/play/harbour-lights/). Its source lives in `standalone-games/harbour-lights/`. The round data comes from CoolCode's [Lightkeeper](https://coolcode.ca/lightkeeper/) and the Canadian Coast Guard List of Lights. The game shows the record for each round at the reveal.
 
 To verify the checked-in deck, run `python3 scripts/import_harbour_lights.py --check`. For an offline check, add `--checkout /path/to/lightkeeper` with the pinned revision available locally. To refresh it, review the identifiers and revision in the importer, confirm each listed timing and correction edition, regenerate the deck and run the game's tests. The ordinary FunApps build uses the saved deck.
 
 Run `node --test standalone-games/harbour-lights/rhythm.test.mjs` for timing and scoring checks. With Python Playwright and Chromium installed, run `python3 standalone-games/harbour-lights/test_browser.py http://localhost:8080` against the built site to play through three rounds with keyboard, mouse and touch.
+
+## Yesterday’s Internet
+
+[Yesterday’s Internet](https://funapps.ca/play/yesterdays-internet/) uses dated bulletin-board listings, community-network records and Statistics Canada releases from [FreeNet Echo](https://coolcode.ca/freenet-echo/) and [Archive Shelf](https://coolcode.ca/archive-shelf/). The reveal links each answer to the CoolCode record and the original source.
+
+Run `python3 scripts/import_yesterdays_internet.py --check` to verify the saved deck. Use `--freenet /path/to/freenet-echo --hub /path/to/jsdyer.github.io` to read the pinned revisions from local checkouts. Run `node --test standalone-games/yesterdays-internet/rounds.test.mjs` to check how the game pairs and orders records.
+
+CoolCode embeds the FunApps play pages for both data games. Adding `?embed=coolcode` in the CoolCode frame hides the arcade navigation and reports the game height to the parent as the player opens or closes a reveal.
 
 ## Regional games
 

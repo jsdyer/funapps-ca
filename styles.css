@@ -131,7 +131,8 @@ body:has(#game-dialog[open]){overflow:hidden}
   font-size: clamp(1rem, 1.3vw, 1.2rem);
   line-height: 1.55;
 }
-.curling-launch {
+.hero-games { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.hero-play {
   display: inline-flex;
   align-items: center;
   gap: 12px;
@@ -148,10 +149,11 @@ body:has(#game-dialog[open]){overflow:hidden}
   font-weight: 750;
   line-height: 1.2;
 }
-.curling-launch img { flex: none; display: block; border-radius: 6px; }
-.launch-arrow { margin-left: 2px; font-size: 1.35em; font-weight: 400; }
-.curling-launch:hover { background: #143d35; }
-.curling-launch:active { box-shadow: none; transform: translateY(2px); }
+.hero-play img { flex: none; display: block; border-radius: 6px; }
+.hero-play:hover { background: #143d35; }
+.hero-play.curling { background: #faf6e9; color: #21463f; }
+.hero-play.curling:hover { background: #eaeadd; }
+.hero-play:active { box-shadow: none; transform: translateY(2px); }
 .harbour-browse {
   display: table;
   margin: 16px 0 0;

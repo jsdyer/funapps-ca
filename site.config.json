@@ -4,6 +4,31 @@
   "description": "Play Canadian browser games, find a short outing in Halifax or Langley, and pick a game or gift priced in Canadian dollars.",
   "games": [
     {
+      "slug": "harbour-lights",
+      "name": "Harbour Lights",
+      "url": "https://funapps.ca/play/harbour-lights/",
+      "description": "Watch a Canadian lighthouse and send its rhythm back. Compare your flashes with the Canadian Coast Guard record for each light.",
+      "category": "Play the data",
+      "icon": "⚓",
+      "color": "#b6c9bd",
+      "controls": [
+        "Watch one full signal. Hold the signal key on your screen or use the space bar for each flash, releasing for the dark gaps.",
+        "Play three lights, from a single flash to a group of three. Each reveal compares your timing with the published cycle and links to the source.",
+        "Choose Steady light for text cues or Cue tone to hear each flash."
+      ],
+      "local_bundle": true,
+      "include_play_url_in_sitemap": true,
+      "play_updated_at": "2026-12-02",
+      "detail_updated_at": "2026-12-02",
+      "featured": true,
+      "data_sources": [
+        {
+          "name": "Lightkeeper",
+          "url": "https://coolcode.ca/lightkeeper/"
+        }
+      ]
+    },
+    {
       "slug": "last-rock-curling",
       "name": "Last Rock Curling",
       "url": "https://funapps.ca/play/last-rock-curling/",
@@ -20,6 +45,33 @@
       "play_updated_at": "2026-12-02",
       "detail_updated_at": "2026-12-02",
       "featured": true
+    },
+    {
+      "slug": "yesterdays-internet",
+      "name": "Yesterday’s Internet",
+      "url": "https://funapps.ca/play/yesterdays-internet/",
+      "description": "Which came first on the Canadian internet? Compare bulletin boards, FreeNets and early broadband, then uncover the dates in the original records.",
+      "category": "Play the data",
+      "icon": "💾",
+      "color": "#c3d3d0",
+      "controls": [
+        "Read the two clues and choose the record you think came first.",
+        "Reveal both dates and open their source records. Play five pairs for your final score."
+      ],
+      "local_bundle": true,
+      "include_play_url_in_sitemap": true,
+      "play_updated_at": "2026-12-02",
+      "detail_updated_at": "2026-12-02",
+      "data_sources": [
+        {
+          "name": "FreeNet Echo",
+          "url": "https://coolcode.ca/freenet-echo/"
+        },
+        {
+          "name": "Archive Shelf",
+          "url": "https://coolcode.ca/archive-shelf/"
+        }
+      ]
     },
     {
       "slug": "crokinole-night",

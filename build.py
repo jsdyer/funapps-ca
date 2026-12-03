@@ -20,7 +20,7 @@ PUBLIC_FILES = (
     "styles.css", "games.css", "postcards.css", "roadtrip.css", "extra.css",
     "rain-window.css", "postcard-maker.css", "detail.css", "favicon.ico", "favicon.png", "apple-touch-icon.png",
     "games.js", "postcards.js", "roadtrip.js", "extra.js", "rain-window.js",
-    "postcard-maker.js", "extensions.js", "app.js", "catalogue.js",
+    "postcard-maker.js", "extensions.js", "app.js", "catalogue.js", "game-embed.js",
 )
 PACKET_FILES = ("index.html", "app.js", "styles.css", "engine.js", "scene.js")
 BLACK_FRIDAY_PATH = "/articles/avro-arrow-black-friday/"
@@ -72,6 +72,13 @@ def validate_config(config):
             if not isinstance(game.get(field), str) or not game[field].strip():
                 raise ValueError(f"{slug}: {field} must be nonempty text")
         validate_url(game.get("url"), f"{slug}.url")
+        sources = game.get("data_sources", [])
+        if not isinstance(sources, list):
+            raise ValueError(f"{slug}: data_sources must be a list")
+        for source in sources:
+            if not isinstance(source, dict) or not isinstance(source.get("name"), str) or not source["name"].strip():
+                raise ValueError(f"{slug}: each data source must have a name")
+            validate_url(source.get("url"), f"{slug}.data_sources.url")
         if game.get("local_bundle") and game["url"] != config["base_url"].rstrip("/") + f"/play/{slug}/":
             raise ValueError(f"{slug}: a local bundle must use its /play/{slug}/ URL")
         if game.get("audited_at"):
@@ -169,6 +176,11 @@ def detail_page(config, game, games, apps=()):
         {"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "FunApps", "item": base + "/"},
             {"@type": "ListItem", "position": 2, "name": game["name"], "item": canonical}]}]}
+    source_link = ""
+    if sources := game.get("data_sources"):
+        data["@graph"][1]["isBasedOn"] = [source["url"] for source in sources]
+        links = [f'<a href="{esc(source["url"])}">{esc(source["name"])}</a>' for source in sources]
+        source_link = '<p>Explore the records in ' + ' and '.join(links) + '.</p>'
     controls = ""
     if game.get("controls"):
         controls = '<section class="detail-instructions"><h2>How to play</h2><ul>' + "".join(
@@ -193,7 +205,7 @@ def detail_page(config, game, games, apps=()):
 <button type="button" data-share-trigger hidden>Share game</button>
 <span role="status"></span><textarea readonly hidden rows="2" aria-label="Game link to copy"></textarea>
 </div>
-<p class="detail-note">Opens the game in this tab. No download needed.</p>{app_link}{story_link}</div>
+<p class="detail-note">Opens the game in this tab. No download needed.</p>{app_link}{story_link}{source_link}</div>
 <div class="detail-art" style="--card-color: {game['color']}" aria-hidden="true"><img src="/icons/{game['slug']}.png" alt="" width="128" height="128"><span class="detail-art-label">A little time, well wasted.</span></div>
 </section>{controls}
 <section class="detail-related" aria-labelledby="more-title"><p class="eyebrow">Keep the good time going</p><h2 id="more-title">One more round?</h2><div class="arcade-grid">{''.join(game_card(other, "related") for other in related)}</div></section>
@@ -324,8 +336,6 @@ def build():
             page = re.sub(r'<link\b[^>]*rel=[\"\']canonical[\"\'][^>]*>\s*', '', page, flags=re.I)
             page = page.replace("</head>", f'<link rel="canonical" href="{esc(game["url"])}">\n<meta name="funapps-game-id" content="{game["slug"]}">\n</head>', 1)
             (play_dir / "index.html").write_text(page)
-    # The Harbour Lights playtest has a direct link while its game design is under review.
-    shutil.copytree(ROOT / "standalone-games" / "harbour-lights" / "web", DIST / "play" / "harbour-lights")
     story = DIST / BLACK_FRIDAY_PATH.strip("/")
     story.mkdir(parents=True)
     (story / "index.html").write_text(black_friday_page(base, games, ads), encoding="utf-8")
@@ -359,7 +369,10 @@ def build():
         f"https://www.funapps.ca/* {base}/:splat 301!\n"
         "/games-sitemap.xml /sitemap.xml 301\n/sitemap.php /sitemap.xml 301\n"
         "/favicon.svg /favicon.png 301\n")
-    (DIST / "_headers").write_text("/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n")
+    headers = "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n"
+    for slug in ("harbour-lights", "yesterdays-internet"):
+        headers += f"/play/{slug}/*\n  Content-Security-Policy: frame-ancestors 'self' https://coolcode.ca\n"
+    (DIST / "_headers").write_text(headers)
     missing = page_head("Page not found | FunApps", "That page is missing. Find your next game at FunApps.", base + "/404.html")
     missing = missing.replace("</head>", '<meta name="robots" content="noindex">\n</head>')
     (DIST / "404.html").write_text(missing + '<main id="main" class="detail-main missing-page"><p class="eyebrow">404 · A wrong turn</p><h1>This one got away.</h1><p>There is plenty more to play. Head back to the games and pick something good.</p><a class="button button-dark" href="/">Back to FunApps</a></main></body></html>')

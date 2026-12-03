@@ -116,7 +116,8 @@ def play_session(browser, url, mobile, use_proxy):
         assert response.ok, (url, response.status)
         game = page.locator("#hl-game")
         expect(game).to_have_attribute("data-state", "idle")
-        assert "noindex" in page.locator("meta[name=robots]").get_attribute("content")
+        robots = page.locator("meta[name=robots]")
+        assert all("noindex" not in (tag.get_attribute("content") or "").lower() for tag in robots.all())
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         if mobile:
             expect(page.locator("#hl-steady")).to_be_checked()

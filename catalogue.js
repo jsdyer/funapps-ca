@@ -15,7 +15,7 @@
     option.textContent = value;
     category.append(option);
   });
-  const normalize = value => value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const normalize = value => value.normalize('NFKD').replace(/[\u0300-\u036f’']/g, '').toLowerCase();
   function update() {
     const terms = normalize(search.value).trim().split(/\s+/).filter(Boolean);
     let visible = 0;

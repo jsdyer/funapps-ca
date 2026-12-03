@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#163e9e">
+  <meta name="description" content="Which came first on the Canadian internet? Play five pairs of dial-up, community network and early web records, then check the dates in the archives.">
+  <base target="_top">
+  <title>Yesterday’s Internet · FunApps</title>
+  <link rel="icon" href="/icons/yesterdays-internet.png" type="image/png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="/game-embed.js"></script>
+  <script type="module" src="./game.mjs"></script>
+  <noscript><style>.window,.footer details,.skip{display:none}</style></noscript>
+</head>
+<body>
+  <a class="skip" href="#yi-question" target="_self">Skip to the game</a>
+  <header class="mast" data-embed-hide>
+    <nav class="wrap mast-inner" aria-label="Site navigation">
+      <a href="https://funapps.ca/#arcade" class="arcade"><i class="pennants" aria-hidden="true"></i><strong>FunApps</strong><span class="division">Arcade</span></a>
+      <a class="mast-source" href="#sources" target="_self">Game sources</a>
+    </nav>
+  </header>
+  <main id="yi-game" class="wrap">
+    <header class="intro">
+      <div>
+        <h1>Yesterday’s <em>Internet</em></h1>
+        <p>Dial-up directories, community networks and early web habits. Put the Canadian internet in order, two records at a time.</p>
+      </div>
+      <div class="computer" aria-hidden="true">
+        <div class="crt"><i class="glass"><b class="pixel-globe"></b></i></div>
+        <div class="drive"></div><div class="keyboard"></div>
+      </div>
+    </header>
+    <div class="window">
+      <div class="titlebar"><span id="yi-round">Five pairs</span><span id="yi-score">0 correct</span></div>
+      <section class="surface" aria-labelledby="yi-question">
+        <h2 id="yi-question" tabindex="-1">Which came first?</h2>
+        <div class="pair" id="yi-pair">
+          <article class="record">
+            <button id="yi-pick-0" class="pick" type="button" disabled aria-keyshortcuts="1">
+              <span class="pick-meta"><i class="file-icon" aria-hidden="true"></i><span id="yi-kind-0"></span></span>
+              <strong class="pick-title" id="yi-title-0">Opening archive…</strong>
+              <span class="pick-clue" id="yi-clue-0"></span>
+              <span class="pick-action"><kbd aria-hidden="true">1</kbd><span>Choose this record</span></span>
+            </button>
+            <div class="proof" id="yi-proof-0" hidden>
+              <strong class="verdict" id="yi-verdict-0"></strong>
+              <time class="proof-date" id="yi-date-0"></time>
+              <p id="yi-note-0"></p>
+              <div class="proof-links">
+                <a id="yi-record-0" href="https://coolcode.ca/freenet-echo/" target="_blank" rel="noopener noreferrer">CoolCode record</a>
+                <a id="yi-source-0" href="https://coolcode.ca/freenet-echo/" target="_blank" rel="noopener noreferrer">Original source</a>
+              </div>
+            </div>
+          </article>
+          <article class="record">
+            <button id="yi-pick-1" class="pick" type="button" disabled aria-keyshortcuts="2">
+              <span class="pick-meta"><i class="file-icon" aria-hidden="true"></i><span id="yi-kind-1"></span></span>
+              <strong class="pick-title" id="yi-title-1">Opening archive…</strong>
+              <span class="pick-clue" id="yi-clue-1"></span>
+              <span class="pick-action"><kbd aria-hidden="true">2</kbd><span>Choose this record</span></span>
+            </button>
+            <div class="proof" id="yi-proof-1" hidden>
+              <strong class="verdict" id="yi-verdict-1"></strong>
+              <time class="proof-date" id="yi-date-1"></time>
+              <p id="yi-note-1"></p>
+              <div class="proof-links">
+                <a id="yi-record-1" href="https://coolcode.ca/archive-shelf/" target="_blank" rel="noopener noreferrer">CoolCode record</a>
+                <a id="yi-source-1" href="https://coolcode.ca/archive-shelf/" target="_blank" rel="noopener noreferrer">Original source</a>
+              </div>
+            </div>
+          </article>
+        </div>
+        <section class="summary" id="yi-summary" aria-label="Your five pairs" hidden>
+          <ol id="yi-log"></ol>
+        </section>
+        <div class="response">
+          <p id="yi-feedback" role="status" aria-atomic="true"></p>
+          <div class="advance">
+            <button type="button" class="primary" id="yi-next" hidden>Next pair</button>
+            <button type="button" id="yi-new" class="primary" hidden>New challenge</button>
+            <button type="button" id="yi-replay" hidden>Replay these pairs</button>
+          </div>
+        </div>
+      </section>
+      <div class="statusbar">
+        <details class="how"><summary>How to play</summary><p>Pick the earlier record with a tap, a click, or the 1 and 2 keys. Each reveal gives the dates, the CoolCode records and their sources. Play five pairs and share the same challenge with a friend.</p></details>
+        <div class="share"><button type="button" id="yi-share">Share challenge</button><span id="yi-share-status" role="status"></span></div>
+      </div>
+    </div>
+    <noscript><p class="no-script">Enable JavaScript to play. You can also read the original records in the archives below.</p></noscript>
+    <footer class="footer" id="sources">
+      <p>Records from <a href="https://coolcode.ca/freenet-echo/" target="_blank" rel="noopener noreferrer">FreeNet Echo</a> and <a href="https://coolcode.ca/archive-shelf/" target="_blank" rel="noopener noreferrer">Archive Shelf</a> on CoolCode.</p>
+      <details><summary>What the dates mean</summary><p>A directory listing uses the date of its printed issue. A network milestone uses the documented event date. A survey release uses its publication date. Open the original source after each guess to check the evidence.</p></details>
+    </footer>
+  </main>
+</body>
+</html>
