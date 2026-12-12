@@ -9,9 +9,9 @@
 .home-page .fa-find:hover{background:#f3d27d;color:#142e40}
 .home-page .harbour{background-color:#fbf2de;background-image:radial-gradient(#67472112 .9px,transparent .9px);background-size:6px 6px;border:none}
 .home-page .harbour-inner{padding-block:clamp(28px,3.25vw,52px);grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:clamp(24px,3.5vw,54px)}
-.home-page .harbour-print{border:3px solid var(--ink);border-radius:13px;box-shadow:0 5px 0 var(--ink),0 11px 0 #12374b14}
+.home-page .harbour-print{border-radius:9px;aspect-ratio:3/2;object-fit:contain}
 .fa-byline{font-size:clamp(12px,1vw,15px);text-transform:uppercase;letter-spacing:2px;font-weight:800;display:flex;align-items:center;gap:10px;color:#963827}
-.fa-byline::before{content:"";width:32px;height:19px;background:linear-gradient(105deg,#ba452d 0 24%,transparent 24% 34%,#e79b27 34% 59%,transparent 59% 69%,#207581 69% 95%,transparent 95%);transform:skewX(-6deg)}
+.fa-byline::before{content:"";width:36px;height:18px;background:url(/arcade/flag.svg) center/contain no-repeat;flex:none}
 .home-page .harbour h1{color:var(--ink);font:850 clamp(60px,7.2vw,108px)/.99 Fraunces,Georgia,serif;letter-spacing:-.07em;margin:14px 0 0 -.04em}
 .home-page .harbour h1 em{display:block;font:400 clamp(40px,4.95vw,75px)/1.05 Pixel,monospace;letter-spacing:-.065em;text-transform:uppercase;color:#b93926;text-shadow:0 .065em #efb847;margin:8px 0 0 .035em}
 .home-page .harbour-copy p{color:#365564;max-width:40ch;font-size:clamp(17px,1.4vw,21px);line-height:1.5;margin:clamp(18px,2vw,30px) 0 22px}
@@ -83,11 +83,11 @@
 /* News and stories between the games and the four planning apps */
 .coast-wrap{max-width:var(--harbour-width);margin-inline:auto;padding:clamp(44px,5vw,72px) var(--harbour-gutter)}
 .bulletin{background:#103446;color:#fff8e7;border-block:5px solid #113143;position:relative}
-.bulletin:before{content:"";position:absolute;inset:0 0 auto;height:7px;background:repeating-linear-gradient(115deg,#efb84f 0 16px,#123648 16px 22px,#d95139 22px 38px,#123648 38px 44px,#6eb6b4 44px 60px,#123648 60px 66px)}
+.bulletin:before{content:"";display:block;height:34px;margin:4px 0 -12px;background:url(/arcade/ribbon.svg) center/272px 34px repeat-x}
 .bulletin-mast,.bulletin-title,.arcade-news header{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .bulletin-mast{padding-bottom:20px;border-bottom:3px double #80a3a8;margin-bottom:28px;flex-wrap:wrap}
 .mast-flag{height:40px;width:52px;flex:none;border-left:4px solid #ffce65;position:relative;align-self:center}
-.mast-flag:before{content:"";position:absolute;inset:0 0 10px;background:linear-gradient(to right,#f15a3b 32%,#fbe8bd 32% 55%,#f15a3b 55%);clip-path:polygon(0 0,100% 50%,0 100%)}
+.mast-flag:before{content:"";position:absolute;inset:0 0 auto;aspect-ratio:2;background:url(/arcade/flag.svg) center/100% 100% no-repeat}
 .bulletin h2,.trip-desk h2{font:780 clamp(36px,4vw,60px)/1.06 Fraunces,Georgia,serif;letter-spacing:-.05em;margin:0;text-wrap:balance}
 .bulletin-stamp,.story-beat,.trip-group h3,.arcade-news time{font:700 13px/1.5 Outfit,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase}
 .bulletin-stamp{font:400 clamp(10px,1vw,13px)/1.6 Pixel,monospace;letter-spacing:0;color:#ffce65}
@@ -140,7 +140,7 @@
  .bulletin-mast{display:block;margin-bottom:20px;padding-bottom:14px}
  .bulletin-title{justify-content:start;gap:9px}
  .bulletin h2{font-size:clamp(24px,6.65vw,40px)}
- .mast-flag{width:28px;height:27px}
+ .mast-flag{width:32px;height:23px;border-left-width:3px}
  .bulletin-stamp{display:block;margin-top:10px;margin-left:37px}
  .trip-group h4{font-size:22px}
  .trip-link{grid-template-columns:auto 1fr;padding:14px;align-items:start}
@@ -149,4 +149,87 @@
  .trip-link p{font-size:15px}
  .trip-desk h2{font-size:clamp(34px,7.8vw,45px)}
  .trip-desk .fa-byline{letter-spacing:1px;font-size:11px}
+}
+
+/* The postcard rail belongs to the frame, so it never obscures the scene. */
+#harbour-scenes{margin:0;min-width:0;padding:4px 4px 0;background:#103446;color:#fff7df;border-radius:13px;box-shadow:0 5px 0 #071e2b,0 11px 0 #12374b16}
+.scene-stage{aspect-ratio:3/2;background:#20576a;border-radius:9px;overflow:hidden}
+.scene-stage .harbour-print{border:0;height:100%;display:block}
+#harbour-scenes figcaption:not([hidden]){display:grid;grid-template-columns:46px 1fr 46px;align-items:center;gap:4px;min-height:46px}
+#harbour-scenes:not(:has(img))::after{content:"";height:46px;display:block}
+#harbour-scenes figcaption>span{display:flex;align-items:center;justify-content:center;gap:clamp(10px,1.4vw,21px);text-align:center;line-height:1.25}
+.scene-title{font-size:clamp(15px,1.35vw,19px);font-weight:600}
+.scene-count:before{content:"POSTCARD ";font-size:.88em}
+.scene-count{font:400 clamp(9px,.75vw,11px)/1.6 Pixel,monospace;white-space:nowrap;color:#ffcd67}
+#harbour-scenes button{width:46px;height:44px;cursor:pointer;display:grid;place-items:center;border:none;background:none;border-radius:7px;color:#fff8da}
+#harbour-scenes button svg{width:21px;stroke:currentColor;stroke-width:2;fill:none}
+#harbour-scenes button:hover{background:#285665;color:#ffcf73}
+#harbour-scenes button:focus-visible{outline:3px solid #ffce61;outline-offset:-4px}
+#harbour-scenes button:active{background:#f7c464;color:#15384a}
+.home-page .field-link{display:flex;align-items:center;justify-content:center;gap:22px}
+.home-page .field-link a{padding:9px 18px;gap:14px}
+.home-page .field-link img{flex:none}
+.coast-leaf,.maker-copy .fa-byline:before,.trip-desk .fa-byline:before{background:url(/arcade/leaf.svg) center/contain no-repeat;width:21px;height:21px}
+@media(min-width:900px){
+ .field-link::before,.field-link::after{content:"";flex:1;height:32px;background:url(/arcade/ribbon.svg) right center/240px 30px repeat-x}
+ .field-link::after{background-position:left center}
+}
+@media(min-width:781px) and (max-width:1060px){.scene-count:before{content:none}}
+@media(max-width:500px){
+ #harbour-scenes figcaption>span{flex-direction:column;gap:3px;padding-block:7px}
+ #harbour-scenes:not(:has(img))::after{height:50px}
+ .scene-count{font-size:8px}
+ .home-page .field-link a{gap:10px;padding-inline:14px}
+ .home-page .field-link strong{display:block}
+ .home-page .field-link img{width:34px}
+}
+
+/* A note home from Nova Scotia, above the wharf. */
+.maker{background:#fbf2de;border-top:1px solid #c7bca3}
+.maker .coast-wrap{display:grid;grid-template-columns:.95fr 1.05fr;gap:clamp(55px,7vw,110px);align-items:center;padding:clamp(55px,6vw,88px) calc(var(--harbour-gutter) + 1.7%) clamp(32px,3vw,48px)}
+.maker-card{position:relative;transform:rotate(-3deg);background:#fffdf4;padding:2.8% 2.8% 0;box-shadow:0 3px 0 #e1d9c6,0 9px 20px #5f35182b;outline:1px solid #a6896440}
+.maker-print{display:block;width:100%;height:auto}
+.maker-sign{font:500 italic clamp(17px,2vw,29px)/1.3 Fraunces,Georgia,serif;letter-spacing:-.045em;padding:4% 0 5% 2%}
+.maker-sign em{color:#ac3b2a;font-weight:760}
+.postmark{position:absolute;bottom:0;right:-4%;width:29%;height:auto;transform:rotate(14deg);padding:1%;background:radial-gradient(ellipse 30% 50% at 72% 50%,#fffdf4 89%,transparent 94%)}
+.maker-copy h2{font:760 clamp(40px,4.15vw,64px)/1.07 Fraunces,Georgia,serif;letter-spacing:-.055em;margin:15px 0 22px;text-wrap:balance}
+.maker-copy h2 em{font-style:normal;color:var(--rust)}
+.maker-copy p{font-size:clamp(17px,1.32vw,20px);line-height:1.57;margin:0 0 1em;color:#294957}
+.maker-copy a{font-weight:600;color:#12394b;text-decoration-thickness:1px;text-underline-offset:3px}
+.maker-copy a:hover{color:var(--rust)}
+.maker-copy .maker-contact{display:inline-flex;align-items:center;gap:12px;min-height:45px;font-size:clamp(17px,1.28vw,20px);line-height:1.4;color:#9b3423}
+.maker-contact span{font-size:1.35em}
+.maker-contact{text-wrap:balance}
+.waterfront{display:block;width:100%;height:clamp(135px,14.58vw,320px);object-fit:cover;object-position:50% bottom;background:#fbf2de}
+.wharf{display:block;color:#fff9e7;background:#103446;border:none;padding:0}
+.wharf .coast-wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-block:28px 36px}
+.wharf .brand span:not(.brand-mark){color:#ffbb62}
+.wharf p{margin:9px 0 0;font-size:15px;color:#d4e9e9}
+.wharf nav{display:flex;flex-wrap:wrap;gap:2px clamp(16px,2vw,29px)}
+.wharf nav a,.wharf .to-top{display:inline-flex;align-items:center;min-height:44px;font:550 16px/1.4 Outfit,Arial,sans-serif;text-underline-offset:4px}
+.wharf .to-top{gap:9px;white-space:nowrap;color:#ffcf70;text-decoration:none}
+.wharf .to-top span{font-size:23px}
+.wharf a:focus-visible{outline:3px solid #ffce69;outline-offset:3px}
+.wharf a:hover{color:#ffd578;text-decoration:underline}
+@media(max-width:1040px){
+ .wharf .coast-wrap{display:grid;grid-template-columns:1fr auto;gap:16px}
+ .wharf nav{grid-row:2;grid-column:1/-1;gap:0 23px}
+ .maker .coast-wrap{grid-template-columns:1fr 1.18fr;gap:6%}
+ .maker-card{transform:rotate(-2deg)}
+ .maker-sign{font-size:1.94vw}
+}
+@media(max-width:780px){
+ .maker .coast-wrap{grid-template-columns:1fr;gap:38px;justify-items:center;padding:42px var(--harbour-gutter) 12px}
+ .maker-copy{max-width:35rem;grid-row:1}
+ .maker-copy h2{font-size:clamp(35px,8.5vw,52px)}
+ .maker-card{width:92%;max-width:465px;transform:rotate(-2deg)}
+ .maker-sign{font-size:clamp(14px,4vw,24px)}
+ .maker-copy .maker-contact{max-width:26em}
+ .wharf .coast-wrap{padding-block:18px}
+ .wharf nav a,.wharf .to-top{font-size:15px}
+ .wharf p{font-size:14px}
+}
+@media(max-width:490px){
+ .wharf .coast-wrap{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+ .wharf nav{gap:0 18px}
 }

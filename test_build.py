@@ -23,6 +23,51 @@ class CatalogueBuildTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build.arcade.picks(games, [g["slug"] for g in games])
 
+    def test_postcard_schedule_validation(self):
+        rules = {key: {"mode": "always"} for key in build.scenes.ART}
+        rules["winter"] = {"mode": "season", "start": "12-21", "end": "02-29"}
+        build.scenes.validate(rules)
+        for invalid in (None, [], {}, {**rules, "extra": {"mode": "off"}},
+                        {key: {"mode": "off"} for key in rules}):
+            with self.assertRaises(ValueError):
+                build.scenes.validate(invalid)
+        for invalid in (False, None, {"mode": "sometimes"}, {"mode": "off", "start": "01-01"},
+                        {"mode": "season"}, {"mode": "season", "start": "04-31", "end": "05-02"},
+                        {"mode": "season", "start": "12-01", "end": "3-1"}):
+            with self.assertRaises(ValueError):
+                build.scenes.validate({**rules, "winter": invalid})
+
+    def test_unreleased_postcard_is_not_shipped_or_selected(self):
+        scenes = build.scenes
+        rules = {key: {"mode": "off"} for key in scenes.ART}
+        rules["cabot"] = {"mode": "always"}
+        rules["winter"] = {"mode": "season", "start": "12-01", "end": "03-20"}
+        template = (build.ROOT / "index.html").read_text()
+        with patch.object(Path, "read_text", return_value=json.dumps(rules)):
+            public, editor = scenes.catalogue()
+        self.assertEqual([s["id"] for s in public], ["cabot", "winter"])
+        self.assertIsNone(next(s["src"] for s in editor["scenes"] if s["id"] == "midnight"))
+        home = scenes.homepage(template, public)
+        self.assertNotIn("midnight.svg", home)
+        self.assertNotIn("harbour-arcade.webp", home)
+        self.assertIn('content="https://funapps.ca/art/scenes/cabot.webp"', home)
+        self.assertIn('<noscript><img class="harbour-print" src="/art/scenes/cabot.webp"', home)
+        with tempfile.TemporaryDirectory() as folder:
+            dest = Path(folder)
+            (dest / "admin/scenes").mkdir(parents=True)
+            asset = dest / "art/scenes/midnight.svg"
+            asset.parent.mkdir(parents=True)
+            asset.touch()
+            scenes.write_editor(dest, editor)
+            self.assertFalse(asset.exists())
+            rules["midnight"] = {"mode": "season", "start": "12-31", "end": "01-01"}
+            with patch.object(Path, "read_text", return_value=json.dumps(rules)):
+                public, editor = scenes.catalogue()
+            asset.touch()
+            scenes.write_editor(dest, editor)
+            self.assertTrue(asset.exists())
+            self.assertIn("midnight.svg", scenes.homepage(template, public))
+
     def test_public_arcade(self):
         games = build.validate_config(self.config)
         with tempfile.TemporaryDirectory() as temp, patch.dict("os.environ", {}, clear=True):

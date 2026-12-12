@@ -4,7 +4,7 @@
 import html
 import os
 from uuid import UUID
-from scripts import arcade, lifestyle, publisher, three_shared
+from scripts import arcade, lifestyle, publisher, scenes, three_shared
 from scripts.game_favicons import apply_favicons
 from datetime import date
 import json
@@ -380,7 +380,7 @@ def build():
                 raise ValueError(f"{game['slug']}: missing web/index.html; build the game first")
     ads = publisher.settings()
     source = (ROOT / "index.html").read_text()
-    markers = ("<!-- STRUCTURED_DATA -->", "<!-- GAME_COUNT -->", "<!-- CATALOGUE_START -->", "<!-- CATALOGUE_END -->")
+    markers = ("<!-- SCENE_DATA -->", "<!-- SCENE_FALLBACK -->", "<!-- STRUCTURED_DATA -->", "<!-- GAME_COUNT -->", "<!-- CATALOGUE_START -->", "<!-- CATALOGUE_END -->")
     for marker in markers:
         if source.count(marker) != 1:
             raise ValueError(f"index.html must contain exactly one {marker}")
@@ -393,6 +393,8 @@ def build():
                     {"@type":"ListItem", "position":position, "name":app["name"], "url":base + "/apps/" + app["slug"] + "/"}
                     for position, app in enumerate(apps, len(games) + 1)]}}
     source = source.replace("<!-- STRUCTURED_DATA -->", '<script type="application/ld+json">' + json_ld(data) + '</script>')
+    public_scenes, scene_editor = scenes.catalogue()
+    source = scenes.homepage(source, public_scenes)
     news = "".join(
         f'<a href="/play/{slug}/" data-umami-event="game-launch" data-umami-event-game="{slug}" '
         f'data-umami-event-source="bulletin"><img src="/icons/{slug}.png" width="44" height="44" '
@@ -450,6 +452,7 @@ def build():
     previews = DIST / "previews"
     previews.mkdir()
     arcade.write_directory(DIST, games, arcade.picks(games))
+    scenes.write_editor(DIST, scene_editor)
     measurement = umami_settings()
     (DIST / "admin/stats/settings.json").write_text(json.dumps(measurement) + "\n")
     rewrites = {g["legacy_url"]: g["url"] for g in games if g.get("legacy_url")}
@@ -512,6 +515,7 @@ def build():
     api = urlsplit(measurement["api"])
     for route, origin in (("/admin/", "https://api.github.com"),
                           ("/admin/index.html", "https://api.github.com"),
+                          ("/admin/scenes/*", "https://api.github.com"),
                           ("/admin/setup/*", ""),
                           ("/admin/stats/*", f"{api.scheme}://{api.netloc}")):
         headers += (route + "\n  Content-Security-Policy: default-src 'none'; "

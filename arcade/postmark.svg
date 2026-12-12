@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 200 114">
+  <defs>
+    <path id="from" d="M108 55a38 38 0 0 1 76 0"/>
+    <path id="place" d="M100 55a46 46 0 0 0 92 0"/>
+    <path id="wave" d="M2 32q15-9 31 0t31 0 31 0"/>
+  </defs>
+  <g fill="none" stroke="#a62f22" stroke-width="3">
+    <circle cx="146" cy="55" r="51"/>
+    <circle cx="146" cy="55" r="32" stroke-width="2"/>
+    <use xlink:href="#wave"/><use xlink:href="#wave" y="10"/><use xlink:href="#wave" y="20"/><use xlink:href="#wave" y="30"/><use xlink:href="#wave" y="40"/>
+  </g>
+  <g fill="#a62f22" font-size="13" font-family="sans-serif" font-weight="bold" text-anchor="middle" letter-spacing="2">
+    <text><textPath xlink:href="#from" startOffset="50%">HALIFAX</textPath></text>
+    <text><textPath xlink:href="#place" startOffset="50%">NOVA SCOTIA</textPath></text>
+    <circle cx="104" cy="55" r="3"/><circle cx="188" cy="55" r="3"/>
+    <path transform="translate(122 31) scale(1.5)" d="M15 3h2v3h2v3h3V7h2v7h3v-2h3v4h-2v3h-3v3h-3v3h-5v4h-2v-4h-5v-3H7v-3H4v-3H2v-4h3v2h3V7h2v2h3V6h2z"/>
+  </g>
+</svg>

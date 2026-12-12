@@ -1,0 +1,52 @@
+#state{font-size:16px;color:#71402f}
+.calendar{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:24px;margin:28px 0 20px;border-top:6px solid #cd4935}
+.calendar h2{margin:0}
+.calendar p,.season-note{margin:5px 0;font-size:16px}
+#count{color:#0d635c}
+.date-picker,.links{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.date-picker input{margin:0;width:auto;max-width:100%;min-width:0}
+#scenes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
+.card{padding:0;overflow:hidden}
+.picture{aspect-ratio:3/2;position:relative;background:#15384a;display:grid;place-items:center}
+.picture img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.picture{align-content:center;gap:8px;color:#fff5d6;font-weight:600}
+.picture a{color:#ffd27d;line-height:2.4;text-underline-offset:4px}
+.info{padding:16px}
+.caption{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.caption h2{font-size:22px;line-height:1.12;margin:0;letter-spacing:-.035em}
+.badge{font-size:14px;font-weight:600;border-radius:5px;padding:3px 7px;background:#ecece5;color:#3c4a53}
+.in-mix .badge{background:#ccece0;color:#064b44}
+.modes{padding:3px;border:0;margin:0;background:#e8ebe5;border-radius:9px;display:grid;grid-template-columns:1.1fr 1.25fr .75fr;gap:2px;min-width:0}
+.modes label{cursor:pointer;position:relative}
+.modes input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.modes span{display:grid;place-items:center;min-height:44px;font-size:15px;font-weight:600;border-radius:6px}
+.modes input:checked+span{background:#103446;color:#fffdf6}
+.modes input:hover+span{text-decoration:underline;text-underline-offset:3px}
+.modes input:focus-visible+span{outline:3px solid #c75130;outline-offset:1px}
+.season{margin-top:14px}
+.range{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.range fieldset{border:none;padding:0;margin:0;min-width:0;display:grid;grid-template-columns:1.2fr 1fr;gap:4px}
+.range legend{font-size:14px;font-weight:650;padding:0 0 4px}
+.range select{min-height:44px;width:100%;min-width:0;padding:4px;border:1px solid #8ca39e;border-radius:6px;font:inherit;font-size:16px;color:#15384a;background:#fff;cursor:pointer}
+.season-note{font-size:14px;margin:10px 0 0;color:#3f585b}
+.actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:24px;padding:14px 0;position:sticky;bottom:0;z-index:2;background:#fbf4e5;border-top:2px solid #15384a}
+#feedback{margin-right:auto;color:#15384a;font-size:16px;min-height:auto}
+#feedback.warning{color:#9f3219}
+#changes{list-style:none;margin:0;padding:0}
+#changes li{border-top:1px dashed #80978c;padding:9px 0;line-height:1.4}
+#changes li strong{display:block}
+dialog a{margin:0}
+dialog textarea{font:14px/1.4 monospace}
+#summary{font-weight:600}
+html{scroll-padding-bottom:112px}
+@media(max-width:1080px){#scenes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:740px){
+ .calendar{grid-template-columns:1fr;gap:16px;margin:18px 0}
+ #scenes{gap:16px}
+ .info{padding:12px}
+ #feedback{flex:1 0 100%}
+ .actions{justify-content:flex-start;margin-top:16px;padding:10px 0}
+}
+@media(max-width:700px){#scenes{grid-template-columns:1fr}.range select{padding-inline:2px}}
+@media(max-width:400px){dialog{padding:8px 14px}.range{gap:8px}.range select{font-size:16px}}
+@media(max-height:520px){.actions{position:static}}

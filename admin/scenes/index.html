@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Homepage scenes · FunApps administration</title>
+<link rel="icon" href="/arcade/maple.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/arcade/bar.css">
+<link rel="stylesheet" href="../desk.css">
+<link rel="stylesheet" href="./scenes.css">
+<script defer src="/arcade/scenes.js"></script>
+<script defer src="./scenes.js"></script>
+</head>
+<body>
+<header><a href="/"><img src="/arcade/maple.svg" alt="" width="38" height="38">funapps.ca</a><a href="../">Admin home</a></header>
+<main>
+<p class="kicker">Arcade administration</p>
+<h1>Homepage scenes</h1>
+<p>Choose which illustrations can appear at the top of FunApps. Keep at least one on all year. Seasonal scenes join the mix each year, including the first and last day of their run.</p>
+<p id="state" role="status">Loading the published schedule…</p>
+<noscript>Enable JavaScript to edit homepage scenes.</noscript>
+<div id="editor" hidden>
+  <section class="calendar" aria-labelledby="calendar-heading">
+    <div>
+      <h2 id="calendar-heading">Preview the mix</h2>
+      <p>Try a date in Halifax time. This only changes your preview.</p>
+      <div class="date-picker">
+        <input type="date" aria-label="Preview date in Halifax" id="date" required>
+        <button type="button" id="today">Today</button>
+      </div>
+    </div>
+    <div aria-live="polite" aria-atomic="true">
+      <strong id="count"></strong>
+      <p id="eligible"></p>
+    </div>
+  </section>
+  <div id="scenes"></div>
+  <div class="actions">
+    <div role="status" id="feedback"></div>
+    <button type="button" id="reset" disabled>Reset</button>
+    <button type="button" class="primary" id="review" disabled>Review changes</button>
+  </div>
+</div>
+</main>
+<template id="scene">
+  <section class="card">
+    <div class="picture"></div>
+    <div class="info">
+      <div class="caption"><h2></h2><span class="badge"></span></div>
+      <fieldset class="modes">
+        <legend class="fa-sr"></legend>
+        <label><input type="radio" value="always"><span>All year</span></label>
+        <label><input type="radio" value="season"><span>Seasonal</span></label>
+        <label><input type="radio" value="off"><span>Off</span></label>
+      </fieldset>
+      <div class="season" hidden>
+        <div class="range"></div>
+        <p class="season-note"></p>
+      </div>
+    </div>
+  </section>
+</template>
+<dialog aria-labelledby="confirm">
+  <div class="tools"><h2 id="confirm">Review changes</h2><button type="button" id="close">Back</button></div>
+  <ul id="changes"></ul>
+  <p id="summary"></p>
+  <p>To publish, copy the settings and replace <code>scenes.json</code> on the main branch of jsdyer/funapps-ca. Committing the file rebuilds the site.</p>
+  <div class="links"><button type="button" id="copy">Copy settings</button>
+    <a href="https://github.com/jsdyer/funapps-ca/edit/main/scenes.json" rel="noopener noreferrer" target="_blank">Edit on GitHub →</a></div>
+  <textarea aria-label="Scene settings for GitHub" readonly rows="6" hidden></textarea>
+  <details><summary>Publish directly as the owner</summary>
+    <p>Use a short-lived, fine-grained GitHub token with Contents read and write access limited to this repository. The editor sends it directly to GitHub for this update, then discards it.</p>
+    <label for="key">GitHub token</label>
+    <input type="password" id="key" autocomplete="off" spellcheck="false">
+    <button class="primary" type="button" id="publish">Commit and publish</button>
+  </details>
+  <p role="status" id="result"></p>
+</dialog>
+</body>
+</html>

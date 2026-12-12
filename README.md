@@ -8,6 +8,14 @@ Open <https://funapps.ca/admin/> to preview, reorder and review one to nine pick
 
 The featured list controls the first cards, the Featured filter and the opening search suggestions. Use `/` to search. Shared search, tips and compact player styling live in `arcade/`. The build keeps each game's own viewport and scripts in a same-origin frame except for the direct pages in `scripts/arcade.py`. Keep those pages compatible with embeds and daily links.
 
+## Schedule homepage postcards
+
+Use <https://funapps.ca/admin/scenes/> to preview the rotation on any Halifax date. Set each illustration to All year, Seasonal or Off. Review changes and copy the settings into `scenes.json` on GitHub, or publish with the same owner permissions used for featured games. Keep one or more scenes on all year. The first all-year scene provides a script-free fallback. The first all-year WebP supplies the social card.
+
+Both endpoints of a seasonal range are included each year. A December start and a January end span New Year’s Day. The first release keeps New Year off and omits the SVG from the published site. To include it in future, select Seasonal on that card, confirm the dates and publish. A changed setting needs a build. Ordinary calendar changes take effect at the next page load without a build.
+
+The homepage loads a single postcard, remembers its ID in session storage and advances on reload. Use either arrow to browse without waiting. The shared clock and season checks live in `arcade/scenes.js`. Add new artwork and its title and description in `scripts/scenes.py` and add the corresponding schedule to `scenes.json`.
+
 ## Publish the FunApps hub on Netlify
 
 The production project is **funapps-hub**, with the Netlify address <https://funapps-hub.netlify.app/> and canonical domain <https://funapps.ca/>. Connect this repository in Netlify; `netlify.toml` supplies the build command `python3 build.py` and publish directory `dist`.

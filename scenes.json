@@ -1,0 +1,9 @@
+{
+  "harbour": {"mode": "always"},
+  "puffin": {"mode": "always"},
+  "cabot": {"mode": "always"},
+  "pinball": {"mode": "always"},
+  "winter": {"mode": "season", "start": "12-01", "end": "03-20"},
+  "christmas": {"mode": "season", "start": "12-01", "end": "12-26"},
+  "midnight": {"mode": "off"}
+}
