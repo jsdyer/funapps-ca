@@ -15,12 +15,12 @@ test('impression-weighted position, calculated CTR and incomplete values', () =>
 });
 
 test('fold page aliases and bonus modes by game, preserving both periods and missing data', () => {
-  const pages = ['/play/one/','/games/one/','/play/one/classic.html'].map(path => ({path,game:'one'}));
+  const pages = ['/play/one/','/games/one/','/play/one/classic'].map(path => ({path,game:'one'}));
   const inventory = {games:[{slug:'one'}, {slug:'two'}], pages};
   const input = parseCsv('Top pages,Last Clicks,Previous Clicks,Last Impressions,Previous Impressions\n'+
     'https://www.funapps.ca/play/one/index.html?day=1,2,0,10,3\n'+
     'https://funapps.ca/games/one,3,1,15,2\n'+
-    'https://funapps.ca/play/one/classic,5,6,15,5\n'+
+    'https://funapps.ca/play/one/classic.html,5,6,15,5\n'+
     'https://funapps.ca/play/one/game.html,99,200,500,500\n'+
     'https://funapps.ca/?poster=one,33,44,555,555');
   const [one,two] = gameRows(inventory,input);

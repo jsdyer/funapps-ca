@@ -57,9 +57,10 @@ class PlayerSearchTests(unittest.TestCase):
                     if slug in arcade.MODES:
                         filename = arcade.MODES[slug]
                         mode = (player / filename).read_text()
+                        canonical = url + filename.removesuffix(".html")
                         self.assertEqual(mode.count('rel="canonical"'), 1)
-                        self.assertIn(f'rel="canonical" href="{url}{filename}"', mode)
-                        self.assertIn(f'property="og:url" content="{url}{filename}"', mode)
+                        self.assertIn(f'rel="canonical" href="{canonical}"', mode)
+                        self.assertIn(f'property="og:url" content="{canonical}"', mode)
                         self.assertIn(f'property="og:image" content="https://funapps.ca/art/posters/{slug}.webp"', mode)
                         self.assertNotRegex(mode, r'(?i)<meta[^>]*noindex')
                         self.assertEqual(mode.count("<title>"), 1)
@@ -68,7 +69,7 @@ class PlayerSearchTests(unittest.TestCase):
                         self.assertEqual(mode.count("/arcade/measurement.js"), 1)
                         graph, = re.findall(r'<script type="application/ld\+json">(.*?)</script>', mode, re.S)
                         video = next(row for row in json.loads(graph)["@graph"] if row["@type"] == "VideoGame")
-                        self.assertEqual(video["@id"], url + filename + "#game")
+                        self.assertEqual(video["@id"], canonical + "#game")
 
     def test_player_metadata_escapes_markup(self):
         game = {"slug": "last-boat", "name": "Wind & Waves </script>", "category": "Road trips",

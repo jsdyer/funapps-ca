@@ -70,7 +70,7 @@ class InventoryTests(unittest.TestCase):
         modes = {"boat": "classic.html"}
         with self.assertRaisesRegex(ValueError, "Missing sitemap URLs"):
             self.inventory(modes)
-        mode = PLAY + modes["boat"]
+        mode = PLAY + "classic"
         self.write_map(*self.entries.values(), f"<url><loc>{BASE}{mode}</loc></url>")
         with self.assertRaisesRegex(ValueError, "Unexpected sitemap path"):
             self.inventory()
@@ -80,8 +80,8 @@ class InventoryTests(unittest.TestCase):
             self.inventory(modes)
         original = self.root / PLAY[1:] / "index.html"
         content = original.read_text()
-        (self.root / mode[1:]).write_text(content.replace(PLAY, mode).replace("Play Boat", "Classic Boat"))
-        original.write_text(content.replace("</body>", '<a href="classic.html">Classic</a></body>'))
+        (self.root / PLAY[1:] / modes["boat"]).write_text(content.replace(PLAY, mode).replace("Play Boat", "Classic Boat"))
+        original.write_text(content.replace("</body>", '<a href="classic">Classic</a></body>'))
         row = self.inventory(modes)["pages"][-1]
         self.assertEqual((row["kind"], row["game"], row["path"]), ("mode", "boat", mode))
         self.assertEqual(row["inbound"], 1)

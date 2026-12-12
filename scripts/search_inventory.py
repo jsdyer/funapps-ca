@@ -150,7 +150,7 @@ def write(dist, base, games, modes=None):
         if (play not in routes or not re.fullmatch(r"[a-z0-9-]+\.html", filename)
                 or filename in {"index.html", "game.html"}):
             raise ValueError(f"Invalid sitemap mode: {play}{filename}")
-        routes[play + filename] = ("mode", slug)
+        routes[play + filename.removesuffix(".html")] = ("mode", slug)
     pages, outbound = {}, {}
     root = ET.parse(dist / "sitemap.xml").getroot()
     if root.tag != SITEMAP + "urlset":
@@ -161,8 +161,7 @@ def write(dist, base, games, modes=None):
             raise ValueError(f"Duplicate sitemap URL: {path}")
         kind, slug = routes[path] if path in routes else (_kind(path), None)
         source = dist / path[1:]
-        if kind != "mode":
-            source = source / "index.html"
+        source = source.with_suffix(".html") if kind == "mode" else source / "index.html"
         if not source.is_file():
             raise ValueError(f"Missing sitemap page: {path}")
         page = Page(source.read_text(encoding="utf-8"))

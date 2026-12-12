@@ -128,7 +128,7 @@ class CatalogueBuildTests(unittest.TestCase):
                 illustration = f"art/posters/{slug}.webp"
                 share_url = "https://funapps.ca/" + card
                 if slug in build.arcade.MODES:
-                    mode_url = game["url"] + build.arcade.MODES[slug]
+                    mode_url = game["url"] + build.arcade.MODES[slug].removesuffix(".html")
                     self.assertIn(f'href="{mode_url}"', (guide / "index.html").read_text())
                     self.assertIn(mode_url, maps["games-sitemap.xml"])
                 self.assertIn("/" + photo, pages[f"/games/{slug}/"]["images"])

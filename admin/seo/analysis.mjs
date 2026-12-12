@@ -23,7 +23,7 @@ export function suggestion(row) {
 export function matchPage(label, pages) {
   const url = new URL(label);
   const path = url.pathname.replace(/\/index\.html$/, '/');
-  return pages.get(path) || pages.get(path + '/') || pages.get(path.replace(/\/$/, '') + '.html');
+  return pages.get(path) || pages.get(path + '/') || pages.get(path.replace(/(?:\.html|\/)$/, ''));
 }
 
 export function gameRows(inventory, report) {

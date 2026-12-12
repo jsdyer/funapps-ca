@@ -126,10 +126,15 @@ def card_dimensions(mode=False):
             f'<meta property="og:image:width" content="{width}"><meta property="og:image:height" content="{height}">')
 
 
+def mode_url(game):
+    """Netlify rewrites HTML links to their extensionless form on the public site."""
+    return game["url"] + MODES[game["slug"]].removesuffix(".html")
+
+
 def player_metadata(game, *, mode=False):
     """The search result for a game opens the player. Its guide has a separate purpose."""
     slug = game["slug"]
-    url = game["url"] + (MODES[slug] if mode else "")
+    url = mode_url(game) if mode else game["url"]
     copy = MODE_COPY[slug] if mode else PLAY_COPY[slug]
     name = copy.get("name", game["name"])
     topic = f' · {copy["topic"]}' if copy.get("topic") else ''

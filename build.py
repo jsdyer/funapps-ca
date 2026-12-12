@@ -291,7 +291,7 @@ def detail_page(config, game, games, apps=(), guide=None, stories=None):
     if slug in arcade.MODES:
         mode = arcade.MODE_COPY[slug]
         # Keep the guide link identical to the absolute canonical in the mode and sitemap.
-        mode_url = game["url"] + arcade.MODES[slug]
+        mode_url = arcade.mode_url(game)
         story_link += (f'<p><a href="{esc(mode_url)}">{esc(mode["name"])}</a>'
                        f' · {esc(mode["description"])}</p>')
     by_slug = {other["slug"]: other for other in games}
@@ -348,8 +348,8 @@ def sitemap_urls(config, games, apps=None, stories=None):
         # A published local game is always discoverable, including new bundles.
         if game.get("local_bundle"):
             urls.append(game["url"])
-            if filename := arcade.MODES.get(game["slug"]):
-                urls.append(game["url"] + filename)
+            if game["slug"] in arcade.MODES:
+                urls.append(arcade.mode_url(game))
     return urls
 
 
@@ -372,7 +372,7 @@ def publish_search(config, games, apps, stories):
         images[guide] = [f"/art/{slug}.webp", f"/art/posters/{slug}.webp"]
         images[play] = [f"/art/share/{slug}.jpg"]
         if slug in arcade.MODES:
-            dates[play + arcade.MODES[slug]] = "2026-12-12"
+            dates[urlsplit(arcade.mode_url(game)).path] = "2026-12-12"
     ns = "http://www.sitemaps.org/schemas/sitemap/0.9"
     img = "http://www.google.com/schemas/sitemap-image/1.1"
     ET.register_namespace("", ns)
