@@ -117,7 +117,7 @@ def bar(game=None, guide=None):
 <nav aria-label="Arcade navigation"><a class="fa-home" href="/" target="_top" aria-label="FunApps home">
 <img src="/arcade/maple.svg" width="29" height="29" alt=""><span>funapps<b>.ca</b></span></a>
 <a class="fa-list" href="/#arcade" target="_top">All games</a>{info}
-<div class="fa-options">{views.switch(game["slug"]) if game else ""}{finder()}{tools}</div></nav></div>{panel}'''
+<div class="fa-options">{views.switch(game["slug"]) if game else ""}{finder()}{tools}</div></nav>{views.studio_panel(game["slug"]) if game else ""}</div>{panel}'''
 
 
 def poster_description(game):
@@ -223,7 +223,9 @@ def build_play(dist, game, guide, rewrites, analytics):
         if slug in {"loonie-meltdown", "return-chute", "boardwalk-bandit", "great-maritime-gauntlet"}:
             child = child.replace("location.href", f'("{game["url"]}" + location.search + location.hash)')
         child_head = f'<link rel="canonical" href="{game["url"]}">\n' + head
-        if slug in views.GAMES:
+        if slug in views.STUDIO:
+            child_head += '<script src="/arcade/studio-controls.js"></script>'
+        if slug in views.GAMES or slug in views.STUDIO:
             child_head += '<script src="/arcade/view-switch.js"></script>'
         child = child.replace('</head>', child_head + '<meta name="robots" content="noindex"><script src="/arcade/inside.js"></script></head>', 1)
         (place / "game.html").write_text(child)

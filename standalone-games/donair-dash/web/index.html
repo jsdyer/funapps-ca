@@ -173,6 +173,38 @@
     #start #shiftInfo{min-height:0}
     #start .legend{display:none}
   }
+  body[data-stand] {
+    --accent:#ffdc7e;--muted:#d1edf0;--panel:#112f3e;
+    background:linear-gradient(to right,#0000 calc(50% - 314px),#112e3f calc(50% - 314px),#112e3f calc(50% + 314px),#0000 calc(50% + 314px)),
+      repeating-linear-gradient(#28586a 0 26px,#2e6473 26px 29px,#173b50 29px 34px);
+  }
+  body[data-stand] .hud div{background:#225161}
+  body[data-stand] .overlay{background:#183e4d;border-color:#92aa9c}
+  body[data-stand] .big{background:#ffdc7e;color:#392717}
+  body[data-stand=pixel] :is(.overlay,.big,.small,.hud div,.shifts button,.recipe-row){border-radius:2px}
+  body[data-stand=pixel] h1{font-family:monospace}
+  body[data-stand=paper] .overlay{border:2px dashed #f4c88d}
+  /* Keep the Studio preview visible above a short recipe card. */
+  @media(max-height:510px){
+    body[data-stand] #start #poster{display:block;position:fixed;top:3px;right:14px;height:38px;max-height:none;border-radius:5px}
+  }
+  @media(min-height:430px) and (max-height:510px) and (max-width:489px){
+    body[data-stand] #start #poster{position:static;height:auto;max-height:28%}
+    body[data-stand] #start .help,body[data-stand] #start .day{display:none}
+  }
+  @media(max-height:470px) and (min-width:490px){
+    body[data-stand]{background:#112e3f}
+    body[data-stand]:has(#start:not(.hidden)) header{padding-bottom:clamp(56px,21vh,80px)}
+    body[data-stand] #start #poster{height:clamp(49px,20vh,73px);top:30px;right:auto;left:calc(max(0px,50vw - 450px) + 80px);transform:translateX(-50%)}
+  }
+  @media(max-height:250px) and (min-width:490px){
+    body[data-stand]:has(#start.hidden) h1{display:none}
+    body[data-stand] #start{gap:3px;padding-block:3px}
+    body[data-stand] #start .recipe-row canvas{width:18px;height:18px;margin-bottom:2px}
+    body[data-stand] #start #shiftInfo{max-width:none;min-height:0;font-size:12px;line-height:1.1}
+    body[data-stand] #start .shifts button{min-height:28px}
+    body[data-stand] #start .actions button{min-height:31px;padding-block:3px;font-size:14px}
+  }
 </style>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64">
 <link rel="icon" href="favicon.png" type="image/png" sizes="96x96">
@@ -453,7 +485,7 @@ const KEYS = Object.keys(ING);
 // Rasterize the detailed beef slices and other shapes once for the small
 // falling pieces. The large title and receipt use their original vector art.
 const sprites=new Map();
-function drawIng(key,x,y,s,alpha=1){
+function drawIng(key,x,y,s,alpha=1,dest=ctx){
   if(!sprites.has(key)){
     const image=document.createElement('canvas');
     image.width=image.height=144;
@@ -461,9 +493,9 @@ function drawIng(key,x,y,s,alpha=1){
     c.translate(72,72); ING[key].draw(c,120);
     sprites.set(key,image);
   }
-  ctx.save(); ctx.globalAlpha=alpha;
-  ctx.drawImage(sprites.get(key),x-.6*s,y-.6*s,s*1.2,s*1.2);
-  ctx.restore();
+  dest.save(); dest.globalAlpha=alpha;
+  dest.drawImage(sprites.get(key),x-.6*s,y-.6*s,s*1.2,s*1.2);
+  dest.restore();
 }
 
 /* ---------- Tickets ---------- */
@@ -567,7 +599,7 @@ function renderRecipe(){
 }
 let lessMotion = store.get('donairDashLessMotion') === '1';
 let sound = store.get('donairDashSound') === '1', audio;
-let pixelShop, counter;
+let pixelShop, counter, studio;
 let backdrop, announced='', stackOffset=0;
 $('best').textContent = best;
 
@@ -723,14 +755,15 @@ function end(){
   reportShift('finish');
   $('again').focus({preventScroll:true});
 }
-function challengeText(view){
+function challengeText(view, mix){
   const link='https://funapps.ca/play/donair-dash/?day='+day+
-    (mode==='daily' ? '' : '&mode='+mode)+(['pixels','counter'].includes(view)?'&view='+view:'');
+    (mode==='daily' ? '' : '&mode='+mode)+(['pixels','counter','studio'].includes(view)?'&view='+view:'')+
+    (view==='studio' && mix?'&'+mix:'');
   return 'Donair Drop · '+shifts[mode].name+' · Halifax · '+day+'\n'+resultLine()+
     ' · best streak '+longest+'\nTry my shift at '+link;
 }
 async function copyScore(){
-  const text=challengeText(window.funappsViews?.current);
+  const text=challengeText(window.funappsViews?.current,window.funappsViews?.studioQuery);
   try {
     await navigator.clipboard.writeText(text);
     $('copyStatus').textContent='Score and shift link copied.';
@@ -975,11 +1008,11 @@ function buildHarbour(){
   return canvas;
 }
 
-// Both cameras read the same tray and ingredient positions from the shift.
+// All cameras read the same tray and ingredient positions from the shift.
 function fallingY(it,size,ty) {
   return ticketH()-size*.43+(ty-ticketH()+size*.13-stackOffset)*it.progress;
 }
-// Use the same signals for all three projections. Blue means the ingredient
+// Use the same signals for all projections. Blue means the ingredient
 // belongs in a donair, but the ticket still needs something else first.
 function signalFor(it,target){
   return it===target ? 'catch' : classic.includes(it.key) ? 'later' : 'skip';
@@ -1045,17 +1078,17 @@ function portion(){
 function render(){
   const target=items.find(it=>it.key===ticket[step]);
   const size=itemSize(), ty=trayY();
-  if(pixelShop || counter) {
+  if(pixelShop || counter || studio) {
     const data={
       W,H,size,ty,th:ticketH(),tray,items,stack,serving,pops,
       ticket,step,streak,served,practice,elapsed,timeLeft,lessMotion,flash,shake,
       target,laneX,overTray,fallingY,ingredient:ING[ticket[step]].name,
-      drawCues,drawIng,drawDonair,portion:portion(),hint:ticketHint(target)
+      drawCues,drawIng,drawDonair,drawStack,portion:portion(),hint:ticketHint(target)
     };
     if(pixelShop) pixelShop.paint(ctx,data);
     else{
       ctx.save();
-      counter.paint(ctx,data);
+      (counter || studio).paint(ctx,data);
       ctx.restore();
       ctx.save();
       drawMessages(target);
@@ -1157,7 +1190,7 @@ function drawTray(){
 }
 
 const prepared=new Map();
-function drawStack(st, x, y, alpha){
+function drawStack(st, x, y, alpha, dest=ctx){
   if (!st.length) return;
   const key=st.join('-');
   if(!prepared.has(key)){
@@ -1167,9 +1200,9 @@ function drawStack(st, x, y, alpha){
     prepared.set(key,image);
   }
   const width=Math.min(tray.w*.98,H*.286,133);
-  ctx.save(); ctx.globalAlpha=alpha;
-  ctx.drawImage(prepared.get(key),x-width/2,y-width*.54,width,width*.54);
-  ctx.restore();
+  dest.save(); dest.globalAlpha=alpha;
+  dest.drawImage(prepared.get(key),x-width/2,y-width*.54,width,width*.54);
+  dest.restore();
 }
 
 function drawDonair(c, st, x, base, width, alpha=1){
@@ -1359,18 +1392,23 @@ function refreshArt(){
   if(!pixelShop){
     classicArtwork();
     if(counter) counter.poster($('poster'),drawDonair,drawIng);
+    if(studio) studio.poster($('poster'));
   }
   renderRecipe();
 }
 refreshArt();
-window.funappsViews?.register(async (alternate,view)=>{
+window.funappsViews?.register(async (alternate,view,look)=>{
   const requested=view || (alternate?'pixels':'original');
   // Keep painting the current view while a new renderer downloads.
+  const nextStudio=requested==='studio' ? (await import('./studio.mjs')).makeStand(look) : null;
   const nextCounter=requested==='counter' ? (await import('./counter.mjs')).makeCounter() : null;
   const nextShop=requested==='pixels' ?
     await (await import('./pixel-shop.mjs')).openShop($('poster'),$('finishArt')) : null;
   if(pixelShop && !nextShop) pixelShop.close();
   counter?.close?.();
+  studio?.close();
+  studio=nextStudio;
+  studio?.open();
   pixelShop=nextShop;
   counter=nextCounter;
   refreshArt();

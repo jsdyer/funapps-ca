@@ -43,7 +43,7 @@ COLLECTIONS = {
     "table": {"crokinole-night", "last-rock-curling"},
 }
 INFO_PAGES = {
-    "views": ("Four Canadian games with switchable views", "Compare 2D and 3D canal locks and row houses, drive the Cabot Trail from above or play a pixel-art Donair Drop. Switch views mid-game without starting over."),
+    "views": ("Creative Studio and game views", "Mix pixel art, vintage postcards and paper scenes for three Atlantic Canadian games. Compare the views, play your mix or download a postcard."),
     "press": ("Canadian browser games for the press", "Download gameplay screenshots, illustrated posters and descriptions for seven free Canadian games by Jeffrey Dyer, from Halifax Harbour to the Rockies."),
     "privacy": ("Privacy", "How FunApps handles browser saves, hosting, analytics and advertising."),
     "contact": ("About & contact", "Meet the developer behind FunApps and get in touch about a game, correction or collaboration."),
@@ -200,6 +200,8 @@ def game_card(game, source="arcade"):
     variant = views.link(game['slug'], source)
     if variant:
         search += " " + views.GAMES[game['slug']].label + " alternate views"
+    if game["slug"] in views.STUDIO:
+        search += " creative studio 8-bit paper postcard"
     picks = " ".join(key for key, members in COLLECTIONS.items() if game["slug"] in members)
     if game.get("featured"):
         picks += " featured"

@@ -45,13 +45,18 @@
   if (!game || location.pathname !== (game === 'packet-trace' ? '/packet-trace/' : '/play/' + game + '/')) return;
 
   const group = document.querySelector('[data-view-group]');
+  function currentView() {
+    if(!group)return {};
+    const view=group.dataset.current;
+    const style=document.querySelector('[data-recipe="style"] [data-pick][aria-pressed=true]')?.dataset.pick;
+    return view==='studio' && style ? {view,style} : {view};
+  }
   if (group) {
     document.addEventListener('funapps-view', event => {
       if (!['keyboard', 'button', 'link', 'fallback'].includes(event.detail?.source)) return;
-      record('game-view', {view: group.dataset.current, source: event.detail.source});
+      record('game-view', {...currentView(), source: event.detail.source});
     });
   }
-  const currentView = () => group ? {view: group.dataset.current} : {};
   if (game === 'donair-dash') {
     document.addEventListener('donair-shift', event => {
       const {action, mode} = event.detail || {};

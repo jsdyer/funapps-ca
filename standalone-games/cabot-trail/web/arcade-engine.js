@@ -3,6 +3,7 @@ export const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 export const PLACES=['Ingonish','Neils Harbour','Pleasant Bay','Chéticamp'];
 export const legAt=elapsed=>clamp(Math.floor(elapsed/(TOUR_SECONDS/PLACES.length)),0,PLACES.length-1);
 export const TRACK=.54;
+export const aligned=(driver,track)=>Math.abs(driver-track)<.255;
 export const lane=x=>Math.round(clamp(x/TRACK,-1,1))*TRACK;
 export const cleanBonus=bumps=>Math.max(0,4-bumps)*100;
 
@@ -103,7 +104,7 @@ function tick(s,input,dt){
     o.y+=dt*(s.speed/55)*.32;
     if(before>=1||o.y<1||o.taken)continue;
     o.taken=true;
-    const hit=Math.abs(s.x-o.x)<.255;
+    const hit=aligned(s.x,o.x);
     if(o.kind==='photo'){
       if(!hit){s.streak=0;continue;}
       s.photos++;s.score+=100;

@@ -475,3 +475,16 @@
   .jb-miniature .jb-card .jb-help, .jb-miniature .jb-card .jb-lede {margin-top:5px;font-size:12px}
   .jb-miniature .jb-card .jb-go {display:block;width:100%;margin-top:5px}
 }
+
+/* Two toolbar rows can leave as little as 220px for the game in landscape. */
+@media (min-width: 530px) and (max-height: 275px) {
+  .jb-miniature .jb-card {width:clamp(248px,45vw,352px);padding:7px 10px;top:59%;max-height:calc(82% - 6px)}
+  .jb-miniature .jb-card h1 {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .jb-miniature .jb-card .jb-help {line-height:1.2;margin:0}
+  .jb-miniature .jb-card .jb-go {min-height:39px;margin-top:4px}
+  .jb-miniature .jb-card h2 {font-size:18px}
+  .jb-miniature .jb-card .jb-scoreline {margin:0;padding:2px}
+  .jb-miniature .jb-pause {top:50%;padding:8px 14px}
+  .jb-miniature .jb-pause p {font-size:21px}
+  .jb-miniature .jb-pause .jb-go {margin-top:4px;min-height:42px}
+}

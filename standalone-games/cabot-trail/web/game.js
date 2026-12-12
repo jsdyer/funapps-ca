@@ -7,9 +7,9 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let state=newDrive(),demo=startDrive(),lastTime=0,lastHUD=0,dirty=true;
 // Change only the camera. Draw right away to keep the rendered positions and
 // tap targets in sync, even during pauses and while loading the other view.
-let camera=chase,request=0;
+let camera=chase,look,request=0;
 function paint(){
-  camera.drawDrive(canvas,state.status==='ready'?demo:state,input,reduced.matches);
+  camera.drawDrive(canvas,state.status==='ready'?demo:state,input,reduced.matches,look);
 }
 let best=0;
 try{best=Number(localStorage.getItem('cabot-quick-best'))||0;}catch{}
@@ -23,7 +23,7 @@ const album=PLACES.map(name=>{
 
 const controls=newSteering(), input=controls.input;
 let drag=null,cardTap=null;
-let aimX=0,aimY=0;
+let aimX=0,aimY=0,dragOrigin=0;
 function sync(){
   for(const id of ['left','right','brake'])$(id).classList.toggle('active',controls.active(id));
 }
@@ -60,7 +60,8 @@ function finish(){
   share.textContent='Copy score';share.hidden=false;
   const result='Cabot Trail · '+state.score+' points · '+count+'/4 stops · '+state.photos+' postcards · '+state.bumps+' bumps. https://funapps.ca/play/cabot-trail/';
   share.onclick=async()=>{
-    const challenge=result+(window.funappsViews?.alternate?'?view=overhead':'');
+    const view=window.funappsViews;
+    const challenge=result+(view?.current==='studio'?'?view=studio&'+view.studioQuery:view?.alternate?'?view=overhead':'');
     try{await navigator.clipboard.writeText(challenge);share.textContent='Copied!';}
     catch{window.prompt('Copy your result',challenge);}
   };
@@ -109,7 +110,7 @@ function aim(event,release=false){
     return;
   }
   cardTap=null;
-  const x=camera.trackAt((event.clientX-rect.left)/rect.width,(event.clientY-rect.top)/rect.height);
+  const x=camera.trackAt((event.clientX-rect.left)/rect.width,(event.clientY-rect.top)/rect.height,dragOrigin);
   controls.aim(release?lane(x):x);
 }
 canvas.onpointerdown=e=>{
@@ -119,6 +120,7 @@ canvas.onpointerdown=e=>{
   const rect=canvas.getBoundingClientRect();
   const track=state.elapsed>0?camera.postcardAt(e.clientX-rect.left,e.clientY-rect.top):null;
   cardTap=track===null?null:{x:e.clientX,y:e.clientY,track};
+  dragOrigin=state.x;
   drag=e.pointerId;canvas.setPointerCapture(drag);aim(e);
 };
 canvas.onpointermove=e=>{if(e.pointerId===drag)aim(e);};
@@ -183,12 +185,13 @@ function frame(time){
   }
   requestAnimationFrame(frame);
 }
-window.funappsViews?.register(async alternate=>{
+window.funappsViews?.register(async (alternate,view,settings)=>{
   const id=++request;
-  const next=alternate?await import('./overhead.js'):chase;
+  const next=view==='studio'?await import('./studio.mjs'):alternate?await import('./overhead.js'):chase;
   if(id!==request)return;
-  camera=next;
-  document.documentElement.classList.toggle('overhead',alternate);
+  camera=next;look=settings;
+  document.documentElement.classList.toggle('overhead',view==='overhead');
+  document.documentElement.classList.toggle('studio-drive',view==='studio');
   paint();
 });
 

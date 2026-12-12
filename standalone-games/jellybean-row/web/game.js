@@ -1143,17 +1143,18 @@
       root2.classList.remove("jb-miniature");
       lastPositions = null;
     }
-    window.funappsViews?.register(async alternate => {
+    window.funappsViews?.register(async (alternate,view,look) => {
       if (!alternate) {
         flatView();
         paintCanvas();
         return;
       }
-      if (model) return;
       loading = true;
       try {
-        const {miniature} = await import("./miniature.mjs");
-        model = miniature(canvas, () => {
+        const studio = view === "studio";
+        const scene = studio ? await import("./studio.mjs") : await import("./miniature.mjs");
+        flatView();
+        model = studio ? scene.paintedStreet(ctx,look) : scene.miniature(canvas, () => {
           flatView();
           window.funappsViews?.fallback();
         });
@@ -1169,7 +1170,9 @@
         loading = false;
       }
     });
-    function miniatureStreet(w,h,state,t,insets) {
+    // Keep paint colours, fog, keyboard hints and high-resolution numbered
+    // targets identical in Studio and the miniature, even on a pixel canvas.
+    function alternateStreet(w,h,state,t,insets) {
       ctx.clearRect(0,0,w,h);
       const palette = state.houses.map((house,i) => houseColor(house,state.phase,i));
       const markers = model.draw(w,h,state,reduced ? 0 : t,insets,palette,reduced);
@@ -1217,7 +1220,7 @@
       const card = game.state.phase === "title" ? title : over;
       const inset = { top: topH, bottom: bottomH, touch, card: card.offsetHeight + 14,
         side: model && (cssW >= 660 || cssW >= 530 && cssH <= 410) ? card.offsetWidth + (cssH > 410 ? 24 : 8) : 0 };
-      boxes = model ? miniatureStreet(cssW,cssH,game.state,performance.now()/1e3,inset) : drawStreet(
+      boxes = model ? alternateStreet(cssW,cssH,game.state,performance.now()/1e3,inset) : drawStreet(
         ctx,
         cssW,
         cssH,

@@ -26,6 +26,16 @@ class CatalogueBuildTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build.arcade.picks(games, [g["slug"] for g in games])
 
+    def test_studio_does_not_require_a_second_camera(self):
+        with patch.dict(build.views.STUDIO, {"example": "Paint a boat."}):
+            bar = build.views.switch("example")
+            self.assertIn('data-view-group="studio"', bar)
+            self.assertIn('data-view-switch="original"', bar)
+            self.assertIn("Paint a boat.", build.views.help_text("example"))
+            gallery = build.views.studio_gallery({"example": {"name": "Ship & Shore"}})
+            self.assertIn("Ship &amp; Shore", gallery)
+            self.assertIn('/play/example/?view=studio', gallery)
+
     def test_postcard_schedule_validation(self):
         rules = {key: {"mode": "always"} for key in build.scenes.ART}
         rules["winter"] = {"mode": "season", "start": "12-21", "end": "02-29"}
@@ -114,6 +124,13 @@ class CatalogueBuildTests(unittest.TestCase):
                     self.assertIn(f'href="{build.views.destination(slug)}"', source)
                 self.assertIn(f'data-view-group="{view.key}"', (player / "index.html").read_text())
                 self.assertIn('/arcade/view-switch.js', (player / "game.html").read_text())
+                if slug in build.views.STUDIO:
+                    self.assertTrue((player / "studio.mjs").is_file())
+                    self.assertIn(f'data-preview="{slug}"', gallery)
+                    self.assertIn('data-studio-panel', (player / "index.html").read_text())
+                    self.assertIn('studio-controls.js', (player / "game.html").read_text())
+                else:
+                    self.assertNotIn('data-studio-panel', (player / "index.html").read_text())
                 pair = [root / f"art/views/{slug}-{style}.jpg" for style in ("original", "new")]
                 self.assertNotEqual(pair[0].read_bytes(), pair[1].read_bytes())
             with ZipFile(root / "press/funapps-canada.zip") as kit:

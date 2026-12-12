@@ -18,6 +18,46 @@
   let switching = false;
   let failed = false;
   let render, dismiss;
+  const studio=group.querySelector('[data-studio]');
+  const panel=parent.document.querySelector('[data-studio-panel]');
+  const mixer=studio && window.funappsMixer?.(panel, next=>switchTo('studio','button',next),
+    briefly, ()=>active==='studio' && !switching);
+  if(studio && !mixer) studio.hidden=true;
+  let look=mixer?.look;
+  // Some games start with just their original and a Studio scene.
+  if (mixer && views.length===1) views.push('studio');
+
+  function fold(open) {
+    if(!open && panel.contains(parent.document.activeElement)) window.focus();
+    panel.hidden=!open;
+    studio.setAttribute('aria-expanded', String(open));
+  }
+
+  function markStudio(view,url) {
+    const on=view==='studio';
+    studio.setAttribute('aria-pressed', String(on));
+    fold(on);
+    mixer.mark(on ? look : null,url);
+  }
+
+  function briefly(text){
+    clearTimeout(dismiss);
+    status.textContent=text;
+    dismiss=setTimeout(()=>{status.textContent='';},2400);
+  }
+
+  function handle(button,click) {
+    // Keep the iframe focused during pointer use. Tab and Enter still work.
+    button.onpointerdown = button.onmousedown = e => e.preventDefault();
+    button.onclick = click;
+  }
+
+  function prepareStudio(){
+    handle(studio,()=>{
+      if(active==='studio') fold(panel.hidden);
+      else switchTo('studio','button');
+    });
+  }
 
   function mark(view) {
     active = view;
@@ -28,6 +68,7 @@
     const url = new URL(parent.location.href);
     if (view !== original) url.searchParams.set('view', view);
     else url.searchParams.delete('view');
+    if(mixer) markStudio(view,url);
     // Keep daily challenge parameters and the back button intact.
     if (url.href !== parent.location.href) {
       try { parent.history.replaceState(parent.history.state, '', url.href); } catch {}
@@ -40,8 +81,9 @@
     if (!switching) switchTo(original, 'fallback');
   }
 
-  async function switchTo(view, source) {
-    if (!render || switching || (view === active && !failed)) return;
+  async function switchTo(view, source, next=look) {
+    if (!render || switching || (view === active && !failed && next===look)) return;
+    const announce = view!==active || (view==='studio' && look?.style!==next.style);
     switching = true;
     failed = false;
     group.setAttribute('aria-busy', 'true');
@@ -49,7 +91,8 @@
     status.textContent = '';
     try {
       // Older games only need the first argument.
-      await render(view !== original, view);
+      await render(view !== original, view, next);
+      if(view==='studio') look=next;
     } catch {
       failed = true;
     }
@@ -65,7 +108,7 @@
     mark(view);
     switching = false;
     group.removeAttribute('aria-busy');
-    parent.document.dispatchEvent(new parent.CustomEvent('funapps-view', {
+    if(announce || source==='fallback') parent.document.dispatchEvent(new parent.CustomEvent('funapps-view', {
       detail: {view, source}
     }));
   }
@@ -81,24 +124,22 @@
 
   window.funappsViews = Object.freeze({
     get current() { return active; },
+    get studioQuery() { return new URLSearchParams(look).toString(); },
     get alternate() { return active !== original; },
     fallback: unavailable,
     register(renderer) {
       if (render) return;
       render = renderer;
-      for (const button of buttons) {
-        // A pointer click must not blur a running game and trigger auto-pause.
-        button.onpointerdown = event => event.preventDefault();
-        button.onmousedown = event => event.preventDefault();
-        button.onclick = () => switchTo(button.dataset.viewSwitch, 'button');
-      }
+      if(mixer) prepareStudio();
+      for(const button of buttons) handle(button,()=>switchTo(button.dataset.viewSwitch,'button'));
       group.hidden = false;
       window.addEventListener('keydown', shortcut);
       // Assign the parent handler to the frame node's sibling. This avoids
       // retaining listeners from an old frame when the child document reloads.
       group.onkeydown = shortcut;
+      if(panel) panel.onkeydown = shortcut;
       const initial = new URL(parent.location.href).searchParams.get('view');
-      if (initial !== original && views.includes(initial)) switchTo(initial, 'link');
+      if ((mixer && initial==='studio') || (initial !== original && views.includes(initial))) switchTo(initial, 'link');
       else mark(original);
     }
   });

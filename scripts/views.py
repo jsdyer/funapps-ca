@@ -57,30 +57,68 @@ def destination(slug, variant=None):
     return f"/play/{slug}/?view={(variant or GAMES[slug]).key}"
 
 
-def switch(slug):
-    if slug not in GAMES:
+STUDIO = {
+    "cabot-trail": "Drive a convertible along the Cape Breton coast.",
+    "donair-dash": "Work the takeout window on Halifax Harbour.",
+    "jellybean-row": "Paint the hillside above St. John’s harbour.",
+}
+MIXES = {
+    "style": ("Art", {"postcard": "Postcard", "pixel": "8-bit", "paper": "Paper"}),
+    "time": ("Light", {"day": "Day", "dusk": "Dusk", "night": "Night"}),
+    "weather": ("Sky", {"clear": "Clear", "snow": "Snow", "stars": "Stars"}),
+}
+
+
+def studio_panel(slug=None):
+    if slug is not None and slug not in STUDIO:
         return ""
-    view = GAMES[slug]
+    groups = []
+    for key, (label, choices) in MIXES.items():
+        options = "".join(f'<button type="button" data-pick="{code}" aria-pressed="{str(i == 0).lower()}">{name}</button>'
+                          for i, (code, name) in enumerate(choices.items()))
+        groups.append(f'''<div role="group" aria-label="{label}" class="fa-recipe" data-recipe="{key}">
+<span>{label}</span>{options}<button class="fa-cycle" type="button" data-mix="{key}"></button></div>''')
+    return f'''<div hidden id="fa-studio" data-studio-panel role="group" aria-label="Creative Studio">
+{''.join(groups)}
+<button type="button" data-shuffle title="Shuffle the look" aria-label="Shuffle the look"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h2q3 0 7 6t7 6h2m-4-4 4 4-4 4M3 18h2q2 0 4-3m6-6q2-3 4-3h2m-4-4 4 4-4 4"/></svg><span>Shuffle</span></button>
+<button type="button" data-copy-look title="Copy a link to play this look" aria-label="Copy link to this look"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7l2-2a5 5 0 0 1 7 7l-2 2m-3 3-2 2a5 5 0 1 1-7-7l2-2m-1 6 8-8"/></svg><span>Copy link</span></button>
+<input type="text" readonly hidden aria-label="Link to your game with this look">
+</div>'''
+
+
+def switch(slug):
+    view = GAMES.get(slug)
+    if not view and slug not in STUDIO:
+        return ""
+    key, original = (view.key, view.original) if view else ("studio", "Original")
+    variants = (view, view.extra) if view else ()
     buttons = "".join(
         f'<button type="button" data-view-switch="{v.key}" aria-pressed="false" title="{v.play} · V">{v.label}</button>'
-        for v in (view, view.extra) if v
+        for v in variants if v
     )
-    css = "fa-views fa-views-many" if view.extra else "fa-views"
-    return f"""<div class="{css}" role="group" aria-label="Game view" aria-keyshortcuts="V" data-view-group="{view.key}" data-current="original" hidden>
-<button type="button" data-view-switch="original" aria-pressed="true" title="Original view · V">{view.original}</button>
+    css = "fa-views fa-views-many" if view and view.extra else "fa-views"
+    if slug in STUDIO:
+        css += " fa-has-studio"
+        buttons += ('''<button type="button" data-studio aria-label="Creative Studio" title="Creative Studio · change the art, light and sky" aria-pressed="false" aria-controls="fa-studio" aria-expanded="false">
+<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="m10 2 2.6 7.4L20 12l-7.4 2.6L10 22l-2.6-7.4L0 12l7.4-2.6zM20 0l1.2 3.8L25 5l-3.8 1.2L20 10l-1.2-3.8L15 5l3.8-1.2z"/></svg><span>Studio</span></button>''')
+    return f"""<div class="{css}" role="group" aria-label="Game view" aria-keyshortcuts="V" data-view-group="{key}" data-current="original" hidden>
+<button type="button" data-view-switch="original" aria-pressed="true" title="Original view · V">{original}</button>
 {buttons}
 <span role="status"></span></div>"""
 
 
 def help_text(slug):
+    studio = ""
+    if slug in STUDIO:
+        studio = f"""<h3>Creative Studio</h3><p>{STUDIO[slug]} Choose the sparkle in the game bar. Mix art, light and sky, then copy a link so a friend can try your look. Tap the sparkle again to fold the controls away.</p>"""
     if slug not in GAMES:
-        return ""
+        return studio
     view = GAMES[slug]
     names = f"{view.original} or {view.label}"
     if view.extra:
         names = f"{view.original}, {view.label} or {view.extra.label}"
     return f"""<h3>Switch views</h3><p>Choose {names} in the game bar, or press <kbd>V</kbd> to cycle through the views.
-You’ll keep your place and score. <a href="/views/#{slug}" target="_top">Compare the views</a>.</p>"""
+You’ll keep your place and score. <a href="/views/#{slug}" target="_top">Compare the views</a>.</p>{studio}"""
 
 
 def link(slug, source, variant=None):
@@ -89,6 +127,29 @@ def link(slug, source, variant=None):
     view = variant or GAMES[slug]
     return f"""<a class="play-variant" href="{destination(slug, view)}" data-umami-event="game-launch" data-umami-event-game="{slug}"
  data-umami-event-source="{source}" data-umami-event-view="{view.key}" aria-label="{GAMES[slug].title} · {view.play}">{view.play} <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M2 14 14 2M3 2H14V13"/></svg></a>"""
+
+
+def studio_gallery(available):
+    cards = []
+    for slug, description in STUDIO.items():
+        if slug not in available:
+            continue
+        name = GAMES[slug].title if slug in GAMES else available[slug]["name"]
+        cards.append(f"""<article data-preview="{slug}">
+<a href="/play/{slug}/?view=studio" data-umami-event="game-launch" data-umami-event-game="{slug}" data-umami-event-source="views" data-umami-event-view="studio">
+<canvas width="640" height="360" hidden aria-hidden="true"></canvas>
+<h3>{escape(name)} <span aria-hidden="true">Play <svg width="11" height="12" viewBox="0 0 11 12" fill="currentColor"><path d="M1 1l9 5-9 5Z"/></svg></span></h3></a>
+<p>{escape(description)}</p>
+<button type="button" data-save-card hidden aria-label="Save {escape(name)} postcard as PNG">Save postcard ↓</button></article>""")
+    if not cards:
+        return ""
+    return f"""<section id="studio" aria-labelledby="studio-heading">
+<div class="studio-heading"><h2 id="studio-heading">Creative Studio</h2>
+<p>Pick the art, light and sky for an Atlantic road trip. Play a scene, save a postcard or send a friend your mix.</p></div>
+{studio_panel()}
+<div class="studio-cards">{''.join(cards)}</div>
+<div class="studio-status" role="status"></div>
+</section>"""
 
 
 def publish(folder, base, games, page_head, title, description, footer):
@@ -145,12 +206,13 @@ def publish(folder, base, games, page_head, title, description, footer):
     head = page_head(title + " | FunApps", description, canonical, schema,
                      preview_url=base + "/art/views/rideau-lockmaster-new.jpg",
                      preview_alt=GAMES["rideau-lockmaster"].image, wide=True)
-    head = head.replace("</head>", '<link rel="stylesheet" href="/arcade/views.css"><script defer src="/arcade/compare.js"></script></head>')
+    head = head.replace("</head>", '<link rel="stylesheet" href="/arcade/views.css"><script defer src="/arcade/compare.js"></script><script defer src="/arcade/studio-controls.js"></script><script type="module" src="/arcade/gallery.mjs"></script></head>')
     page = f"""<main class="view-lab" id="main">
 <header><div class="view-eyebrow"><img src="/arcade/flag.svg" width="38" height="19" alt=""> Harbour Arcade</div>
 <h1>Same game. <em>New angles.</em></h1>
-<p>Drag the divider to compare the same moment in each game. While playing, use the game bar or press <kbd>V</kbd> to switch without losing your place.</p>
+<p>Try a new look in the Studio or compare cameras with the sliders below. Switch views in the game bar without losing your place.</p>
 <nav aria-label="Choose a game">{''.join(jumps)}</nav></header>
+{studio_gallery(available)}
 {''.join(sections)}
 <aside><h2>Which view did you stick with?</h2>
 <p>Tell me which game you tried, what you played it on and which view you preferred. <a href="mailto:jeffrey@funapps.ca?subject=Game%20views">Email Jeffrey</a></p>
