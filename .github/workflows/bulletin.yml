@@ -1,0 +1,32 @@
+name: Publish the Harbour Bulletin
+on:
+  schedule:
+    - cron: '17 4 * * *' # 00:17 Atlantic Standard Time, 01:17 during daylight time
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: harbour-bulletin
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Advance the release date only when a new story is due
+        run: |
+          python3 scripts/release_bulletin.py
+          if git diff --quiet -- articles/released-through.txt; then
+            exit 0
+          fi
+          python3 build.py
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- articles/released-through.txt
+          git commit -m "Publish the Harbour Bulletin through $(cat articles/released-through.txt)"
+          git push origin HEAD:main
