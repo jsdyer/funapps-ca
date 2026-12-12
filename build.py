@@ -4,7 +4,7 @@
 import html
 import os
 from uuid import UUID
-from scripts import arcade, lifestyle, publisher, scenes, three_shared
+from scripts import arcade, bulletin, lifestyle, publisher, scenes, search_inventory, three_shared
 from scripts.game_favicons import apply_favicons
 from datetime import date
 import json
@@ -23,10 +23,7 @@ PUBLIC_FILES = (
     "postcard-maker.js", "extensions.js", "app.js", "catalogue.js", "game-embed.js",
 )
 PACKET_FILES = ("index.html", "app.js", "styles.css", "engine.js", "scene.js")
-BLACK_FRIDAY_PATH = "/articles/avro-arrow-black-friday/"
-BLACK_FRIDAY_PUBLISHED = "2026-11-26"
-LIGHTS_PATH = "/articles/reading-the-lights/"
-LIGHTS_PUBLISHED = "2026-12-12"
+LIGHTS_PATH = bulletin.path(bulletin.LIGHTS)
 # The homepage bulletin and the Freshly updated filter share one release list.
 ARCADE_NEWS = {
     "donair-dash": ("Donair Drop", "Diced onion, tomato and white sauce. Let the lettuce fly by."),
@@ -45,7 +42,7 @@ COLLECTIONS = {
     "table": {"crokinole-night", "last-rock-curling"},
 }
 INFO_PAGES = {
-    "privacy": ("Privacy at FunApps", "How FunApps handles browser saves, hosting, analytics and advertising."),
+    "privacy": ("Privacy", "How FunApps handles browser saves, hosting, analytics and advertising."),
     "contact": ("About & contact", "Meet the developer behind FunApps and get in touch about a game, correction or collaboration."),
 }
 
@@ -227,6 +224,10 @@ def game_preview(slug):
 
 
 def page_head(title, description, canonical, data=None, *, analytics=True, preview_url=None, preview_alt="", wide=False):
+    if not preview_url:
+        preview_url = "https://funapps.ca/art/maritime-harbour.webp"
+        preview_alt = "The waterfront in Nova Scotia, home to the Harbour Arcade"
+        wide = True
     preview = ""
     if preview_url:
         preview = (f'<meta property="og:image" content="{esc(preview_url)}"><meta property="og:image:alt" content="{esc(preview_alt)}">\n'
@@ -240,7 +241,7 @@ def page_head(title, description, canonical, data=None, *, analytics=True, previ
 <link rel="canonical" href="{esc(canonical)}"><meta name="theme-color" content="#253f36">
 <meta property="og:type" content="website"><meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(description)}"><meta property="og:url" content="{esc(canonical)}">
-<meta property="og:site_name" content="FunApps"><meta name="twitter:card" content="{'summary_large_image' if wide else 'summary'}">
+<meta property="og:site_name" content="FunApps"><meta property="og:locale" content="en_CA"><meta name="twitter:card" content="{'summary_large_image' if wide else 'summary'}">
 {preview}
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64 128x128 256x256">
   <link rel="icon" href="/favicon.png" type="image/png" sizes="96x96">
@@ -250,21 +251,23 @@ def page_head(title, description, canonical, data=None, *, analytics=True, previ
 {arcade.bar()}'''
 
 
-def detail_page(config, game, games, apps=(), guide=None):
+def detail_page(config, game, games, apps=(), guide=None, stories=None):
     base = config["base_url"].rstrip("/")
     guide = guide or read_guides(config)[game["slug"]]
     canonical = base + detail_path(game)
     slug = game["slug"]
     preview_url = f"{base}/art/share/{slug}.jpg"
     preview_alt = arcade.poster_description(game)
+    guide_title = "How to play " + game["name"]
+    game_id = game["url"] + "#game"
     data = {"@context": "https://schema.org", "@graph": [
         {"@type": "WebPage", "@id": canonical, "url": canonical,
-         "name": game["name"] + " | FunApps", "description": game["description"],
-         "mainEntity": {"@id": canonical + "#game"}},
-        {"@type": "VideoGame", "@id": canonical + "#game", "name": game["name"],
+         "name": guide_title, "description": game["description"], "inLanguage": "en-CA",
+         "mainEntity": {"@id": game_id}},
+        {"@type": "VideoGame", "@id": game_id, "name": game["name"],
          "description": game["description"], "url": game["url"],
          "image": [preview_url, f"{base}/art/{slug}.webp"],
-         "gamePlatform": "Web browser", "applicationCategory": "Game"},
+         "gamePlatform": "Web browser", "genre": game["category"], "isAccessibleForFree": True},
         {"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "FunApps", "item": base + "/"},
             {"@type": "ListItem", "position": 2, "name": game["name"], "item": canonical}]}]}
@@ -281,17 +284,21 @@ def detail_page(config, game, games, apps=(), guide=None):
     companion = next((app for app in apps if app["related_game"]["slug"] == game["slug"]), None)
     app_link = (f'<p><a href="/apps/{companion["slug"]}/">{esc(companion["action"])} with {esc(companion["name"])}</a></p>'
                 if companion else "")
-    story_link = (f'<p><a href="{BLACK_FRIDAY_PATH}">Read the story behind Canada’s other Black Friday</a></p>'
-                  if game["slug"] == "avro-arrow" else "")
-    if game["slug"] == "harbour-lights":
-        story_link = f'<p><a href="{LIGHTS_PATH}">Compare lighthouse signals side by side</a></p>'
+    if stories is None:
+        stories = bulletin.all_stories()
+    story_link = "".join(f'<p>From the Harbour Bulletin · <a href="{bulletin.path(story)}">{esc(story["title"])}</a></p>'
+                         for story in stories if story["game"] == slug)
+    if slug in arcade.MODES:
+        mode = arcade.MODE_COPY[slug]
+        story_link += (f'<p><a href="/play/{slug}/{arcade.MODES[slug]}">{esc(mode["name"])}</a>'
+                       f' · {esc(mode["description"])}</p>')
     by_slug = {other["slug"]: other for other in games}
     related = [by_slug[slug] for slug in guide["related"] if slug in by_slug]
     note = 'Plays in your browser. No download needed.'
     if not game.get("local_bundle"):
         note = f'Plays at {esc(urlsplit(game["url"]).hostname)} in this tab.'
     links = app_link + story_link + source_link
-    return page_head(game["name"] + " — Play, tips & challenge | FunApps", game["description"], canonical, data,
+    return page_head(guide_title + " | FunApps", game["description"], canonical, data,
                      preview_url=preview_url, preview_alt=preview_alt, wide=True) + f'''
 <main id="main" class="detail-main">
 <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">FunApps</a><span aria-hidden="true">/</span><span>{esc(game['name'])}</span></nav>
@@ -312,7 +319,7 @@ def detail_page(config, game, games, apps=(), guide=None):
 <div class="guide-tips">{controls}<section class="strategy"><p class="game-tag">Playing tip</p>
 <h2>{esc(guide["heading"])}</h2><p>{esc(guide["strategy"])}</p>{links}</section></div>
 <section class="detail-related" aria-labelledby="more-title"><p class="eyebrow">Keep the good time going</p><h2 id="more-title">One more round?</h2><div class="arcade-grid">{''.join(game_card(other, "related") for other in related)}</div></section>
-</main><footer class="detail-footer"><a href="/">Back to all FunApps</a><a href="/privacy/">Privacy</a><a href="/contact/">About &amp; contact</a><a href="https://coolcode.ca/">Explore CoolCode</a></footer>
+</main><footer class="detail-footer"><a href="/">Back to all FunApps</a><a href="/articles/">The Harbour Bulletin</a><span>Comments? <a href="mailto:jeffrey@funapps.ca">jeffrey@funapps.ca</a></span><a href="/privacy/">Privacy</a><a href="/contact/">About &amp; contact</a><a href="https://coolcode.ca/">Explore CoolCode</a></footer>
 <dialog id="poster-dialog" aria-labelledby="poster-label">
   <header><h2 id="poster-label">{esc(game['name'])} poster</h2>
   <form method="dialog"><button aria-label="Close poster" autofocus>×</button></form></header>
@@ -326,65 +333,73 @@ def detail_page(config, game, games, apps=(), guide=None):
 <script type="module" src="/arcade/poster.js"></script><script type="module" src="/share.mjs"></script></body></html>'''
 
 
-def black_friday_page(base, games, ads=None):
-    canonical = base + BLACK_FRIDAY_PATH
-    headline = "Canada’s other Black Friday: the day the Avro Arrow was cancelled"
-    description = "Discover Canada’s aviation Black Friday on February 20, 1959, how it differs from retail Black Friday and Cyber Monday, and play the free Avro Arrow game."
-    arrow = next(game for game in games if game["slug"] == "avro-arrow")
-    data = {"@context": "https://schema.org", "@type": "Article",
-            "headline": headline, "description": description, "url": canonical,
-            "mainEntityOfPage": canonical, "datePublished": BLACK_FRIDAY_PUBLISHED,
-            "dateModified": BLACK_FRIDAY_PUBLISHED, "inLanguage": "en-CA",
-            "author": {"@type": "Organization", "name": "FunApps", "url": base + "/"},
-            "publisher": {"@type": "Organization", "name": "FunApps", "url": base + "/"}}
-    head = page_head("Canada’s Other Black Friday: The Avro Arrow, 1959 | FunApps",
-                     description, canonical, data)
-    head = head.replace('property="og:type" content="website"', 'property="og:type" content="article"')
-    head = head.replace("</head>", f'<meta property="article:published_time" content="{BLACK_FRIDAY_PUBLISHED}">\n</head>')
-    body = (ROOT / "articles" / "avro-arrow-black-friday.html").read_text(encoding="utf-8")
-    body = body.replace("<!-- ARTICLE_AD -->", publisher.article_placement(ads or publisher.Adsense()))
-    return head + body.replace("<!-- ARROW_PLAY_URL -->", esc(arrow["url"]))
-
-
-def lights_page(base):
-    canonical = base + LIGHTS_PATH
-    headline = "How to read a lighthouse at Peggy’s Cove"
-    description = "Run two Canadian lights side by side, measure the dark gaps and discover why the wharf and the point keep different time."
-    photo = base + "/play/harbour-lights/coast.webp"
-    data = {"@context": "https://schema.org", "@type": "Article",
-            "headline": headline, "description": description, "url": canonical,
-            "mainEntityOfPage": canonical, "datePublished": LIGHTS_PUBLISHED,
-            "image": photo, "inLanguage": "en-CA",
-            "author": {"@type": "Organization", "name": "FunApps", "url": base + "/contact/"}}
-    head = page_head(headline + " | FunApps", description, canonical, data, preview_url=photo,
-                     preview_alt="A Canadian lighthouse above the water at night", wide=True)
-    head = head.replace('property="og:type" content="website"', 'property="og:type" content="article"')
-    head = head.replace("</head>", '<link rel="stylesheet" href="./signals.css"></head>')
-    return head + (ROOT / "articles" / "reading-the-lights.html").read_text()
-
-
-def sitemap_urls(config, games, apps=None):
+def sitemap_urls(config, games, apps=None, stories=None):
     base = config["base_url"].rstrip("/")
-    host = urlsplit(base).hostname
-    urls = [base + "/"] + [base + detail_path(game) for game in games] + [base + "/packet-trace/", base + BLACK_FRIDAY_PATH]
-    urls.append(base + LIGHTS_PATH)
+    apps = lifestyle.read("apps.json") if apps is None else apps
+    stories = bulletin.all_stories() if stories is None else stories
+    urls = [base + "/", base + "/packet-trace/", base + bulletin.INDEX]
+    urls.extend(base + bulletin.path(s) for s in stories)
     urls.extend(f"{base}/{slug}/" for slug in INFO_PAGES)
-    if apps is None:
-        apps = lifestyle.read("apps.json")
     urls.extend(base + path for path in lifestyle.routes(apps))
-    # A verified funapps.ca domain property covers these subdomains, but not
-    # unrelated netlify.app hostnames. Keep those launch links out of this sitemap.
     for game in games:
-        target = urlsplit(game["url"]).hostname
-        if game.get("include_play_url_in_sitemap") and (target == host or target.endswith("." + host)):
+        urls.append(base + detail_path(game))
+        # A published local game is always discoverable, including new bundles.
+        if game.get("local_bundle"):
             urls.append(game["url"])
-    return list(dict.fromkeys(urls))
+            if filename := arcade.MODES.get(game["slug"]):
+                urls.append(game["url"] + filename)
+    return urls
+
+
+def publish_search(config, games, apps, stories):
+    base = config["base_url"].rstrip("/")
+    dates = {"/":config.get("homepage_updated_at"), "/packet-trace/":"2026-12-12",
+             "/contact/":"2026-12-12", "/privacy/":"2026-12-12",
+             bulletin.INDEX:max(s.get("modified", s["date"]) for s in stories)}
+    dates.update({path:lifestyle.modified(path) or lifestyle.CHECKED for path in lifestyle.routes(apps)})
+    images = {}
+    for story in stories:
+        key = bulletin.path(story)
+        dates[key] = story.get("modified", story["date"])
+        images[key] = [bulletin.image(story)]
+    for game in games:
+        slug = game["slug"]
+        guide, play = detail_path(game), urlsplit(game["url"]).path
+        dates[guide] = game.get("detail_updated_at", config.get("game_pages_updated_at"))
+        dates[play] = game.get("play_updated_at")
+        images[guide] = [f"/art/{slug}.webp", f"/art/posters/{slug}.webp"]
+        images[play] = [f"/art/share/{slug}.jpg"]
+        if slug in arcade.MODES:
+            dates[play + arcade.MODES[slug]] = "2026-12-12"
+    ns = "http://www.sitemaps.org/schemas/sitemap/0.9"
+    img = "http://www.google.com/schemas/sitemap-image/1.1"
+    ET.register_namespace("", ns)
+    ET.register_namespace("image", img)
+    full, arcade_only = ET.Element(f"{{{ns}}}urlset"), ET.Element(f"{{{ns}}}urlset")
+    for url in sitemap_urls(config, games, apps, stories):
+        path = urlsplit(url).path
+        node = ET.SubElement(full, "url")
+        ET.SubElement(node, "loc").text = url
+        if modified := dates.get(path):
+            ET.SubElement(node, "lastmod").text = date.fromisoformat(modified).isoformat()
+        for asset in images.get(path, []):
+            entry = ET.SubElement(node, f"{{{img}}}image")
+            ET.SubElement(entry, f"{{{img}}}loc").text = base + asset
+        if path.startswith(("/games/", "/play/")) or path == "/packet-trace/":
+            arcade_only.append(node)
+    for name, root in (("sitemap.xml", full), ("games-sitemap.xml", arcade_only)):
+        ET.indent(root)
+        ET.ElementTree(root).write(DIST / name, encoding="utf-8", xml_declaration=True)
+    modes = {g["slug"]: arcade.MODES[g["slug"]] for g in games if g["slug"] in arcade.MODES}
+    search_inventory.write(DIST, base, games, modes)
+    (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {base}/sitemap.xml\n")
 
 
 def build():
     config = json.loads((ROOT / "site.config.json").read_text())
     games = featured_order(validate_config(config))
     guides = read_guides(config)
+    stories = bulletin.all_stories()
     apps = lifestyle.read("apps.json")
     # Framework bundles are committed alongside their source, keeping the hub's
     # deployment dependency-free. Never publish a catalogue link to a missing game.
@@ -400,13 +415,20 @@ def build():
         if source.count(marker) != 1:
             raise ValueError(f"index.html must contain exactly one {marker}")
     base = config["base_url"].rstrip("/")
-    data = {"@context": "https://schema.org", "@type": "CollectionPage", "url": base + "/",
+    data = {"@type": "CollectionPage", "url": base + "/",
             "name": config["title"], "description": config["description"],
             "mainEntity": {"@type": "ItemList", "numberOfItems": len(games) + len(apps), "itemListElement": [
                 {"@type": "ListItem", "position": position, "name": game["name"],
                  "url": base + detail_path(game)} for position, game in enumerate(games, 1)] + [
                     {"@type":"ListItem", "position":position, "name":app["name"], "url":base + "/apps/" + app["slug"] + "/"}
                     for position, app in enumerate(apps, len(games) + 1)]}}
+    data = {"@context":"https://schema.org", "@graph":[
+        {"@type":"WebSite", "@id":base + "/#site", "name":"FunApps", "alternateName":"FunApps Canada",
+         "url":base + "/", "inLanguage":"en-CA", "publisher":{"@id":base + "/#publisher"}},
+        {"@type":"Organization", "@id":base + "/#publisher", "name":"FunApps", "url":base + "/",
+         "logo":base + "/apple-touch-icon.png", "email":"jeffrey@funapps.ca"},
+        {**data, "isPartOf":{"@id":base + "/#site"}, "inLanguage":"en-CA"}]}
+    source = source.replace("<!-- RECENT_STORIES -->", bulletin.recent_links(stories))
     source = source.replace("<!-- STRUCTURED_DATA -->", '<script type="application/ld+json">' + json_ld(data) + '</script>')
     descriptions = json.loads((ROOT / "poster-descriptions.json").read_text())
     for game in games:
@@ -447,7 +469,11 @@ def build():
         body = (ROOT / "publisher" / (slug + ".html")).read_text(encoding="utf-8")
         if slug == "privacy":
             body = publisher.privacy_body(body, bool(analytics_tag()), ads)
-        head = page_head(title + " | FunApps", description, f"{base}/{slug}/", analytics=False)
+        schema = {"@context":"https://schema.org", "@type":"ContactPage" if slug == "contact" else "WebPage",
+                  "name":title, "url":f"{base}/{slug}/", "description":description, "inLanguage":"en-CA"}
+        if slug == "contact":
+            schema["mainEntity"] = {"@type":"Person","name":"Jeffrey Dyer","email":"jeffrey@funapps.ca"}
+        head = page_head(title + " | FunApps", description, f"{base}/{slug}/", schema, analytics=False)
         footer = '<footer class="detail-footer"><a href="/">FunApps home</a><a href="/privacy/">Privacy</a><a href="/contact/">About &amp; contact</a></footer>'
         (destination / "index.html").write_text(head + body + footer + "</body></html>", encoding="utf-8")
     for name in PUBLIC_FILES:
@@ -465,7 +491,16 @@ def build():
         shutil.copy2(ROOT / "packet-trace" / name, packet_dir / name)
     apply_favicons("packet-trace", packet_dir)
     packet = (packet_dir / "index.html").read_text()
-    packet = packet.replace("</head>", f'<link rel="canonical" href="{esc(base)}/packet-trace/">\n</head>')
+    packet_url = base + "/packet-trace/"
+    packet_data = {"@context":"https://schema.org", "@type":"VideoGame", "name":"Packet Trace",
+                   "url":packet_url, "gamePlatform":"Web browser", "isAccessibleForFree":True,
+                   "image":base+"/icons/packet-trace.png", "inLanguage":"en-CA"}
+    packet = packet.replace("</head>", f'''<link rel="canonical" href="{packet_url}">
+<meta property="og:title" content="Packet Trace | FunApps">
+<meta property="og:type" content="website"><meta property="og:url" content="{packet_url}">
+<meta property="og:description" content="Solve three fictional network puzzles in Dartmouth, Langley and the Yukon.">
+<meta property="og:image" content="{base}/icons/packet-trace.png">
+<script type="application/ld+json">{json_ld(packet_data)}</script></head>''')
     (packet_dir / "index.html").write_text(packet)
     previews = DIST / "previews"
     previews.mkdir()
@@ -481,50 +516,17 @@ def build():
         destination.mkdir(parents=True)
         preview = game_preview(game["slug"])
         shutil.copy2(preview, previews / (game["slug"] + preview.suffix))
-        (destination / "index.html").write_text(detail_page(config, game, games, apps, guides[game["slug"]]))
+        (destination / "index.html").write_text(detail_page(config, game, games, apps, guides[game["slug"]], stories))
         apply_favicons(game["slug"], destination)
         if game.get("local_bundle"):
             arcade.build_play(DIST, game, guides[game["slug"]], rewrites, analytics_tag())
     three_shared.publish(DIST)
-    story = DIST / BLACK_FRIDAY_PATH.strip("/")
-    story.mkdir(parents=True)
-    (story / "index.html").write_text(black_friday_page(base, games, ads), encoding="utf-8")
-    lights = DIST / LIGHTS_PATH.strip("/")
-    lights.mkdir(parents=True)
-    (lights / "index.html").write_text(lights_page(base), encoding="utf-8")
-    for filename in ("signals.css", "compare.mjs"):
-        shutil.copy2(ROOT / "articles" / filename, lights / filename)
+    bulletin.publish(DIST, base, games, stories, page_head, publisher.article_placement(ads))
     lifestyle.publish(DIST, base, page_head, apps)
-    app_urls = {base + path for path in lifestyle.routes(apps)}
-    ET.register_namespace("", "http://www.sitemaps.org/schemas/sitemap/0.9")
-    sitemap = ET.Element("{http://www.sitemaps.org/schemas/sitemap/0.9}urlset")
-    for url in sitemap_urls(config, games):
-        element = ET.SubElement(sitemap, "url")
-        ET.SubElement(element, "loc").text = url
-        modified = config.get("updated_at") if url == base + "/packet-trace/" else None
-        if url == base + "/":
-            modified = config.get("homepage_updated_at", config.get("updated_at"))
-        if url == base + BLACK_FRIDAY_PATH:
-            modified = BLACK_FRIDAY_PUBLISHED
-        if url == base + LIGHTS_PATH:
-            modified = LIGHTS_PUBLISHED
-        if url in app_urls:
-            modified = lifestyle.modified(urlsplit(url).path) or lifestyle.CHECKED
-        for game in games:
-            if url == base + detail_path(game):
-                modified = game.get("detail_updated_at", config.get("game_pages_updated_at"))
-                break
-            if url == game["url"]:
-                modified = game.get("play_updated_at")
-                break
-        if modified:
-            ET.SubElement(element, "lastmod").text = date.fromisoformat(modified).isoformat()
-    ET.indent(sitemap)
-    ET.ElementTree(sitemap).write(DIST / "sitemap.xml", encoding="utf-8", xml_declaration=True)
-    (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nAllow: {BLACK_FRIDAY_PATH}\n\nSitemap: {base}/sitemap.xml\n")
+    publish_search(config, games, apps, stories)
     (DIST / "_redirects").write_text(
         f"https://www.funapps.ca/* {base}/:splat 301!\n"
-        "/games-sitemap.xml /sitemap.xml 301\n/sitemap.php /sitemap.xml 301\n"
+        "/sitemap.php /sitemap.xml 301\n"
         "/favicon.svg /favicon.png 301\n")
     headers = "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n"
     for slug in ("harbour-lights", "yesterdays-internet"):
@@ -536,6 +538,7 @@ def build():
                           ("/admin/index.html", "https://api.github.com"),
                           ("/admin/scenes/*", "https://api.github.com"),
                           ("/admin/setup/*", ""),
+                          ("/admin/seo/*", ""),
                           ("/admin/stats/*", f"{api.scheme}://{api.netloc}")):
         headers += (route + "\n  Content-Security-Policy: default-src 'none'; "
                     "img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; "

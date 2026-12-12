@@ -26,7 +26,7 @@ for game in config['games']:
                 raise ValueError('HTTPS destination does not serve the expected game')
         print('READY', url)
         changed.append((game['slug'], game['url'], url))
-        game.update(url=url, domain_ready=True, include_play_url_in_sitemap=True)
+        game.update(url=url, domain_ready=True)
     except Exception as error:
         print('PENDING', url, str(error))
 if args.apply and changed:

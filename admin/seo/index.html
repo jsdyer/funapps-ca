@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>SEO &amp; Search Console · FunApps administration</title>
+<link rel="icon" href="/arcade/maple.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/arcade/bar.css">
+<link rel="stylesheet" href="../desk.css">
+<link rel="stylesheet" href="./seo.css">
+<script type="module" src="./seo.mjs"></script>
+</head>
+<body>
+<header>
+ <a href="/"><img src="/arcade/maple.svg" alt="" width="38" height="38">funapps.ca</a>
+ <nav aria-label="Administration"><a href="/admin/">Admin home</a><a href="/admin/stats/">Umami</a></nav>
+</header>
+<main>
+ <div class="intro">
+  <div><p class="kicker">Arcade administration</p>
+   <h1>Search &amp; SEO</h1>
+   <p>Check what FunApps publishes and which searches bring players to the arcade.</p></div>
+  <a class="console" href="https://search.google.com/search-console/" target="_blank" rel="noopener noreferrer">Open Search Console ↗</a>
+ </div>
+ <noscript>Enable JavaScript to explore the sitemap and read reports in this tab.</noscript>
+ <div class="grid">
+  <section id="snapshot">
+    <h2>Published sitemap</h2>
+    <div class="metrics" id="build" aria-live="polite">Checking the latest build…</div>
+    <p>These checks cover the published HTML. Google reports indexing separately.</p>
+    <nav class="links" aria-label="Sitemaps"><a href="/sitemap.xml">Full sitemap</a><a href="/games-sitemap.xml">Games only</a><a href="/robots.txt">Robots file</a></nav>
+  </section>
+  <section id="drop">
+   <h2>Search Console reports</h2>
+   <label for="files" class="pick"><b>Choose files</b><span>or drop CSVs or a ZIP here</span>
+    <input id="files" type="file" multiple accept=".csv,.zip" autocomplete="off" disabled></label>
+   <p>Files stay in this tab. Clear them here or reload to start fresh.</p>
+   <details>
+    <summary>Where do I get these files?</summary>
+    <ol>
+     <li>In Google Search Console, select funapps.ca and open <b>Performance → Search results</b>. Choose a date range or compare two periods.</li>
+     <li>Choose <b>Export → Download CSV</b>. Drop the ZIP here or choose individual tables such as Pages.csv and Queries.csv.</li>
+     <li>For indexing problems, open <b>Indexing → Pages</b>, select a reason and export the affected URLs. You can also import the summary.</li>
+    </ol>
+    <p>Use one site and date range per export. Keep a page filter in Search Console when you want queries for just one game. Queries alone don’t identify a website or page.</p>
+    <p>English and French CSVs are supported. Each file can be up to 12 MiB, with up to 40 files and 24 MiB per batch.</p>
+   </details>
+  </section>
+ </div>
+ <div id="message" role="status"></div>
+ <div id="reports" hidden><div id="source"></div><button id="clear" type="button">Clear reports</button></div>
+ <section id="desk" hidden>
+  <nav id="views" aria-label="Report views"></nav>
+  <div class="tools">
+   <h2 id="heading"></h2>
+   <label id="version" hidden>Table <select id="dataset"></select></label>
+   <button type="button" id="save">Download filtered CSV</button>
+  </div>
+  <p id="help"></p>
+  <div id="totals" class="metrics" hidden></div>
+  <div id="filters">
+    <label>Search<input id="search" type="search" autocomplete="off" placeholder="Game, page or topic"></label>
+    <label id="scope">Show<select id="filter"></select></label>
+    <label>Order by<select id="sort"></select></label>
+  </div>
+  <div class="scroller" role="region" aria-label="Report results" tabindex="0">
+   <table aria-labelledby="heading"><thead id="columns"></thead><tbody id="rows"></tbody></table>
+  </div>
+  <div class="tools">
+    <span id="count" role="status"></span>
+    <div><button id="prev" type="button">← Previous</button> <button id="next" type="button">Next →</button></div>
+  </div>
+  <details id="legend"><summary>How to read this report</summary>
+   <p>Click-through rate (CTR) is clicks divided by impressions. Average position is weighted by impressions with a known position. The first period in a comparison is shown first. Changes use the first period minus the second.</p>
+   <p>“Review snippet” flags a page or query with at least 100 impressions, an average position of 10 or better and under 2% CTR. Check the search intent and how well the page title answers it. “Within reach” flags average positions over 10 through 20 with at least 100 impressions. A useful linked example may help.</p>
+   <p>These are editorial prompts. Report totals reflect the rows in the selected export. Google can limit exports to 1,000 example rows, so the totals in Search Console may be higher. A missing row does not prove a page is unindexed. Each tab is a separate view of search activity, so adding the tabs would double-count it.</p>
+  </details>
+ </section>
+</main>
+</body></html>

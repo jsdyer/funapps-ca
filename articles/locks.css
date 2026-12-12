@@ -1,0 +1,22 @@
+.lock-lab{margin:24px 0 36px;background:#103446;color:#fffaec;border-radius:14px;overflow:hidden;font:450 17px/1.45 Outfit,Arial,sans-serif}
+.lock-lab svg{width:100%;height:auto;display:block}
+.lock-labels{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding:10px 0;border-bottom:1px solid #456572;font-size:clamp(14px,3vw,18px)}
+.lock-labels b,#lock-note strong{color:#ffcf71}
+.lock-labels span+span{border-left:1px solid #456572}
+.lock-lab figcaption{padding:18px clamp(12px,4vw,28px)}
+.lock-controls{display:flex;gap:clamp(8px,2.5vw,20px);align-items:center}
+.lock-controls button{color:inherit;font:600 16px/1.1 Outfit,Arial,sans-serif;border-radius:7px;background:transparent;border:1px solid #8ab1bb;min-height:44px;padding:4px 12px;cursor:pointer}
+.lock-controls button:disabled{opacity:.6;cursor:default}
+.lock-controls button:enabled:hover{border-color:#ffcf71}
+.lock-lab .lock-controls :focus-visible{outline:3px solid white;outline-offset:3px}
+#lock-next{color:#0f3042;background:#ffcf71;border-color:#ffcf71}
+#lock-next:hover{background:#ffe6ac}
+#lock-range{flex:1;min-width:0;margin:0;height:44px;accent-color:#ffcf71;cursor:pointer}
+#lock-note{margin:16px 0 12px;min-height:4.4em}
+#lock-note strong{display:block}
+.lock-key{font-size:15px;color:#c7e2de;display:block}
+@media(max-width:480px){
+  .lock-controls button{padding:5px 9px;font-size:15px}
+  #lock-note{min-height:5.8em}
+  .lock-labels span b{display:block}
+}

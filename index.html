@@ -6,9 +6,12 @@
   <meta name="theme-color" content="#f7f3e7">
   <meta name="description" content="<!-- SITE_DESCRIPTION -->">
   <title><!-- SITE_TITLE --></title>
+  <link rel="alternate" type="application/rss+xml" title="The Harbour Bulletin" href="/articles/feed.xml">
   <link rel="canonical" href="https://funapps.ca/">
-  <meta property="og:title" content="FunApps — The Harbour Arcade">
+  <meta property="og:title" content="FunApps Harbour Arcade · Free Canadian browser games">
   <meta property="og:description" content="<!-- SITE_DESCRIPTION -->">
+  <meta property="og:site_name" content="FunApps">
+  <meta property="og:locale" content="en_CA">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://funapps.ca/">
   <meta property="og:image" content="https://funapps.ca<!-- SCENE_IMAGE -->">
@@ -115,7 +118,7 @@
           <span class="mast-flag" aria-hidden="true"></span>
           <h2 id="stories-title">The Harbour Bulletin</h2>
         </div>
-        <span class="bulletin-stamp">News &amp; stories</span>
+        <a class="bulletin-stamp" href="/articles/">All stories <span aria-hidden="true">→</span></a>
       </header>
       <div class="bulletin-columns">
         <article class="bulletin-story">
@@ -141,6 +144,7 @@
           <!-- ARCADE_NEWS -->
         </aside>
       </div>
+      <nav class="bulletin-fresh" aria-label="New stories"><!-- RECENT_STORIES --></nav>
     </div>
   </section>
   <section id="apps" class="coast-wrap trip-desk" aria-labelledby="apps-heading">
@@ -149,7 +153,7 @@
     <!-- APP_SHELVES -->
   </section>
   <section class="games-section" id="games" aria-labelledby="games-heading">
-    <div class="section-head"><div><div class="eyebrow"><span class="coast-leaf" aria-hidden="true"></span> YOUR LITTLE FUN BREAK</div><h2 id="games-heading">Or take the <em>scenic route.</em></h2></div><div class="section-intro"><p>Quizzes, puzzles and creative escapes that open right here. Save a favourite or leave it to chance.</p><button class="text-button" id="surprise" type="button">Surprise me</button></div></div>
+    <div class="section-head"><div><div class="eyebrow"><span class="coast-leaf" aria-hidden="true"></span> YOUR LITTLE FUN BREAK</div><h2 id="games-heading">Or take the <em>scenic route.</em></h2></div><div class="section-intro"><p>Try a quiz, save a favourite or solve a ferry terminal mystery in <a href="/packet-trace/">Packet Trace</a>.</p><button class="text-button" id="surprise" type="button">Surprise me</button></div></div>
     <div class="game-tools">
       <div class="filters" role="group" aria-label="Filter activities"><button type="button" class="filter-button active" data-filter="all" aria-pressed="true">All activities</button><button type="button" class="filter-button" data-filter="puzzles" aria-pressed="false">Puzzles & games</button><button type="button" class="filter-button" data-filter="explore" aria-pressed="false">Explore & create</button><button type="button" class="filter-button" data-filter="favorites" aria-pressed="false">Saved <span aria-hidden="true">♥</span></button></div>
       <p class="filter-note" id="filter-note" aria-live="polite"></p>
@@ -183,9 +187,10 @@
     <div>
       <a class="brand footer-brand" href="#top"><img alt="" width="36" height="36" src="/arcade/maple.svg"> funapps<span>.ca</span></a>
       <p>Made in Canada with roots in Halifax, Nova Scotia.</p>
+      <p>Comments? <a href="mailto:jeffrey@funapps.ca">jeffrey@funapps.ca</a></p>
     </div>
     <nav aria-label="Footer">
-      <a href="/contact/">About &amp; contact</a><a href="/privacy/">Privacy</a><a href="https://coolcode.ca/">CoolCode</a><a href="/sitemap.xml">Sitemap</a><a href="https://github.com/jsdyer/funapps-ca">Source</a>
+      <a href="/contact/">About &amp; contact</a><a href="/articles/">Stories</a><a href="/privacy/">Privacy</a><a href="https://coolcode.ca/">CoolCode</a><a href="/sitemap.xml">Sitemap</a><a href="https://github.com/jsdyer/funapps-ca">Source</a>
     </nav>
     <a href="#top" class="to-top">Back to top <span aria-hidden="true">↑</span></a>
   </div>

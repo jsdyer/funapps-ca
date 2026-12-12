@@ -5,6 +5,11 @@
 .fa-player{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;background:#fcf7eb;margin:0}
 .fa-player>main{flex:1;min-height:0;position:relative}
 #fa-frame{display:block;border:0;width:100%;height:100%;background:#f9f4e8}
+/* The empty frame would otherwise push the script-free game guide below the viewport. */
+#fa-frame:not([src]){display:none}
+.fa-player>main:has(#fa-frame:not([src])){overflow:auto;padding:clamp(16px,6vw,72px);color:#12374b;font:500 18px/1.55 Outfit,Arial,sans-serif}
+.fa-player>main:has(#fa-frame:not([src])) h1{position:static;clip-path:none;width:auto;height:auto;font:750 32px/1.1 Fraunces,Georgia,serif}
+.fa-player>main p{max-width:62ch}
 .fa-bar,.fa-modal,.fa-find,.fa-restore{font:500 16px/1.3 Outfit,Arial,sans-serif;box-sizing:border-box}
 .fa-bar[hidden],.fa-bar [hidden],.fa-find[hidden],.fa-restore[hidden],.fa-modal:not([open]){display:none!important}
 .fa-bar{background:#103246;color:#fff9e9;flex:none;position:relative;z-index:5}
@@ -16,6 +21,13 @@
 .fa-home img{border:1px solid #ffcb6690;border-radius:7px}
 .fa-bar nav .fa-name{display:flex;gap:9px;align-items:center;min-width:0;padding-left:20px;border-left:1px solid #6b8392}
 .fa-name span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:600}
+.fa-name small{display:none}
+@media(min-width:1200px){.fa-name small{display:block;color:#ffda8c;font:450 14px/1.4 Outfit,Arial,sans-serif;overflow:hidden;text-overflow:ellipsis}}
+.fa-bar nav a.fa-guide{margin-left:12px}
+@media(max-width:900px){
+  .fa-bar nav a.fa-guide:has(+[data-open-tips]:not([hidden])){display:none}
+  .fa-name span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;line-height:1.18;text-wrap:balance}
+}
 .fa-name img{border-radius:6px}
 .fa-options{display:flex;align-items:center;gap:4px;margin-left:auto}
 .fa-options button,.fa-bar nav .fa-options button,.fa-find{padding:0 12px}

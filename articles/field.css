@@ -1,0 +1,84 @@
+.field-note {
+  color: #153549;
+  font-family: Outfit, Arial, sans-serif;
+  --muted: #455f65;
+}
+.field-note h1, .field-note h2 {
+  font-family: Fraunces, Georgia, serif;
+  font-weight: 720;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.field-note .eyebrow {
+  color: #973e2b;
+  font-size: clamp(.75rem, 3.4vw, .83rem);
+  text-transform: uppercase;
+}
+.field-note .story-meta {margin: 0 0 1.25rem; font-size: 1rem}
+.field-lead, .field-play {
+  display: grid;
+  grid-template-columns: 45fr 55fr;
+  gap: clamp(1rem, 3vw, 2rem);
+  align-items: center;
+}
+.field-lead img, .field-play svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
+.field-lead img {border: 2px solid #153549}
+.field-lead .story-deck {margin: 0; line-height: 1.46}
+.field-play {
+  color: #fff9ed;
+  background: #103246;
+  border-radius: .8rem;
+  margin: 1.5rem 0;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+.field-play figcaption > strong {
+  color: #ffd17c;
+  font: 720 1.42rem/1.2 Fraunces, Georgia, serif;
+}
+.field-play dl {font-size: 1.1rem; margin: 1rem 0 0}
+.field-play dl div {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid #ffffff4d;
+  padding: .55rem 0;
+}
+.field-play dd {margin: 0; font-variant-numeric: tabular-nums}
+.field-note .field-play figcaption p:not(.story-meta) {font-size: 1.05rem; line-height: 1.55; margin: .85rem 0 0}
+.field-note details {
+  background: #dfebe6;
+  margin-top: 1.25rem;
+  padding: 0 1.1rem;
+  border-radius: .6rem;
+}
+.field-note details[open] {padding-bottom: .1rem}
+.field-note summary {cursor: pointer; padding: 1rem 0; font-size: 1.1rem; font-weight: 670}
+.field-note :focus-visible {outline: 3px solid #a33220; outline-offset: 4px}
+.field-note table {
+  font-size: 1.05rem;
+  width: 100%;
+  border-collapse: collapse;
+  background: #fffdf6;
+  font-variant-numeric: tabular-nums;
+  margin: 1.75rem 0;
+}
+.field-note caption {text-align: left; font-weight: 660; margin-bottom: .55rem}
+.field-note thead {background: #103246; color: #fff9ed}
+.field-note th, .field-note td {
+  padding: .72rem clamp(.36rem, 2.4vw, 1.15rem);
+  text-align: right;
+  border-bottom: 1px solid #a2b7b7;
+}
+.field-note th:first-child {text-align: left}
+.field-note td strong {color: #91331f; background: #f9e3bc; padding: .08em .24em; border-radius: 3px}
+.field-note .button-dark {font-size: 1.08rem; padding: .7rem 1.25rem; background: #103246}
+@media(max-width: 660px) {
+  .field-note h1 {font-size: clamp(2.1rem, 8vw, 2.7rem)}
+  .field-lead, .field-play {grid-template-columns: minmax(0, 1fr)}
+  .field-play svg {max-width: 300px; margin: auto}
+  .field-note table {font-size: .98rem}
+}

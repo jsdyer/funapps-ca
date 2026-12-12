@@ -1,6 +1,6 @@
 {
   "base_url": "https://funapps.ca",
-  "title": "FunApps Canada — The Harbour Arcade | Canadian Games & Entertainment",
+  "title": "Free Canadian Browser Games | FunApps Harbour Arcade",
   "description": "Free Canadian browser games with Atlantic roots. Read lighthouse signals, paint Jellybean Row, run a donair counter or explore Canada from the Cabot Trail to the Rockies.",
   "games": [
     {
@@ -18,7 +18,6 @@
         "Choose Steady light for text cues or Cue tone to hear each flash."
       ],
       "local_bundle": true,
-      "include_play_url_in_sitemap": true,
       "play_updated_at": "2026-12-12",
       "detail_updated_at": "2026-12-12",
       "data_sources": [
@@ -42,7 +41,6 @@
         "Retry the same sheet to compare throws. Crossbars mark where you swept. The dotted line and diamond show your previous path and finish."
       ],
       "local_bundle": true,
-      "include_play_url_in_sitemap": true,
       "play_updated_at": "2026-12-12",
       "detail_updated_at": "2026-12-12"
     },
@@ -59,7 +57,6 @@
         "Reveal both dates and open their source records. Play five pairs for your final score."
       ],
       "local_bundle": true,
-      "include_play_url_in_sitemap": true,
       "play_updated_at": "2026-12-12",
       "detail_updated_at": "2026-12-12",
       "data_sources": [
@@ -87,7 +84,6 @@
         "Choose Solo targets for a six-shot drill. The last shot is for the centre hole. Your best score stays in this browser."
       ],
       "local_bundle": true,
-      "include_play_url_in_sitemap": true,
       "play_updated_at": "2026-12-12",
       "detail_updated_at": "2026-12-12"
     },
@@ -104,7 +100,6 @@
         "Close the gate, match the exit level and move out. Try all three passages."
       ],
       "local_bundle": true,
-      "include_play_url_in_sitemap": true,
       "play_updated_at": "2026-12-12",
       "detail_updated_at": "2026-12-12"
     },
@@ -122,7 +117,6 @@
         "Choose Daily for a fresh forecast and score target. Compare the next readings under Add a log and Simmer. Undo takes back your last turn."
       ],
       "local_bundle": true,
-      "include_play_url_in_sitemap": true,
       "play_updated_at": "2026-12-12",
       "detail_updated_at": "2026-12-12"
     },
@@ -141,7 +135,6 @@
         "P pauses. Make the dock before the clock runs out."
       ],
       "local_bundle": true,
-      "include_play_url_in_sitemap": true,
       "audited_at": "2026-11-26",
       "play_updated_at": "2026-12-12"
     },
@@ -160,7 +153,6 @@
         "Tie up at the wharf before the bell. Blue buoys are not yours."
       ],
       "local_bundle": true,
-      "include_play_url_in_sitemap": true,
       "audited_at": "2026-11-26",
       "play_updated_at": "2026-12-12"
     },
@@ -179,7 +171,6 @@
         "A \"!\" over a tourist means a newspaper swat is coming. P pauses."
       ],
       "local_bundle": true,
-      "include_play_url_in_sitemap": true,
       "audited_at": "2026-11-26",
       "play_updated_at": "2026-12-12"
     },
@@ -198,7 +189,6 @@
         "Pause when needed, then replay after the run."
       ],
       "local_bundle": true,
-      "include_play_url_in_sitemap": true,
       "audited_at": "2026-11-23",
       "play_updated_at": "2026-12-12"
     },
@@ -217,7 +207,6 @@
         "Finish the short mail run and try to beat your score."
       ],
       "local_bundle": true,
-      "include_play_url_in_sitemap": true,
       "audited_at": "2026-11-23",
       "play_updated_at": "2026-12-12"
     },
@@ -236,7 +225,6 @@
         "Pause or replay the short sled run."
       ],
       "local_bundle": true,
-      "include_play_url_in_sitemap": true,
       "audited_at": "2026-11-23",
       "play_updated_at": "2026-12-12"
     },
@@ -255,7 +243,6 @@
         "Order your way through a short restaurant visit, from coffee to the bill."
       ],
       "local_bundle": true,
-      "include_play_url_in_sitemap": true,
       "audited_at": "2026-11-23",
       "play_updated_at": "2026-12-12"
     },
@@ -274,7 +261,6 @@
         "Catch the signal before the 40-second round ends, then replay to improve your score."
       ],
       "local_bundle": true,
-      "include_play_url_in_sitemap": true,
       "audited_at": "2026-11-23",
       "play_updated_at": "2026-12-12"
     },
@@ -293,7 +279,6 @@
         "Fill three basins and replay for a better score."
       ],
       "local_bundle": true,
-      "include_play_url_in_sitemap": true,
       "audited_at": "2026-11-23",
       "play_updated_at": "2026-12-12"
     },
@@ -312,7 +297,6 @@
         "Play a short tide run, pause, or try again."
       ],
       "local_bundle": true,
-      "include_play_url_in_sitemap": true,
       "audited_at": "2026-11-23",
       "play_updated_at": "2026-12-12"
     },
@@ -331,7 +315,6 @@
         "Collect photo pickups and complete the scenic drive."
       ],
       "local_bundle": true,
-      "include_play_url_in_sitemap": true,
       "audited_at": "2026-11-23",
       "play_updated_at": "2026-12-12"
     },
@@ -351,7 +334,6 @@
         "Hold Space or Sit up for view points. Steering gets softer. Earn double on the hump between 6.1 and 6.8 km. Press P to pause."
       ],
       "local_bundle": true,
-      "include_play_url_in_sitemap": true,
       "audited_at": "2026-11-26",
       "play_updated_at": "2026-12-12"
     },
@@ -370,7 +352,6 @@
         "Finish the 50-second trail ride and replay for a higher score."
       ],
       "local_bundle": true,
-      "include_play_url_in_sitemap": true,
       "audited_at": "2026-11-23",
       "play_updated_at": "2026-12-12"
     },
@@ -389,7 +370,6 @@
         "Finish the short picking round and try again."
       ],
       "local_bundle": true,
-      "include_play_url_in_sitemap": true,
       "audited_at": "2026-11-23",
       "play_updated_at": "2026-12-12"
     },
@@ -408,7 +388,6 @@
         "Load all twelve vehicles to watch the ferry sail."
       ],
       "local_bundle": true,
-      "include_play_url_in_sitemap": true,
       "audited_at": "2026-11-23",
       "play_updated_at": "2026-12-12"
     },
@@ -432,7 +411,6 @@
       "domain_configured": false,
       "legacy_url": "https://jellybean-row-funapps.netlify.app/",
       "local_bundle": true,
-      "include_play_url_in_sitemap": true,
       "play_updated_at": "2026-12-12"
     },
     {
@@ -450,7 +428,6 @@
         "Pause with P or Escape and replay to improve your score."
       ],
       "local_bundle": true,
-      "include_play_url_in_sitemap": true,
       "audited_at": "2026-11-23",
       "play_updated_at": "2026-12-12"
     },
@@ -462,7 +439,6 @@
       "category": "Food & frenzy",
       "icon": "🥙",
       "color": "#efcb9c",
-      "include_play_url_in_sitemap": true,
       "controls": [
         "Drag the tray or use the arrow keys or A and D. A gold ring marks the next catch.",
         "Start with pita and shaved beef. Check whether diced white onion or tomato comes next. Finish with white sauce. Let everything else fall past your tray. Press P to pause."
@@ -484,7 +460,6 @@
       "category": "Food & frenzy",
       "icon": "🍟",
       "color": "#d9e2c5",
-      "include_play_url_in_sitemap": true,
       "controls": [
         "Manage the clam fryer and chip fryer separately.",
         "Time each batch and serve the orders during the 90-second rush."
@@ -518,7 +493,6 @@
       "domain_configured": false,
       "legacy_url": "https://shell-shocked-lobster.netlify.app/",
       "local_bundle": true,
-      "include_play_url_in_sitemap": true,
       "play_updated_at": "2026-12-12"
     },
     {
@@ -541,7 +515,6 @@
       "domain_configured": false,
       "legacy_url": "https://banff-funapps.netlify.app/",
       "local_bundle": true,
-      "include_play_url_in_sitemap": true,
       "play_updated_at": "2026-12-12"
     },
     {
@@ -563,7 +536,6 @@
       "domain_configured": false,
       "legacy_url": "https://wildlife-jam-funapps.netlify.app/",
       "local_bundle": true,
-      "include_play_url_in_sitemap": true,
       "play_updated_at": "2026-12-12"
     },
     {
@@ -579,7 +551,6 @@
       "domain_ready": true,
       "netlify_host": "polite-flan-9cfec6.netlify.app",
       "domain_configured": true,
-      "include_play_url_in_sitemap": true,
       "controls": [
         "Pick Snack Run for a first round. Use WASD, the arrow keys or the touch joystick to reach a guest.",
         "Fetch what the guest needs before time runs out, then try one of the other three modes."
@@ -602,7 +573,6 @@
       "domain_ready": true,
       "netlify_host": "grand-mermaid-96fb8f.netlify.app",
       "domain_configured": true,
-      "include_play_url_in_sitemap": true,
       "controls": [
         "Move left or right with A/D or the arrow keys. On a phone, hold the side of the screen you want to move toward.",
         "Catch donairs, bottles and fiddles. Leave room for geese and snowballs to pass."
@@ -625,7 +595,6 @@
       "domain_ready": true,
       "netlify_host": "startling-sunburst-a54d03.netlify.app",
       "domain_configured": false,
-      "include_play_url_in_sitemap": true,
       "controls": [
         "Read the instruction at the start of each microgame and act before its timer expires.",
         "When an upgrade is offered, pick one to move on to the next round."
@@ -648,7 +617,6 @@
       "domain_ready": true,
       "netlify_host": "deluxe-crepe-96ca99.netlify.app",
       "domain_configured": false,
-      "include_play_url_in_sitemap": true,
       "controls": [
         "Move with WASD or the arrows and pick up a supply. The carrying indicator shows what you have.",
         "Take it to the guest who wants it. Press Space to drop a supply you no longer need."
@@ -671,7 +639,6 @@
       "domain_ready": true,
       "netlify_host": "earnest-licorice-5a7566.netlify.app",
       "domain_configured": false,
-      "include_play_url_in_sitemap": true,
       "controls": [
         "Read the arriving guest’s request and send them to the matching station.",
         "Tap the spoons in time with the beat to keep the party spirit up."
@@ -694,7 +661,6 @@
       "domain_ready": true,
       "netlify_host": "delightful-basbousa-d3a469.netlify.app",
       "domain_configured": false,
-      "include_play_url_in_sitemap": true,
       "controls": [
         "Tap the coffee cup to earn loonies. Watch the balance until you can afford an upgrade.",
         "Choose between improving each sip and earning loonies automatically."
@@ -717,7 +683,6 @@
       "domain_ready": true,
       "netlify_host": "zesty-strudel-74c18c.netlify.app",
       "domain_configured": false,
-      "include_play_url_in_sitemap": true,
       "controls": [
         "Choose Give ’Er, read the short challenge, then start the round.",
         "Use the arrows and spacebar on desktop or follow the tap and drag prompts on a phone. Your three mittens are your lives."
@@ -740,7 +705,6 @@
       "domain_ready": true,
       "netlify_host": "tourmaline-vacherin-14601c.netlify.app",
       "domain_configured": false,
-      "include_play_url_in_sitemap": true,
       "controls": [
         "Move through the kitchen with WASD or the arrows. Go to the food before approaching a hungry guest.",
         "Press E or Space to pick up food, hand it over or play a tune when prompted."
@@ -770,7 +734,6 @@
       "detail_updated_at": "2026-12-12",
       "legacy_url": "https://teal-puffpuff-416dc8.netlify.app/",
       "local_bundle": true,
-      "include_play_url_in_sitemap": true,
       "play_updated_at": "2026-12-12"
     },
     {
@@ -793,7 +756,6 @@
       "detail_updated_at": "2026-12-12",
       "legacy_url": "https://superlative-valkyrie-a47571.netlify.app/",
       "local_bundle": true,
-      "include_play_url_in_sitemap": true,
       "play_updated_at": "2026-12-12"
     },
     {
@@ -816,7 +778,6 @@
       "detail_updated_at": "2026-12-12",
       "legacy_url": "https://super-malasada-822d82.netlify.app/",
       "local_bundle": true,
-      "include_play_url_in_sitemap": true,
       "play_updated_at": "2026-12-12"
     },
     {
@@ -839,7 +800,6 @@
       "detail_updated_at": "2026-12-12",
       "legacy_url": "https://loquacious-kashata-3d2d49.netlify.app/",
       "local_bundle": true,
-      "include_play_url_in_sitemap": true,
       "play_updated_at": "2026-12-12"
     },
     {
@@ -862,7 +822,6 @@
       "detail_updated_at": "2026-12-12",
       "legacy_url": "https://stirring-capybara-79a5a5.netlify.app/",
       "local_bundle": true,
-      "include_play_url_in_sitemap": true,
       "play_updated_at": "2026-12-12"
     },
     {
@@ -885,7 +844,6 @@
       "detail_updated_at": "2026-12-12",
       "legacy_url": "https://bucolic-starship-966249.netlify.app/",
       "local_bundle": true,
-      "include_play_url_in_sitemap": true,
       "play_updated_at": "2026-12-12"
     },
     {
@@ -908,7 +866,6 @@
       "detail_updated_at": "2026-12-12",
       "legacy_url": "https://golden-blancmange-09bd5c.netlify.app/",
       "local_bundle": true,
-      "include_play_url_in_sitemap": true,
       "play_updated_at": "2026-12-12"
     },
     {
@@ -931,7 +888,6 @@
       "detail_updated_at": "2026-12-12",
       "legacy_url": "https://kaleidoscopic-mochi-6070f2.netlify.app/",
       "local_bundle": true,
-      "include_play_url_in_sitemap": true,
       "play_updated_at": "2026-12-12"
     },
     {
@@ -951,8 +907,7 @@
       ],
       "detail_updated_at": "2026-12-12",
       "legacy_url": "https://harbour-donair-funapps.netlify.app/",
-      "local_bundle": true,
-      "include_play_url_in_sitemap": true
+      "local_bundle": true
     },
     {
       "slug": "powerline-pedal",
@@ -971,8 +926,7 @@
       ],
       "detail_updated_at": "2026-12-12",
       "legacy_url": "https://powerline-funapps.netlify.app/",
-      "local_bundle": true,
-      "include_play_url_in_sitemap": true
+      "local_bundle": true
     },
     {
       "slug": "one-bar",
@@ -991,8 +945,7 @@
       ],
       "detail_updated_at": "2026-12-12",
       "legacy_url": "https://one-bar-funapps.netlify.app/",
-      "local_bundle": true,
-      "include_play_url_in_sitemap": true
+      "local_bundle": true
     },
     {
       "slug": "harbour-candlepin",
@@ -1011,8 +964,7 @@
       ],
       "detail_updated_at": "2026-12-12",
       "legacy_url": "https://candlepin-funapps.netlify.app/",
-      "local_bundle": true,
-      "include_play_url_in_sitemap": true
+      "local_bundle": true
     },
     {
       "slug": "return-chute",
@@ -1031,8 +983,7 @@
       ],
       "detail_updated_at": "2026-12-12",
       "legacy_url": "https://returnchute-funapps.netlify.app/",
-      "local_bundle": true,
-      "include_play_url_in_sitemap": true
+      "local_bundle": true
     },
     {
       "slug": "avro-arrow",
@@ -1052,8 +1003,7 @@
       ],
       "detail_updated_at": "2026-12-12",
       "legacy_url": "https://arrow-funapps.netlify.app/",
-      "local_bundle": true,
-      "include_play_url_in_sitemap": true
+      "local_bundle": true
     },
     {
       "slug": "loonie-meltdown",
@@ -1072,8 +1022,7 @@
       ],
       "detail_updated_at": "2026-12-12",
       "legacy_url": "https://loonie-funapps.netlify.app/",
-      "local_bundle": true,
-      "include_play_url_in_sitemap": true
+      "local_bundle": true
     },
     {
       "slug": "black-rocks",
@@ -1092,8 +1041,7 @@
       ],
       "detail_updated_at": "2026-12-12",
       "legacy_url": "https://blackrocks-funapps.netlify.app/",
-      "local_bundle": true,
-      "include_play_url_in_sitemap": true
+      "local_bundle": true
     },
     {
       "slug": "parking-scramble",
@@ -1112,8 +1060,7 @@
       ],
       "detail_updated_at": "2026-12-12",
       "legacy_url": "https://parking-scramble-funapps.netlify.app/",
-      "local_bundle": true,
-      "include_play_url_in_sitemap": true
+      "local_bundle": true
     },
     {
       "slug": "park-hopper",
@@ -1132,8 +1079,7 @@
       ],
       "detail_updated_at": "2026-12-12",
       "legacy_url": "https://park-hopper-funapps.netlify.app/",
-      "local_bundle": true,
-      "include_play_url_in_sitemap": true
+      "local_bundle": true
     },
     {
       "slug": "mountie-ride-home",
@@ -1152,8 +1098,7 @@
       ],
       "detail_updated_at": "2026-12-12",
       "legacy_url": "https://rcmp-funapps.netlify.app/",
-      "local_bundle": true,
-      "include_play_url_in_sitemap": true
+      "local_bundle": true
     },
     {
       "slug": "last-spot",
@@ -1172,8 +1117,7 @@
       ],
       "detail_updated_at": "2026-12-12",
       "legacy_url": "https://last-spot-funapps.netlify.app/",
-      "local_bundle": true,
-      "include_play_url_in_sitemap": true
+      "local_bundle": true
     },
     {
       "slug": "citadel-hill-climb",
@@ -1192,8 +1136,7 @@
       ],
       "detail_updated_at": "2026-12-12",
       "legacy_url": "https://citadel-funapps.netlify.app/",
-      "local_bundle": true,
-      "include_play_url_in_sitemap": true
+      "local_bundle": true
     },
     {
       "slug": "bluenose",
@@ -1212,8 +1155,7 @@
       ],
       "detail_updated_at": "2026-12-12",
       "legacy_url": "https://bluenose-funapps.netlify.app/",
-      "local_bundle": true,
-      "include_play_url_in_sitemap": true
+      "local_bundle": true
     },
     {
       "slug": "pepperoni-rain",
@@ -1232,8 +1174,7 @@
       ],
       "detail_updated_at": "2026-12-12",
       "legacy_url": "https://pepperoni-rain.netlify.app/",
-      "local_bundle": true,
-      "include_play_url_in_sitemap": true
+      "local_bundle": true
     }
   ],
   "updated_at": "2026-11-26",

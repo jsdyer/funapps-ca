@@ -3,6 +3,7 @@ import copy
 import csv
 import json
 import unittest
+import xml.etree.ElementTree as ET
 from zipfile import ZipFile
 import tempfile
 from unittest.mock import patch
@@ -82,6 +83,34 @@ class CatalogueBuildTests(unittest.TestCase):
             self.assertEqual(published[:len(directory["featured"])], build.arcade.picks(games))
             self.assertIn("noindex", (root / "admin/index.html").read_text())
             home = (root / "index.html").read_text()
+            reports = json.loads((root / "admin/seo/inventory.json").read_text())
+            pages = {p["path"]:p for p in reports["pages"]}
+            self.assertFalse({p["path"]:p["issues"] for p in reports["pages"] if p["issues"]})
+            self.assertEqual(len(reports["games"]), len(games))
+            self.assertIn("noindex", (root / "admin/seo/index.html").read_text())
+            self.assertIn("/admin/seo/*", (root / "_headers").read_text())
+            self.assertIn('href="/admin/seo/"', (root / "admin/index.html").read_text())
+            for source in [home, (root / "contact/index.html").read_text()]:
+                self.assertIn("mailto:jeffrey@funapps.ca", source)
+            maps = {}
+            for filename in ("sitemap.xml", "games-sitemap.xml"):
+                tree = ET.parse(root / filename)
+                records = [n.text for n in tree.findall("./{*}url/{*}loc")]
+                self.assertEqual(len(records), len(set(records)))
+                maps[filename] = set(records)
+            base = self.config["base_url"]
+            self.assertEqual(maps["sitemap.xml"], {base + path for path in pages})
+            self.assertEqual(maps["games-sitemap.xml"], {base + path for path,p in pages.items()
+                if p["kind"] in {"play","guide","mode"} or path == "/packet-trace/"})
+            self.assertNotIn("/games-sitemap.xml /sitemap.xml", (root / "_redirects").read_text())
+            items = ET.parse(root / "articles/feed.xml").findall("channel/item")
+            self.assertEqual({item.findtext("link") for item in items},
+                             {base + p["path"] for p in pages.values() if p["kind"] == "article"})
+            for story in build.bulletin.all_stories():
+                path = build.bulletin.path(story)
+                self.assertIn(path, pages)
+                self.assertIn(path, (root / "articles/index.html").read_text())
+                self.assertIn(path, (root / "games" / story["game"] / "index.html").read_text())
             covers, icons, posters, shares = set(), set(), set(), set()
             admin = json.loads((root / "admin/scenes/catalogue.json").read_text())
             self.assertEqual({row["game"] for row in admin["scenes"] if "game" in row}, set(published))
@@ -98,6 +127,9 @@ class CatalogueBuildTests(unittest.TestCase):
                 card = f"art/share/{slug}.jpg"
                 illustration = f"art/posters/{slug}.webp"
                 share_url = "https://funapps.ca/" + card
+                self.assertIn("/" + photo, pages[f"/games/{slug}/"]["images"])
+                self.assertIn("/" + illustration, pages[f"/games/{slug}/"]["images"])
+                self.assertIn("/" + card, pages[f"/play/{slug}/"]["images"])
                 posters.add((root / illustration).read_bytes())
                 shares.add((root / card).read_bytes())
                 self.assertIn("/" + photo, (guide / "index.html").read_text())
@@ -145,9 +177,9 @@ class CatalogueBuildTests(unittest.TestCase):
         self.assertIn("https://funapps.ca/play/clams-and-chips/", urls)
         self.assertIn("https://funapps.ca/packet-trace/", urls)
         self.assertTrue(all("netlify.app" not in url for url in urls))
-        expected_play = sum(bool(game.get("include_play_url_in_sitemap")) for game in games)
+        expected_play = len(games) + len(build.arcade.MODES)
         self.assertIn(self.config["base_url"] + build.LIGHTS_PATH, urls)
-        self.assertEqual(len(games) + 4 + len(build.INFO_PAGES) + expected_play + len(build.lifestyle.routes(build.lifestyle.read("apps.json"))), len(urls))
+        self.assertEqual(len(games) + 3 + len(build.bulletin.all_stories()) + len(build.INFO_PAGES) + expected_play + len(build.lifestyle.routes(build.lifestyle.read("apps.json"))), len(urls))
 
     def test_strategies_and_play_routes(self):
         games = build.validate_config(self.config)
@@ -228,7 +260,7 @@ class CatalogueBuildTests(unittest.TestCase):
             self.assertEqual(home.count("measurement.js"), 1)
             self.assertLess(home.index('id="arcade"'), home.index('id="canadian-stories"'))
             self.assertLess(home.index('id="canadian-stories"'), home.index('id="apps"'))
-            self.assertEqual(home.count('data-umami-event-source="bulletin"'), len(build.ARCADE_NEWS) + 2)
+            self.assertEqual(home.count('data-umami-event-source="bulletin"'), len(build.ARCADE_NEWS) + 2 + len(build.bulletin.all_stories()[:3]))
             self.assertEqual(home.count('data-umami-event="app-open"'), 4)
 
     def test_every_lifestyle_app_and_regional_guide_has_a_sitemap_url(self):

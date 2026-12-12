@@ -1,0 +1,70 @@
+<main id="main" class="detail-main story-main">
+  <article class="story-article field-note">
+    <header class="story-heading">
+      <p class="eyebrow">Harbour Candlepin · Field notes</p>
+      <h1>How deadwood can save a spare in candlepin bowling</h1>
+      <p class="story-meta">FunApps · <time datetime="2026-12-12">December 12, 2026</time></p>
+      <div class="field-lead">
+        <img src="/art/posters/harbour-candlepin.webp" width="768" height="512" alt="A red ball rolls towards ten candlepins in a harbourfront alley at sunset.">
+        <p class="story-deck">One of the most useful pins in a Maritime bowling alley can be lying flat on its side. You’ve already earned the point for knocking it over. Now you can use it to reach a corner.</p>
+      </div>
+    </header>
+    <section>
+      <h2>Two ways to clear ten racks</h2>
+      <p>The <a href="https://nsshf.com/inductee/thomas-melvin-ike-murray/">Nova Scotia Sport Hall of Fame</a> records two remarkable games by Ike Murray of Trenton, Pictou County. In one he scored 100 without a single strike or spare. In another he rolled ten consecutive spares for 178.</p>
+      <p>Both times he cleared the ten starting pins in every frame. To score 100 without a mark, he had to finish each rack on the third ball. In the other game he finished every rack on the second. Those ten spares earned him 78 bonus points.</p>
+      <details>
+        <summary>How does scoring a spare work?</summary>
+        <p>Say you knock down six pins, then the other four. That’s a spare. If your first roll of the next frame gets seven, your spare is worth <strong>10 + 7 = 17</strong>. That seven also counts towards the new frame. Clear the original rack in three rolls instead, say six, three and one, and the frame is worth ten.</p>
+        <p>A strike clears all ten on the first roll and earns the next two rolls as a bonus. In the tenth frame you get the extra rolls needed to settle a strike or spare.</p>
+      </details>
+    </section>
+    <section>
+      <h2>Which fallen pins stay in play?</h2>
+      <p>In candlepin, fallen pins can stay in play between rolls. Bowlers often call them <strong>deadwood</strong>. The <a href="https://www.candlepin.org/icba-rules-regulations">International Candlepin Bowling Association’s rules</a> make a useful distinction. Once the wood stops moving, a pin lying entirely on the far side of the deadwood line on the lane is playable. A pin touching that line or resting on the bowler’s side comes off.</p>
+      <p>In the Halifax alley in <a href="/games/harbour-candlepin/">Harbour Candlepin</a>, we ran the same second ball twice to see what a single piece of wood could do. The opening ball had knocked down six. Four were still standing, including both back corners.</p>
+      <figure class="field-play">
+        <svg role="img" aria-labelledby="leave-title" viewBox="0 0 268 256">
+          <title id="leave-title">Overhead view of the pins after the first throw. Pins 1, 2, 7 and 10 are standing. Pin 5 lies in front of the left corner pin, number 7.</title>
+          <rect x="4" y="2" width="260" height="252" rx="8" fill="#f2cd92"/>
+          <path d="M26 2V254M50 2V254M74 2V254M98 2V254M122 2V254M146 2V254M170 2V254M194 2V254M218 2V254M242 2V254" stroke="#ddb77c" stroke-width="2"/>
+          <g fill="none" stroke="#806137" stroke-width="1.5" stroke-dasharray="3 3">
+            <circle cx="98" cy="40" r="9"/><circle cx="170" cy="40" r="9"/>
+            <circle cx="62" cy="102" r="9"/><circle cx="134" cy="102" r="9"/><circle cx="206" cy="102" r="9"/>
+            <circle cx="170" cy="165" r="9"/>
+          </g>
+          <g transform="translate(51 71) rotate(25)">
+            <rect x="-40" y="-8" width="80" height="16" rx="5" fill="#a13425" stroke="#fff6e6" stroke-width="2"/>
+            <path d="M-26 -8V8M26 -8V8" stroke="#fff6e6" stroke-width="4"/>
+          </g>
+          <g stroke="#fff" stroke-width="2" fill="#103246">
+            <circle cx="26" cy="40" r="13"/><circle cx="242" cy="40" r="13"/>
+            <circle cx="98" cy="165" r="13"/><circle cx="134" cy="227" r="13"/>
+          </g>
+          <g fill="#fff" font-weight="800" text-anchor="middle" font-size="15">
+            <text x="26" y="45">7</text><text x="242" y="45">10</text>
+            <text x="98" y="170">2</text><text x="134" y="232">1</text><text x="51" y="76">5</text>
+          </g>
+        </svg>
+        <figcaption>
+          <strong>After the first ball</strong>
+          <p>The bowler is at the bottom. The navy circles are standing pins. The dotted circles are empty spots.</p>
+          <p>Pin 5, shown in red, started in the middle of the third row. It landed just in front of pin 7. The other fallen pins are out of view.</p>
+        </figcaption>
+      </figure>
+      <p>The next ball caught the head pin, number 1, just off centre. The chain of collisions took down both corners. <strong>Spare.</strong></p>
+      <p>For the second test we restored the position in the diagram and lifted out only pin 5. Same aim, same speed. This time the left corner pin, number 7, stayed up. With a third ball still to come, the best possible score for the frame had dropped to ten.</p>
+      <details>
+        <summary>How we tested the shot</summary>
+        <p>We ran the <a href="https://github.com/jsdyer/funapps-ca/blob/ffd0519210108252be6e03a4addb8d9bc5b95fe9/standalone-games/harbour-candlepin/project/src/game/physics.ts">game’s bowling simulation</a> at 60 steps per second. Both shots started from the centre with no spin. The first aimed 7 inches right of the head pin at 30% power. The second aimed 1½ inches left at 82% power.</p>
+        <p>We copied the settled position before the second throw and marked pin 5 as out in one copy. The game normally leaves that pin where it fell. The simulation uses simplified collisions, and the timing of a release in the browser will vary.</p>
+      </details>
+    </section>
+    <section>
+      <h2>Try it on your next frame</h2>
+      <p>After the first ball, take a moment to look at what’s lying down. If you’ve left a corner, work backwards from it. Is a fallen pin close enough for another pin to push it over? If so, aim for the nearer standing pin that could start that chain. You may have a better route to the spare than throwing straight at the corner.</p>
+      <p>Watch the callout above the lane. If the wood knocks down a pin your ball missed and some pins remain, you can get <strong>Deadwood</strong>. Clear the rack on ball two and <strong>Spare</strong> takes priority.</p>
+      <p><a class="button button-dark" href="/play/harbour-candlepin/" data-umami-event="game-launch" data-umami-event-game="harbour-candlepin" data-umami-event-source="field-notes">Play Harbour Candlepin</a></p>
+    </section>
+  </article>
+</main>

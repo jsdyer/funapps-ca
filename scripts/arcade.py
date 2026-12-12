@@ -1,6 +1,7 @@
 """Publish FunApps' directory, shared player bar and self-contained game surfaces."""
 from html import escape
 from pathlib import Path
+from urllib.parse import urljoin
 import json
 import re
 import shutil
@@ -9,11 +10,50 @@ from scripts import portable_games
 from scripts.game_favicons import apply_favicons
 
 ROOT = Path(__file__).resolve().parents[1]
+PLAY_COPY = json.loads((ROOT / "scripts/play-copy.json").read_text())
+OBJECTIVES = json.loads((ROOT / "scripts/share-lines.json").read_text())
 # Preserve direct documents for the shared CoolCode embeds and the dated curling links.
 NATIVE = {
     "harbour-lights": ".masthead",
     "yesterdays-internet": ".mast",
     "last-rock-curling": ".game-links a",
+}
+
+# Directly playable second games with their own rules, controls and search pages.
+# The private game.html implementation frames are intentionally absent.
+MODES = {
+    "cabot-tower-signals": "classic.html",
+    "cabot-trail": "classic.html",
+    "fundy-tidekeeper": "puzzles.html",
+    "kouchibouguac-cycle": "planner.html",
+    "prairie-windrider": "planner.html",
+    "quebec-bonjour": "classic.html",
+}
+MODE_COPY = {
+    "cabot-tower-signals": {
+        "name": "Signal Hill Harbour Watch",
+        "description": "Read the flashes in a fictional Newfoundland harbour and send six friendly messages from Signal Hill. Play with visual clues even if you’re new to Morse code."
+    },
+    "cabot-trail": {
+        "name": "Cabot Trail — The Scenic Route",
+        "description": "Take a leisurely drive around Cape Breton. Slow down at each of four coastal lookoffs and pull over to fill your photo album."
+    },
+    "fundy-tidekeeper": {
+        "name": "Fundy Tidekeeper — Causeway Puzzles",
+        "description": "Plan your crossing around a six-step tide. Keep an island community connected through six chapters of turn-based Bay of Fundy puzzles."
+    },
+    "kouchibouguac-cycle": {
+        "name": "Kouchibouguac — A Good Day to Ride",
+        "description": "Choose a cycling route through forest, marsh, lagoon and river. Photograph four landscapes and pedal back to the trailhead before dusk."
+    },
+    "prairie-windrider": {
+        "name": "Prairie Windrider — Wind Puzzles",
+        "description": "Read the breeze and set your sail to deliver postcards by land yacht. Plan a route across five prairie puzzles with a limited number of moves."
+    },
+    "quebec-bonjour": {
+        "name": "Bonjour, voisin! — A Québec Village Adventure",
+        "description": "Explore the fictional village of Port-Lumière. Follow French clues and trade parcels for a neighbourhood supper, with English hints whenever you need them."
+    }
 }
 
 
@@ -53,16 +93,19 @@ def bar(game=None, guide=None):
     info, tools, panel = "", "", ""
     if game:
         slug = game["slug"]
+        name = escape(game["name"])
         info = (f'<span class="fa-name"><img src="/icons/{slug}.png" width="26" height="26" alt="">'
-                f'<span>{escape(game["name"])}</span></span>')
-        tools = ('<button type="button" data-open-tips aria-haspopup="dialog" hidden>Tips</button>'
+                f'<span>{name}<small>{escape(OBJECTIVES[slug])}</small></span></span>')
+        tools = (f'<a class="fa-guide" href="/games/{slug}/" target="_top" aria-label="Guide to {name}">Guide</a>'
+                 '<button type="button" data-open-tips aria-haspopup="dialog" hidden>Tips</button>'
                  '<button type="button" data-focus-game aria-label="Hide game bar" title="Hide game bar" hidden>'
                  '<svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.5" aria-hidden="true">'
                  '<path d="M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15"/></svg></button>')
         controls = ''.join(f'<li>{escape(line)}</li>' for line in game.get('controls', []))
         panel = f'''<dialog class="fa-modal" id="fa-tips" aria-labelledby="fa-tips-title">
 <div class="fa-top"><h2 id="fa-tips-title">{escape(game["name"])}</h2><button type="button" class="fa-close" aria-label="Close tips">×</button></div>
-<div class="fa-notes"><h3>How to play</h3><ul>{controls}</ul>
+<div class="fa-notes"><p>{escape(PLAY_COPY[slug]["description"])}</p>
+<h3>How to play</h3><ul>{controls}</ul>
 <h3>{escape(guide["heading"])}</h3><p>{escape(guide["strategy"])}</p>
 <h3>Try this round</h3><p>{escape(guide["challenge"])}</p>
 <a href="/games/{slug}/" target="_top">Full guide &amp; related games</a></div></dialog>'''
@@ -77,9 +120,58 @@ def poster_description(game):
     return f"{game['name']} game poster. {game.get('poster_alt') or 'Canadian arcade artwork from FunApps.ca.'}"
 
 
-def card_dimensions():
-    return ('<meta property="og:image:type" content="image/jpeg">'
-            '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">')
+def card_dimensions(mode=False):
+    mime, width, height = ("image/webp", 768, 512) if mode else ("image/jpeg", 1200, 630)
+    return (f'<meta property="og:image:type" content="{mime}">'
+            f'<meta property="og:image:width" content="{width}"><meta property="og:image:height" content="{height}">')
+
+
+def player_metadata(game, *, mode=False):
+    """The search result for a game opens the player. Its guide has a separate purpose."""
+    slug = game["slug"]
+    url = game["url"] + (MODES[slug] if mode else "")
+    copy = MODE_COPY[slug] if mode else PLAY_COPY[slug]
+    name = copy.get("name", game["name"])
+    topic = f' · {copy["topic"]}' if copy.get("topic") else ''
+    title = f"Play {name}{topic} | FunApps"
+    description = copy["description"]
+    home = urljoin(url, "/")
+    # The combined share card names the primary game, so use the text-free art for its other mode.
+    photo = f"{home}art/posters/{slug}.webp" if mode else f"{home}art/share/{slug}.jpg"
+    crumbs = [{"@type": "ListItem", "position": 1, "name": "FunApps", "item": home}]
+    if mode:
+        crumbs.append({"@type": "ListItem", "position": 2, "name": game["name"], "item": game["url"]})
+    crumbs.append({"@type": "ListItem", "position": len(crumbs) + 1, "name": name, "item": url})
+    graph = {"@context": "https://schema.org", "@graph": [
+        {"@type": "WebPage", "@id": url, "url": url, "name": title, "description": description,
+         "inLanguage": "en-CA", "mainEntity": {"@id": url + "#game"},
+         "relatedLink": f"{home}games/{slug}/", "breadcrumb": {"@id": url + "#breadcrumb"}},
+        {"@type": "VideoGame", "@id": url + "#game", "url": url, "name": name,
+         "description": description, "image": [photo] if mode else [photo, f"{home}art/{slug}.webp"],
+         "gamePlatform": "Web browser", "genre": game["category"], "isAccessibleForFree": True,
+         "publisher": {"@type": "Organization", "name": "FunApps", "url": home}},
+        {"@type": "BreadcrumbList", "@id": url + "#breadcrumb", "itemListElement": crumbs}
+    ]}
+    data = json.dumps(graph, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    poster_alt = escape(game["poster_alt"] if mode and game.get("poster_alt") else poster_description(game))
+    return f'''<link rel="canonical" href="{escape(url)}">
+<title>{escape(title)}</title><meta name="description" content="{escape(description)}">
+<meta property="og:title" content="{escape(title)}"><meta property="og:description" content="{escape(description)}">
+<meta property="og:image" content="{photo}"><meta property="og:url" content="{escape(url)}">
+{card_dimensions(mode)}<meta property="og:image:alt" content="{poster_alt}">
+<meta property="og:site_name" content="FunApps"><meta property="og:type" content="website"><meta property="og:locale" content="en_CA">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{photo}">
+<meta name="twitter:image:alt" content="{poster_alt}">
+<script type="application/ld+json">{data}</script>'''
+
+
+def clean_player_head(source):
+    # Limit the replacements to the document head. Some games use inline SVG titles.
+    head, close, body = source.partition("</head>")
+    head = re.sub(r"""<title>[^<]*</title>|<link [^>]*rel=["']canonical["'][^>]*>|"""
+                  r"""<meta [^>]*(?:property=["']og:|name=["']twitter:|name=["']description["'])[^>]*>""",
+                  "", head, flags=re.I)
+    return head + close + body
 
 
 def build_play(dist, game, guide, rewrites, analytics):
@@ -103,23 +195,15 @@ def build_play(dist, game, guide, rewrites, analytics):
     body = file.read_text()
     # Set one identity and canonical address even when reusing standalone metadata.
     body = re.sub(r"""<(?:link\b[^>]*rel=["']canonical|meta\b[^>]*name=["']funapps-game-id)["'][^>]*>\s*""", "", body, flags=re.I)
-    head = (f'<link rel="canonical" href="{game["url"]}">\n<meta name="funapps-game-id" content="{slug}">\n')
+    head = f'<meta name="funapps-game-id" content="{slug}">\n'
     title = escape(game["name"])
-    description = escape(game["description"])
-    photo = f'https://funapps.ca/art/share/{slug}.jpg'
-    poster_alt = escape(poster_description(game))
-    socials = (f'<meta property="og:title" content="{title}"><meta property="og:description" content="{description}">'
-               f'<meta property="og:image" content="{photo}"><meta property="og:url" content="{game["url"]}">'
-               f'{card_dimensions()}<meta property="og:image:alt" content="{poster_alt}">'
-               f'<meta name="twitter:image:alt" content="{poster_alt}">'
-               f'<meta property="og:site_name" content="FunApps"><meta property="og:type" content="website">'
-               f'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{photo}">')
+    metadata = player_metadata(game)
     menu = bar(game, guide)
     if slug in NATIVE:
-        body = re.sub(r'<meta [^>]*(?:property="og:|name="twitter:)[^>]*>', '', body)
+        body = clean_player_head(body)
         body = body.replace('<!-- OPTIONAL_GAME_ANALYTICS -->','')
         hide = f'<style>html:not([data-embed]) {NATIVE[slug]}{{display:none}}html[data-embed] .fa-bar{{display:none}}</style>'
-        body = body.replace("</head>", head + socials + assets() + hide + analytics + "</head>", 1)
+        body = body.replace("</head>", head + metadata + assets() + hide + analytics + "</head>", 1)
         body = re.sub(r'(<body\b[^>]*>)', lambda m:m[1] + menu, body, count=1)
     else:
         # Keep legacy canvas, fixed-position games and framework CSS in their own
@@ -129,21 +213,27 @@ def build_play(dist, game, guide, rewrites, analytics):
         # to the public player and preserve any challenge parameters.
         if slug in {"loonie-meltdown", "return-chute", "boardwalk-bandit", "great-maritime-gauntlet"}:
             child = child.replace("location.href", f'("{game["url"]}" + location.search + location.hash)')
-        child = child.replace('</head>', head + '<meta name="robots" content="noindex"><script src="/arcade/inside.js"></script></head>', 1)
+        child_head = f'<link rel="canonical" href="{game["url"]}">\n' + head
+        child = child.replace('</head>', child_head + '<meta name="robots" content="noindex"><script src="/arcade/inside.js"></script></head>', 1)
         (place / "game.html").write_text(child)
         for other in place.glob('*.html'):
             if other.name not in ('game.html','index.html'):
-                other.write_text(other.read_text().replace('</head>', '<script src="/arcade/inside.js"></script></head>', 1))
+                source = other.read_text()
+                additions = '<script src="/arcade/inside.js"></script>'
+                if other.name == MODES.get(slug):
+                    source = clean_player_head(source).replace('href="./index.html"', 'href="./"')
+                    additions += player_metadata(game, mode=True) + analytics
+                other.write_text(source.replace('</head>', additions + '</head>', 1))
         body = f'''<!doctype html>
 <html lang="en-CA"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>{title} | FunApps</title><meta name="description" content="{description}">
-<meta name="theme-color" content="#12374b">{head}{socials}{assets()}{analytics}</head>
+<meta name="theme-color" content="#12374b">{head}{metadata}{assets()}{analytics}</head>
 <body class="fa-player">{menu}
 <main><h1 class="fa-sr">{title}</h1>
 <iframe id="fa-frame" title="{title} game" allow="fullscreen; autoplay; gamepad" allowfullscreen></iframe>
 <script src="/arcade/load.js"></script>
-<noscript><p>{description}</p><p>Enable JavaScript to play. <a href="/games/{slug}/">Read the game guide</a>.</p></noscript>
+<noscript><p>{escape(PLAY_COPY[slug]["description"])}</p>
+<p>Enable JavaScript to play or <a href="/games/{slug}/">read the {title} guide</a>.</p></noscript>
 </main></body></html>'''
     file.write_text(body)
     apply_favicons(slug, place)

@@ -127,7 +127,8 @@ def publish(dist, base, page_head, apps):
             title = app["name"] + (" in " + region if region else "")
             description = app["description"] if not region else f"Choose a 30-, 60- or 90-minute outing around {region} with a walking idea, a small challenge and the official visitor link."
             schema = {"@context":"https://schema.org","@type":"WebApplication","name":title,"url":canonical,"description":description,"applicationCategory":"LifestyleApplication","operatingSystem":"Any","inLanguage":"en-CA"}
-            head = page_head(title+" | FunApps", description, canonical, schema)
+            head = page_head(title+" | FunApps", description, canonical, schema,
+                             preview_url=f"{base}/icons/{slug}.png", preview_alt=app["name"])
             head = head.replace('</head>', '<link rel="stylesheet" href="/lifestyle.css"><script src="/lifestyle.js" defer></script></head>')
             heading = "Go out" if app["section"] == "Go out" else "Find a deal"
             head = head.replace('<a href="/#arcade">All games</a>', f'<a href="/#{heading.lower().replace(" ","-")}">{heading}</a>')

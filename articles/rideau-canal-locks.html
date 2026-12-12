@@ -1,0 +1,103 @@
+<main id="main" class="detail-main story-main">
+  <article class="story-article field-note">
+    <header class="story-heading">
+      <p class="eyebrow">Rideau Lockmaster · Field notes</p>
+      <h1>How do Rideau Canal locks lift a boat?</h1>
+      <p class="story-meta">FunApps · <time datetime="2026-12-12">December 12, 2026</time></p>
+      <p class="story-deck">At the Ottawa end of the Rideau Canal, a boat can climb 24.1 metres in eight steps. So why would you ever start an uphill trip by letting water out?</p>
+    </header>
+    <figure class="lock-lab" aria-label="The last evening passage in Rideau Lockmaster">
+      <svg viewBox="0 0 720 326" width="720" height="326" role="img" aria-labelledby="lock-scene">
+        <title id="lock-scene">The boat waits at level 0 on the left. The chamber is at 3 and the exit on the right is at 4. Both gates are closed.</title>
+        <defs>
+          <linearGradient id="lock-sky" x2="0" y2="1">
+            <stop stop-color="#929dc9"/><stop offset=".54" stop-color="#ffb587"/><stop offset="1" stop-color="#ffe2a0"/>
+          </linearGradient>
+          <linearGradient id="lock-current" x2="0" y2="1">
+            <stop stop-color="#4ca1a1"/><stop offset="1" stop-color="#165473"/>
+          </linearGradient>
+          <pattern id="lock-stones" width="82" height="36" patternUnits="userSpaceOnUse">
+            <rect width="82" height="36" fill="#d5ad82"/>
+            <path d="M0 0H82M0 18H82M14 0V18M54 18V36" stroke="#886554" stroke-width="2"/>
+          </pattern>
+          <path id="lock-spruce" d="M0 0h54L41-22h9L36-45h8L27-78 10-45h8L4-22h9Z" fill="#244657"/>
+          <g id="lock-gate">
+            <path d="M-10 327V121H10V327" fill="#944637" stroke="#382e3a" stroke-width="4"/>
+            <path d="M-6 125V325" stroke="#d77f41" stroke-width="5"/>
+            <path d="M-12 175H12 M-12 239H12 M-12 296H12" stroke="#382e3a" stroke-width="9"/>
+            <path d="M-14 111H14V124H-14Z" fill="#ffce74" stroke="#382e3a" stroke-width="4"/>
+          </g>
+          <g id="lock-pool">
+            <rect width="240" height="194" fill="url(#lock-current)"/>
+            <path d="M0 1H240" stroke="#cefff2" stroke-width="5"/>
+            <path d="M28 32h56m75-9h35M106 58h26M56 84h46m35 24h55M36 145h35" stroke="#86cecc" stroke-width="4" stroke-linecap="round"/>
+          </g>
+        </defs>
+        <rect width="720" height="326" fill="url(#lock-sky)"/>
+        <circle cx="520" cy="86" r="46" fill="#ffe399"/>
+        <path d="M0 60H142q16-26 41-7h48M338 77h101q14-21 41-10h81M583 36h99" stroke="#ffeacc" stroke-width="8" fill="none" opacity=".6"/>
+        <path d="M0 105Q94 54 224 112T455 112L588 90Q644 82 720 114V199H0Z" fill="#826c84"/>
+        <path d="M0 92Q144 140 252 111T464 130L720 87V206H0Z" fill="#3e6b6f"/>
+        <use href="#lock-spruce" x="-20" y="138"/><use href="#lock-spruce" x="162" y="140"/>
+        <use href="#lock-spruce" x="583" y="139"/><use href="#lock-spruce" x="627" y="118"/><use href="#lock-spruce" x="669" y="136"/>
+        <path d="M46 135V91H149V135" fill="#f9dbac" stroke="#493847" stroke-width="4"/>
+        <path d="M115 78V53H129V78M34 93L58 67H138L161 93Z" fill="#b2482d" stroke="#493847" stroke-width="4"/>
+        <path d="M58 103h16v17H58Zm32 0h16v32H90Zm30 0h16v17H120Z" fill="#244657"/>
+        <path d="M86 39Q95 35 99 42Q104 35 114 38M267 61Q279 56 286 64Q292 55 304 59" stroke="#493847" stroke-width="4" fill="none"/>
+        <rect y="131" width="720" height="194" fill="url(#lock-stones)"/>
+        <path d="M0 130H720" stroke="#644c49" stroke-width="8"/>
+        <use href="#lock-pool" y="268"/>
+        <use id="lock-water" href="#lock-pool" x="240" y="184"/>
+        <use href="#lock-pool" x="480" y="156"/>
+        <use id="lock-left" href="#lock-gate" x="240"/>
+        <use id="lock-right" href="#lock-gate" x="480"/>
+        <g id="lock-boat" transform="translate(120 268)" stroke="#152f42" stroke-width="4" stroke-linejoin="round">
+          <path d="M-54-18V-47H15L32-18Z" fill="#fff3cf"/>
+          <path d="M-60-50H22" stroke-width="7" stroke-linecap="round"/>
+          <path d="M-78-13V-74" stroke-width="5"/>
+          <path d="M-79-74H-114L-106-64L-114-54H-79Z" fill="#c1402a" stroke-width="2"/>
+          <path d="M-41-37h14v10h-14Zm29 0h14v10h-14Z" fill="#4ca1a1" stroke-width="3"/>
+          <path d="M-92-18H31L85-26L54 7H-77Z" fill="#c9452b"/>
+          <path d="M-81-10H37L68-14" stroke="#ffe191" fill="none"/>
+          <circle cx="-60" cy="-7" r="11" fill="#fff3cf"/><circle cx="-60" cy="-7" r="5" fill="#c9452b" stroke="none"/>
+        </g>
+      </svg>
+      <div class="lock-labels" aria-hidden="true"><span>Entry <b>0</b></span><span>Chamber <b id="lock-level">3</b></span><span>Exit <b>4</b></span></div>
+      <figcaption>
+        <div id="lock-steps" hidden>
+          <div class="lock-controls">
+            <button id="lock-back" type="button" disabled>Back</button>
+            <input id="lock-range" aria-label="Move in the shortest passage" type="range" min="0" max="12" value="0">
+            <button id="lock-next" type="button">Next move</button>
+          </div>
+          <div id="lock-note" role="status" aria-atomic="true"></div>
+        </div>
+        <span class="lock-key">Side view of the game’s final lock. The numbers mark water levels in the puzzle. Even at zero, the boat floats.</span>
+      </figcaption>
+    </figure>
+    <section>
+      <h2>Whose water needs to move?</h2>
+      <p>The boat is waiting on the left at level zero. Its destination is four levels higher. Between them sits a chamber, a stretch of water with a gate at each end. The last boat left it at level three.</p>
+      <p>If you fill it once, you’ve matched the exit perfectly. There’s just one problem. The boat is still outside, four levels below the water on the other side of the first gate.</p>
+      <p><strong>Drain three times.</strong> Now you can open the entry gate and move the boat into the chamber. Close that gate behind it. This time when you fill, the boat rises with the water. Four fills bring it level with the exit. Open the far gate and sail out.</p>
+      <details class="lock-count">
+        <summary>Can you do it in fewer than twelve moves?</summary>
+        <p>Three drains and four fills account for seven moves. You also need to open two gates, close one and move the boat twice. That makes twelve. Filling first adds a move, then costs you another one to undo it.</p>
+      </details>
+    </section>
+    <section>
+      <h2>What lifts the boat in Ottawa?</h2>
+      <p>Watch a real lock and you’ll see a boat rising with both gates shut. Where does the water come from? The answer is just beyond the upper gate. Lock staff open valves to let water flow from the higher side into the chamber. Gravity carries the water downhill and the boat floats uphill.</p>
+      <p>At the <a href="https://parks.canada.ca/lhn-nhs/on/rideau/histoire-history/histoire-decluse-lock-history/ottawa">Ottawa Locks</a>, eight chambers join end to end in what’s called a flight. The 24.1 metres is the lift of the whole flight. A boat heading up from the Ottawa River reaches the top of one step and finds itself at the foot of the next.</p>
+      <p>The game gives you three fictional passages and counts every change in level as a move. In <a href="https://parks.canada.ca/lhn-nhs/on/rideau/visit/navigation/ecluser-lock-through">Parks Canada’s account of locking through</a>, you can see how the water rises gradually while the boat stays in the chamber.</p>
+    </section>
+    <section>
+      <h2>Try it going downhill</h2>
+      <p>In the second passage, the boat starts at three, the chamber at two and the wharf at zero. What should your first move be?</p>
+      <p><a class="button button-dark" href="/play/rideau-lockmaster/" data-umami-event="game-launch" data-umami-event-game="rideau-lockmaster" data-umami-event-source="field-notes">Play Rideau Lockmaster</a></p>
+      <p><a href="/games/rideau-lockmaster/">Check the wharf solution and the targets for all three locks</a></p>
+      <img class="story-print" loading="lazy" src="/art/posters/rideau-lockmaster.webp" width="768" height="512" alt="An illustrated boat entering an Ottawa lock beneath Parliament Hill.">
+    </section>
+  </article>
+</main>
+<script type="module" src="/articles/locks.mjs"></script>

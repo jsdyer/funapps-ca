@@ -1,0 +1,238 @@
+{
+  "harbour-lights": {
+    "topic": "Canadian lighthouse game",
+    "description": "Watch a lighthouse flash, hold the signal key through each pulse and release for the gaps. Can you identify three mystery lights in the daily lookout?"
+  },
+  "last-rock-curling": {
+    "topic": "Solo or two players",
+    "description": "Draw to the button with the last stone. Play today’s curling challenge, practise the same shot or pass the sheet back and forth for a two-end match."
+  },
+  "yesterdays-internet": {
+    "topic": "Canadian web history quiz",
+    "description": "Did the bulletin board or the community network come first? Play five rounds of Canadian internet trivia and check each answer against the original records."
+  },
+  "crokinole-night": {
+    "topic": "Online crokinole board",
+    "description": "Drag to flick a disc between the pegs and sink a 20 in the centre hole. Share a screen with a friend or test your aim in six solo shots."
+  },
+  "rideau-lockmaster": {
+    "topic": "Canal lock puzzle",
+    "description": "Raise and lower the water in three Rideau Canal locks. Open each gate when the levels match and see how few moves you need to get your boat through."
+  },
+  "sugar-shack-shift": {
+    "topic": "Maple syrup game",
+    "description": "Add another log or let the sap simmer? Read the wind, manage the fire and time each draw in a twelve-turn shift at a Québec sugar shack."
+  },
+  "last-boat": {
+    "topic": "Newfoundland boardwalk run",
+    "description": "The tour boat is leaving Western Brook Pond. Jump over rocks and duck under spruce as you race down the boardwalk to make the last sailing."
+  },
+  "bring-em-in": {
+    "topic": "Nova Scotia fishing game",
+    "description": "Pilot your boat out of Shelburne, slow down beside the red buoys and haul your pots. Leave enough time to get back to Government Wharf before the bell."
+  },
+  "boardwalk-bandit": {
+    "topic": "Halifax seagull game",
+    "description": "Fly a hungry gull along the Halifax waterfront. Snatch fries and donairs in quick succession for a combo, then duck the next newspaper swat."
+  },
+  "rockies-explorer": {
+    "topic": "Rockies runner",
+    "description": "Tap to jump through the Canadian Rockies. Collect postcards on a run from Banff to Jasper and time your landings to clear the next boulder."
+  },
+  "prairie-windrider": {
+    "topic": "Land yacht game",
+    "description": "Sail across the Prairies on wheels. Steer against the wind, scoop up golden postcards and dodge hay bales on your afternoon mail run."
+  },
+  "arctic-expedition": {
+    "topic": "Arctic sled game",
+    "description": "Race a sled across the ice. Steer left or right to pick up orange supply crates, slip past dark patches and beat your last run."
+  },
+  "quebec-bonjour": {
+    "topic": "French ordering game",
+    "description": "Order a meal in French at a Québec restaurant. Pick a phrase, see what the server brings and ask for English help any time, from coffee to the bill."
+  },
+  "cabot-tower-signals": {
+    "topic": "Marconi’s kite",
+    "description": "Guide a kite antenna above Signal Hill in St. John’s. Hold it in the glow to receive three dots, the Morse letter S, before the 40 seconds run out."
+  },
+  "niagara-currents": {
+    "topic": "Water puzzle",
+    "description": "Slide the gate under a rush of water at Niagara. Keep the stream on the glowing target long enough to fill three basins."
+  },
+  "fundy-tidekeeper": {
+    "topic": "Bay of Fundy boat game",
+    "description": "Steer through the Bay of Fundy as the water rises and falls. Pick up floating crates and chart a path around the rocks the tide uncovers."
+  },
+  "cabot-trail": {
+    "topic": "Cape Breton drive",
+    "description": "Follow the curves of Cape Breton’s Cabot Trail. Steer into photo pickups, brake before tricky stretches and see how many postcards you can collect."
+  },
+  "confederation-bridge": {
+    "topic": "PEI drive",
+    "description": "Drive from New Brunswick to PEI in a red wagon. Dodge trucks, collect five stamps and sit up for a view of the strait on the daily crossing."
+  },
+  "kouchibouguac-cycle": {
+    "topic": "Cycling game",
+    "description": "Pedal through a New Brunswick forest on a 50-second bike ride. Line up your next camera pickup and steer around the fallen logs."
+  },
+  "pei-potato-harvest": {
+    "topic": "Red soil rush",
+    "description": "How many potatoes can you pull from Prince Edward Island’s red soil? Tap the golden ones and leave the rocks alone to keep your streak going."
+  },
+  "newfoundland-ferry": {
+    "topic": "Car loading game",
+    "description": "Load twelve vehicles for Port aux Basques. Choose a morning or sunset crossing, practise without a timer or try midnight when the lane signs rotate."
+  },
+  "jellybean-row": {
+    "topic": "St. John’s colour game",
+    "description": "Match each jellybean to the right paint colour on five St. John’s houses. A perfect row earns four more seconds before the fog rolls in."
+  },
+  "canada-roadtrip": {
+    "topic": "Road trip photo game",
+    "description": "You have 48 seconds to photograph ten Canadian landmarks from a moving van. Tap the shutter as each view enters the glowing frame."
+  },
+  "donair-dash": {
+    "topic": "Halifax donair game",
+    "description": "Slide a pita under the falling ingredients. Catch shaved beef, diced white onion and tomato in ticket order, then top each donair with sweet white sauce."
+  },
+  "clams-and-chips": {
+    "topic": "Cooking game",
+    "description": "Run two fryers during a 90-second rush at a Maritime clam shack. Pull the clams and thick-cut chips when each batch turns golden and fill the orders."
+  },
+  "shell-shocked": {
+    "topic": "",
+    "description": "Crack a lobster, dunk the meat in butter and chase away the gulls on the Halifax waterfront. Finish each lobster for seven extra seconds."
+  },
+  "some-steep-banff": {
+    "topic": "",
+    "description": "Ski through the gates at Banff, launch off bumps and grab a donair on the way down. Watch for elk and pine trees. Three wipeouts end the run."
+  },
+  "wildlife-jam-banff": {
+    "topic": "",
+    "description": "Steer a hatchback through a Banff traffic jam. Brake for sudden stops, give wildlife room and slow down beside the animals to earn a photo bonus."
+  },
+  "kitchen-party-outta-hand": {
+    "topic": "3D party game",
+    "description": "Find the guest who needs a snack and race through the kitchen to fill the request. Start with Snack Run, then try three more ways to play."
+  },
+  "souwester-survival": {
+    "topic": "Maritime catch game",
+    "description": "A fiddle just blew in with the storm. Move left and right to catch it along with donairs and bottles while geese and snowballs sail past."
+  },
+  "true-north-turbo": {
+    "topic": "Canadian microgames",
+    "description": "Read the prompt and beat the clock in a series of quick Canadian games. Choose an upgrade between rounds and see how far you can go."
+  },
+  "coast-to-coast-chaos": {
+    "topic": "",
+    "description": "Carry supplies across a crowded kitchen floor. Check what you’re holding, dodge the dancers and deliver each order to the guest who asked for it."
+  },
+  "one-more-tune": {
+    "topic": "Kitchen party rhythm game",
+    "description": "Get each guest to the right station as they arrive. Tap the spoons in time with the music to keep the kitchen party going."
+  },
+  "double-double-empire": {
+    "topic": "Coffee clicker",
+    "description": "Tap the coffee cup for loonies and spend them on upgrades. Make each sip worth more or put your double-double business to work earning on its own."
+  },
+  "great-maritime-gauntlet": {
+    "topic": "",
+    "description": "Take on eight East Coast mini-games, from storm chips to a showdown over donair toppings. How long can you hold on to your three mittens?"
+  },
+  "some-good-kitchen-party": {
+    "topic": "3D host game",
+    "description": "Host a Maritime kitchen party in 3D. Pick up food for hungry guests, find the fiddle tunes and make your way back through the crowd."
+  },
+  "trans-canada-trek": {
+    "topic": "Road trip strategy",
+    "description": "Drive from St. John’s to Vancouver one day at a time. Choose when to rest and budget your toonies for gas, food and repairs at each stop."
+  },
+  "keep-er-goin": {
+    "topic": "Kitchen party game",
+    "description": "Watch the kettle, food table and music corner for requests. Find the candle when the lights go out or tap the spoons to rescue the party."
+  },
+  "yes-by": {
+    "topic": "",
+    "description": "Click the lobster to haul your first trap. Invest the catch in wharf upgrades and watch your income per second grow along the Atlantic coast."
+  },
+  "out-for-a-rip": {
+    "topic": "Atlantic delivery game",
+    "description": "Follow the arrow to your next delivery before time runs out. Save a coffee boost for a clear stretch of road as the Atlantic weather closes in."
+  },
+  "maritime-merchant": {
+    "topic": "Trade game",
+    "description": "Compare prices in ports along the Cabot Trail. Choose your first cargo, sell where demand is high and put the profit towards a bigger vessel."
+  },
+  "kitchen-party-tycoon": {
+    "topic": "Lobster clicker",
+    "description": "Tap the lobster to earn Sociables and grow your kitchen party. Compare upgrade costs with the extra Sociables each one brings in per second."
+  },
+  "east-coast-mayhem": {
+    "topic": "",
+    "description": "Race the shrinking timer in a string of East Coast challenges. Tap the target or use the number keys and see how far your three lobster lives take you."
+  },
+  "fog-over-fundy": {
+    "topic": "Boat survival game",
+    "description": "Take the helm in the Bay of Fundy. Send up a flare, dash clear of creatures in the fog and check your hull between waves."
+  },
+  "harbour-donair": {
+    "topic": "Halifax pizza game",
+    "description": "Stretch the dough to the gold ring, layer the meat and cheese, then bake and drizzle each donair pizza before the Halifax night crowd arrives."
+  },
+  "powerline-pedal": {
+    "topic": "Halifax cycling game",
+    "description": "Ride Halifax’s Mainland North Trail. Ring the bell and steer around dogs as they dart across the path on the Powerline Trail."
+  },
+  "one-bar": {
+    "topic": "",
+    "description": "Try to reach Nan in Halifax by Christmas Eve. Read family messages on the drive east from Vancouver and time each call for a patch of signal."
+  },
+  "harbour-candlepin": {
+    "topic": "Candlepin bowling",
+    "description": "Bowl three balls per frame in a Halifax candlepin alley. Set your aim, hold for power and use the fallen pins to knock down the ones still standing."
+  },
+  "return-chute": {
+    "topic": "Library sorting game",
+    "description": "Sort Canadian objects and records as they drop down the chute in Halifax. Swipe each one to the library, archives, museum or bin."
+  },
+  "avro-arrow": {
+    "topic": "Avro Arrow game",
+    "description": "Fly the Avro Arrow through a series of test rings over Canada. Steer past gulls and red tape as the test programme approaches Black Friday."
+  },
+  "loonie-meltdown": {
+    "topic": "Canadian coin game",
+    "description": "Catch the good loonies in your bin and let the bent coins fall. When a press jams, slide underneath it to get the line moving again."
+  },
+  "black-rocks": {
+    "topic": "Peggy’s Cove game",
+    "description": "Watch the waves at Peggy’s Cove in Nova Scotia. Spot visitors on the wet black rocks and tap them back to dry granite before the next wave."
+  },
+  "parking-scramble": {
+    "topic": "Banff parking game",
+    "description": "Choose Lake Louise or Moraine Lake and beat the morning convoy. Steer, reverse and come to a full stop inside the painted lines of an open stall."
+  },
+  "park-hopper": {
+    "topic": "Canadian national parks",
+    "description": "Choose a park on the Canada map and play its mini-game for stars. Can you complete a challenge in every province and territory?"
+  },
+  "mountie-ride-home": {
+    "topic": "Horse jumping game",
+    "description": "Ride east from Regina to Halifax. Jump over hay bales and moose, then tap again in midair to clear the widest obstacles on the road home."
+  },
+  "last-spot": {
+    "topic": "PEI parking game",
+    "description": "Manoeuvre through the lot at New London Lighthouse on Prince Edward Island. Find an empty stall and park inside the lines before the gate closes."
+  },
+  "citadel-hill-climb": {
+    "topic": "Halifax hill race",
+    "description": "Push a stroller or wheelchair up Citadel Hill. Hold to climb, release to catch your breath and save enough energy for the stairs before noon."
+  },
+  "bluenose": {
+    "topic": "",
+    "description": "Race Nova Scotia’s Bluenose against the Gloucester schooners. Read the wind, steer clear of fog and call on your crew for a boost."
+  },
+  "pepperoni-rain": {
+    "topic": "Halifax snack game",
+    "description": "Slide your bag under the falling sticks of maple-smoked Halifax pepperoni. Leave a gap for the charcoal and try to beat your last catch."
+  }
+}

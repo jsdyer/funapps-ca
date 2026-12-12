@@ -1,0 +1,74 @@
+<main id="main" class="detail-main story-main">
+  <article class="story-article field-note">
+    <header class="story-heading">
+      <p class="eyebrow">Last Rock Curling · Field notes</p>
+      <h1>How to score a curling end, one stone at a time</h1>
+      <p class="story-meta">FunApps · <time datetime="2026-12-12">December 12, 2026</time></p>
+      <div class="field-lead">
+        <img src="/art/posters/last-rock-curling.webp" width="768" height="512" alt="A red-handled curling stone sweeps past a blue guard towards the button.">
+        <p class="story-deck">Red has three stones in the rings. Blue has one. The last rock has stopped, and the skip holds up two fingers. Where did the third red go?</p>
+      </div>
+    </header>
+    <section>
+      <h2>Start at the button</h2>
+      <p>In curling, the teams take turns throwing stones down the ice. Once they’ve thrown them all, that round, or <strong>end</strong>, is ready to score. The target is the <strong>house</strong> and the small circle in the middle is the <strong>button</strong>.</p>
+      <p>Find the stone nearest the centre. Its team gets one point, plus one for every other stone closer than the opposition’s best. Only stones in the house or touching its outer edge qualify. As <a href="https://www.curling.ca/about-us/about-curling/">Curling Canada explains</a>, the coloured rings help you judge distance. Each scoring stone is worth one point, even one right on the button.</p>
+      <figure class="field-play">
+        <svg role="img" aria-labelledby="house-title" viewBox="0 0 266 266">
+          <title id="house-title">A curling house from above. Red A is closest to the button. Red B and blue C share the white ring. Red D sits in the outer ring.</title>
+          <circle cx="133" cy="133" r="121.92" fill="#548fa1"/>
+          <circle cx="133" cy="133" r="81.28" fill="#fffdf4"/>
+          <circle cx="133" cy="133" r="40.64" fill="#e49472"/>
+          <circle cx="133" cy="133" r="10" fill="#fffdf4"/>
+          <path d="M133 2V264M2 133H264" stroke="#13374a" opacity=".6"/>
+          <circle cx="133" cy="133" r="2.5" fill="#13374a"/>
+          <g stroke="#fff" stroke-width="1.5" fill="#a3261a">
+            <circle cx="105" cy="133" r="10"/>
+            <circle cx="169" cy="181" r="10"/>
+            <circle cx="133" cy="61" r="10" fill="#123d78"/>
+            <circle cx="223" cy="85" r="10"/>
+          </g>
+          <g fill="#fff" font-size="13" font-weight="800" text-anchor="middle">
+            <text x="105" y="137">A</text><text x="169" y="185">B</text>
+            <text x="133" y="65">C</text><text x="223" y="89">D</text>
+          </g>
+        </svg>
+        <figcaption>
+          <strong>Distance to the centre</strong>
+          <dl>
+            <div><dt>A · Red</dt><dd>42 cm</dd></div>
+            <div><dt>B · Red</dt><dd>90 cm</dd></div>
+            <div><dt>C · Blue</dt><dd>108 cm</dd></div>
+            <div><dt>D · Red</dt><dd>153 cm</dd></div>
+          </dl>
+        </figcaption>
+      </figure>
+      <p>Count A, then B. Stop at C, the first blue stone. D is still in the house but too far out to add anything. The result is <strong>two for red</strong>. Look at B and C again. They’re on the same band of white ice, yet B beats C by 18 cm.</p>
+      <details>
+        <summary>What if blue finished 20 cm closer?</summary>
+        <p>Blue would sit at 88 cm, just inside B. Only A would beat it. Red would score one. If B and C were exactly tied at 90 cm, red would still get just one. Under <a href="https://www.curling.ca/rules/">Curling Canada’s scoring rules</a>, the tied stones drop out of the count.</p>
+      </details>
+    </section>
+    <section>
+      <h2>How a small bump gives blue the point</h2>
+      <p>In <a href="/games/last-rock-curling/">Last Rock Curling</a>, the daily draw gives you a single red stone to beat blue. On the December 12 sheet, the closest blue starts 84 cm from the centre. A stone on this sheet curls left. It’s tempting to aim well to the right to compensate.</p>
+      <p>Try it on the <a href="/play/last-rock-curling/?day=2026-12-12">December 12, 2026 draw</a>. Keep <strong>Weight at 50</strong> and leave Sweep off. Start at Centre, then select <strong>Replay daily draw</strong> and change only Aim. On a narrow screen the sheet turns sideways, so the game labels “right” as “up”.</p>
+      <table>
+        <caption>Three deliveries on the same ice</caption>
+        <thead><tr><th scope="col">Aim</th><th scope="col">Red finish</th><th scope="col">Blue finish</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Centre</th><td><strong>59 cm</strong></td><td>84 cm</td></tr>
+          <tr><th scope="row">6 right</th><td><strong>41 cm</strong></td><td>84 cm</td></tr>
+          <tr><th scope="row">12 right</th><td>97 cm</td><td><strong>63 cm</strong></td></tr>
+        </tbody>
+      </table>
+      <p>Six steps to the right bring red 18 cm closer. Six more put red on a collision course. Watch the blue stone inside the house when they touch. Red nudges it <em>towards</em> the button, then slides away. Now blue wins by 34 cm.</p>
+      <p>There’s a useful clue in the result panel. If the blue distance changes between attempts, your shot moved the target you were trying to beat. Try a smaller adjustment before adding weight.</p>
+      <p><a class="button button-dark" href="/play/last-rock-curling/?day=2026-12-12" data-umami-event="game-launch" data-umami-event-game="last-rock-curling" data-umami-event-source="field-notes">Replay these shots</a></p>
+    </section>
+    <section class="story-sources">
+      <h2>Check the measurements</h2>
+      <p>The four-stone puzzle uses example distances. The three deliveries use the <a href="https://github.com/jsdyer/funapps-ca/blob/ffd0519210108252be6e03a4addb8d9bc5b95fe9/standalone-games/last-rock-curling/web/ice.mjs">game’s ice model</a>, starting fresh for each throw. It measures from the centre of each stone to the centre of the house and rounds to the nearest centimetre.</p>
+    </section>
+  </article>
+</main>

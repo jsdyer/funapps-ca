@@ -39,12 +39,24 @@ Open <http://localhost:8080/>. Python 3 is the only build dependency. The build 
 - `/games/<slug>/` pages with descriptions, launch links, canonical URLs and structured data;
 - `/play/<slug>/` for games with `local_bundle: true`, copied from their maintained `standalone-games/<slug>/web/` release;
 - `/sitemap.xml`, `/robots.txt`, and a proper `404.html`;
-- a redirect from `/games-sitemap.xml` and `/sitemap.php` to the central sitemap;
+- a game-only XML sitemap at `/games-sitemap.xml` and a redirect from `/sitemap.php` to the central sitemap;
 - an HTTPS `www.funapps.ca` redirect to the canonical apex domain.
 
 The Netlify output does not include the optional multiplayer Node server or its UI. Those sources are retained for a separate Node deployment; Netlify static hosting cannot run its persistent rooms and Server-Sent Events server.
 
 The production sitemap is <https://funapps.ca/sitemap.xml>. It contains first-party pages, guides and launch URLs. The internal game documents and the editor are excluded.
+
+## Search and publishing checks
+
+Use [Search & SEO](https://funapps.ca/admin/seo/) to browse titles, descriptions, links and image listings for the latest build. The public page contains only published information. Choose the funapps.ca property in Search Console, export **Performance → Search results** as CSV, then drop the ZIP or its tables in the dashboard. For crawl issues, export the Page indexing summary or a reason’s example URLs. English and French exports are supported. All imported reports stay in memory in the current browser tab. Clear reports or reload to discard them. Only the filtered CSV download saves a copy.
+
+Use the same filters and date range for related tables or use Google's comparison export for two periods. Importing a new table replaces that type. Multiple tables of the same type in one batch are selectable. Game totals add page rows matching each game’s player, guide and extra modes. Queries are a separate report. To isolate one game’s search terms, filter by page before exporting. Position is impression-weighted and the click-through rate uses the exported counts. The editorial prompts and HTML checks are independent of actual Google indexing.
+
+Keep the main sitemap in Search Console. The optional [games sitemap](https://funapps.ca/games-sitemap.xml) is a subset for reporting, including Packet Trace. The build adds every local player, guide and listed alternate mode automatically. Update the player topic and description in `scripts/play-copy.json`, the game and guide copy in `site.config.json` and `guides/`, and the applicable last-modified dates for material changes. New directly playable alternate modes need entries in `MODES` and `MODE_COPY` in `scripts/arcade.py`. The build checks the finished HTML, canonical URLs, assets and sitemap against the catalogue.
+
+The [Harbour Bulletin](https://funapps.ca/articles/) has an [RSS feed](https://funapps.ca/articles/feed.xml). For a new field note, add a row to `articles/field-notes.json` and its matching HTML body in `articles/`. Include the game and guide links, evidence for the example, and the publication date. The build creates the archive, feed, game cross-links and structured data. Check the new page and its links on small and large screens.
+
+Run `python3 -m unittest discover` and `node --test tests/seo-*.test.mjs` (Node 22+). The import tests use synthetic exports.
 
 ## Favicon
 
@@ -60,7 +72,6 @@ Edit **`site.config.json`** and add a matching entry in **`guides/*.json`**. Inc
   "name": "Your Game",
   "url": "https://funapps.ca/play/your-game/",
   "local_bundle": true,
-  "include_play_url_in_sitemap": true,
   "description": "A short, accurate description of what the player does.",
   "category": "Quick challenges",
   "icon": "🎮",
