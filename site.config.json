@@ -7,19 +7,20 @@
       "slug": "harbour-lights",
       "name": "Harbour Lights",
       "url": "https://funapps.ca/play/harbour-lights/",
-      "description": "Watch a Canadian lighthouse and send its rhythm back. Compare your flashes with the Canadian Coast Guard record for each light.",
+      "description": "Echo the rhythm of a Canadian lighthouse or identify three mystery lights in the daily lookout. Fill your keeper’s log from coast to coast.",
       "category": "Play the data",
       "icon": "⚓",
       "color": "#b6c9bd",
       "controls": [
-        "Watch one full signal. Hold the signal key on your screen or use the space bar for each flash, releasing for the dark gaps.",
+        "For Echo watch, study one full signal. Hold the signal key on screen or use the space bar for each flash, releasing for the dark gaps.",
         "Play three lights, from a single flash to a group of three. Each reveal compares your timing with the published cycle and links to the source.",
+        "For Daily lookout, watch the mystery signal and pick the matching station. Visit the keeper’s log to practise a particular light.",
         "Choose Steady light for text cues or Cue tone to hear each flash."
       ],
       "local_bundle": true,
       "include_play_url_in_sitemap": true,
-      "play_updated_at": "2026-12-02",
-      "detail_updated_at": "2026-12-02",
+      "play_updated_at": "2026-12-12",
+      "detail_updated_at": "2026-12-12",
       "featured": true,
       "data_sources": [
         {
@@ -38,12 +39,13 @@
       "color": "#b4d2c9",
       "controls": [
         "Use the aim and weight sliders, then deliver. Tap Sweep or press S during the shot to carry farther with less curl.",
-        "Beat the closest blue stone in the daily and practice draws. In a two-player match, take turns on identical ice and play two ends."
+        "Beat the closest blue stone in the daily and practice draws. In a two-player match, take turns on identical ice and play two ends.",
+        "Retry the same sheet to compare throws. Crossbars mark where you swept. The dotted line and diamond show your previous path and finish."
       ],
       "local_bundle": true,
       "include_play_url_in_sitemap": true,
-      "play_updated_at": "2026-12-02",
-      "detail_updated_at": "2026-12-02",
+      "play_updated_at": "2026-12-12",
+      "detail_updated_at": "2026-12-12",
       "featured": true
     },
     {
@@ -61,7 +63,7 @@
       "local_bundle": true,
       "include_play_url_in_sitemap": true,
       "play_updated_at": "2026-12-02",
-      "detail_updated_at": "2026-12-02",
+      "detail_updated_at": "2026-12-12",
       "data_sources": [
         {
           "name": "FreeNet Echo",
@@ -90,7 +92,7 @@
       "local_bundle": true,
       "include_play_url_in_sitemap": true,
       "play_updated_at": "2026-12-01",
-      "detail_updated_at": "2026-12-01"
+      "detail_updated_at": "2026-12-12"
     },
     {
       "slug": "rideau-lockmaster",
@@ -108,7 +110,7 @@
       "local_bundle": true,
       "include_play_url_in_sitemap": true,
       "play_updated_at": "2026-12-01",
-      "detail_updated_at": "2026-11-26"
+      "detail_updated_at": "2026-12-12"
     },
     {
       "slug": "sugar-shack-shift",
@@ -126,7 +128,7 @@
       "local_bundle": true,
       "include_play_url_in_sitemap": true,
       "play_updated_at": "2026-12-01",
-      "detail_updated_at": "2026-11-26"
+      "detail_updated_at": "2026-12-12"
     },
     {
       "slug": "last-boat",
@@ -403,7 +405,7 @@
     {
       "slug": "jellybean-row",
       "name": "Jellybean Row",
-      "url": "https://jellybean-row-funapps.netlify.app/",
+      "url": "https://funapps.ca/play/jellybean-row/",
       "description": "The fog is rolling into St. John's. Paint each Jellybean Row house the colour on its jellybean so the boats can still find home.",
       "category": "Quick challenges",
       "icon": "🏠",
@@ -411,13 +413,17 @@
       "controls": [
         "Tap a paint colour, then tap the house with the matching jellybean.",
         "Keys 1–6 pick a colour. Q W E R T paint the five houses from left to right.",
-        "Clear a row to earn a few more seconds. The shift ends when the fog wins."
+        "Clear a row without a wrong colour to earn four extra seconds. The shift ends when the fog wins."
       ],
       "custom_domain": "jellybean.funapps.ca",
       "audited_at": "2026-11-24",
       "domain_ready": false,
       "netlify_host": "jellybean-row-funapps.netlify.app",
-      "domain_configured": false
+      "domain_configured": false,
+      "legacy_url": "https://jellybean-row-funapps.netlify.app/",
+      "local_bundle": true,
+      "include_play_url_in_sitemap": true,
+      "play_updated_at": "2026-12-12"
     },
     {
       "slug": "canada-roadtrip",
@@ -479,7 +485,7 @@
     {
       "slug": "shell-shocked",
       "name": "Shell Shocked: Harbourfront Lobster Rush",
-      "url": "https://shell-shocked-lobster.netlify.app/",
+      "url": "https://funapps.ca/play/shell-shocked/",
       "description": "A steaming lobster dinner on the Halifax waterfront, against the clock. Crack the shell, pick out the stuck meat, dunk it in butter, and shoo the gulls before they steal a bite.",
       "category": "Food & frenzy",
       "icon": "🦞",
@@ -493,12 +499,16 @@
       "audited_at": "2026-11-23",
       "domain_ready": false,
       "netlify_host": "shell-shocked-lobster.netlify.app",
-      "domain_configured": false
+      "domain_configured": false,
+      "legacy_url": "https://shell-shocked-lobster.netlify.app/",
+      "local_bundle": true,
+      "include_play_url_in_sitemap": true,
+      "play_updated_at": "2026-12-12"
     },
     {
       "slug": "some-steep-banff",
       "name": "Some Steep! A Maritimer Skis Banff",
-      "url": "https://banff-funapps.netlify.app/",
+      "url": "https://funapps.ca/play/some-steep-banff/",
       "description": "A Nova Scotian who learned to ski on a Maritime bump takes on a real Rocky Mountain run. Weave past pines, elk and selfie-takers, hit bumps for air, and grab Timbits and the odd donair on the way down.",
       "category": "Quick challenges",
       "icon": "⛷️",
@@ -512,12 +522,16 @@
       "audited_at": "2026-11-23",
       "domain_ready": false,
       "netlify_host": "banff-funapps.netlify.app",
-      "domain_configured": false
+      "domain_configured": false,
+      "legacy_url": "https://banff-funapps.netlify.app/",
+      "local_bundle": true,
+      "include_play_url_in_sitemap": true,
+      "play_updated_at": "2026-12-12"
     },
     {
       "slug": "wildlife-jam-banff",
       "name": "Wildlife Jam! A Maritimer Drives Banff",
-      "url": "https://wildlife-jam-funapps.netlify.app/",
+      "url": "https://funapps.ca/play/wildlife-jam-banff/",
       "description": "A Nova Scotian in a rusty hatchback with a canoe on the roof meets a Rocky Mountain wildlife jam. Dodge brake-slammers, people wandering out of their cars for photos, RVs, oncoming traffic, elk, bears and bighorn sheep.",
       "category": "Quick challenges",
       "icon": "🦌",
@@ -530,7 +544,11 @@
       "audited_at": "2026-11-23",
       "domain_ready": false,
       "netlify_host": "wildlife-jam-funapps.netlify.app",
-      "domain_configured": false
+      "domain_configured": false,
+      "legacy_url": "https://wildlife-jam-funapps.netlify.app/",
+      "local_bundle": true,
+      "include_play_url_in_sitemap": true,
+      "play_updated_at": "2026-12-12"
     },
     {
       "slug": "kitchen-party-outta-hand",
@@ -550,7 +568,7 @@
         "Pick Snack Run for a first round. Use WASD, the arrow keys or the touch joystick to reach a guest.",
         "Fetch what the guest needs before time runs out, then try one of the other three modes."
       ],
-      "detail_updated_at": "2026-11-26"
+      "detail_updated_at": "2026-12-12"
     },
     {
       "slug": "souwester-survival",
@@ -570,7 +588,7 @@
         "Move left or right with A/D or the arrow keys. On a phone, hold the side of the screen you want to move toward.",
         "Catch donairs, bottles and fiddles. Leave room for geese and snowballs to pass."
       ],
-      "detail_updated_at": "2026-11-26"
+      "detail_updated_at": "2026-12-12"
     },
     {
       "slug": "true-north-turbo",
@@ -590,7 +608,7 @@
         "Read the instruction at the start of each microgame and act before its timer expires.",
         "When an upgrade is offered, pick one to move on to the next round."
       ],
-      "detail_updated_at": "2026-11-26"
+      "detail_updated_at": "2026-12-12"
     },
     {
       "slug": "coast-to-coast-chaos",
@@ -610,7 +628,7 @@
         "Move with WASD or the arrows and pick up a supply. The carrying indicator shows what you have.",
         "Take it to the guest who wants it. Press Space to drop a supply you no longer need."
       ],
-      "detail_updated_at": "2026-11-26"
+      "detail_updated_at": "2026-12-12"
     },
     {
       "slug": "one-more-tune",
@@ -630,7 +648,7 @@
         "Read the arriving guest’s request and send them to the matching station.",
         "Tap the spoons in time with the beat to keep the party spirit up."
       ],
-      "detail_updated_at": "2026-11-26"
+      "detail_updated_at": "2026-12-12"
     },
     {
       "slug": "double-double-empire",
@@ -650,7 +668,7 @@
         "Tap the coffee cup to earn loonies. Watch the balance until you can afford an upgrade.",
         "Choose between improving each sip and earning loonies automatically."
       ],
-      "detail_updated_at": "2026-11-26"
+      "detail_updated_at": "2026-12-12"
     },
     {
       "slug": "great-maritime-gauntlet",
@@ -670,7 +688,7 @@
         "Choose Give ’Er, read the short challenge, then start the round.",
         "Use the arrows and spacebar on desktop or follow the tap and drag prompts on a phone. Your three mittens are your lives."
       ],
-      "detail_updated_at": "2026-11-26"
+      "detail_updated_at": "2026-12-12"
     },
     {
       "slug": "some-good-kitchen-party",
@@ -690,12 +708,12 @@
         "Move through the kitchen with WASD or the arrows. Go to the food before approaching a hungry guest.",
         "Press E or Space to pick up food, hand it over or play a tune when prompted."
       ],
-      "detail_updated_at": "2026-11-26"
+      "detail_updated_at": "2026-12-12"
     },
     {
       "slug": "trans-canada-trek",
       "name": "The Trans-Canada Trek",
-      "url": "https://teal-puffpuff-416dc8.netlify.app/",
+      "url": "https://funapps.ca/play/trans-canada-trek/",
       "description": "Set out from St. John’s for Vancouver. Balance fuel, money, car health, and morale on a road trip across Canada.",
       "category": "Road trips & exploration",
       "icon": "🚙",
@@ -709,12 +727,16 @@
         "Choose Drive to advance one day, or change pace and rest before the next leg.",
         "At a city, budget your toonies for gas, repairs and food before getting back on the road."
       ],
-      "detail_updated_at": "2026-11-26"
+      "detail_updated_at": "2026-12-12",
+      "legacy_url": "https://teal-puffpuff-416dc8.netlify.app/",
+      "local_bundle": true,
+      "include_play_url_in_sitemap": true,
+      "play_updated_at": "2026-12-12"
     },
     {
       "slug": "keep-er-goin",
       "name": "Keep ’Er Goin’!",
-      "url": "https://superlative-valkyrie-a47571.netlify.app/",
+      "url": "https://funapps.ca/play/keep-er-goin/",
       "description": "The kettle, the food, the music—somebody has to keep track of it all. Deal with party emergencies and keep this gathering going.",
       "category": "Kitchen parties",
       "icon": "🫖",
@@ -728,12 +750,16 @@
         "Watch for a request at the kettle, food table or music corner and respond before the mood drops.",
         "A special challenge changes the controls. Tap the candle during a blackout or tap the spoons when a tune is requested."
       ],
-      "detail_updated_at": "2026-11-26"
+      "detail_updated_at": "2026-12-12",
+      "legacy_url": "https://superlative-valkyrie-a47571.netlify.app/",
+      "local_bundle": true,
+      "include_play_url_in_sitemap": true,
+      "play_updated_at": "2026-12-12"
     },
     {
       "slug": "yes-by",
       "name": "YES B’Y! — The Great East Coast Clicker",
-      "url": "https://super-malasada-822d82.netlify.app/",
+      "url": "https://funapps.ca/play/yes-by/",
       "description": "Haul traps, earn your next upgrade, and build an Atlantic business one click at a time.",
       "category": "Clickers & tycoons",
       "icon": "🦞",
@@ -747,12 +773,16 @@
         "Click the lobster to haul your first traps. Spend the proceeds when an upgrade becomes affordable.",
         "Watch your income per second and use it to build up the wharf."
       ],
-      "detail_updated_at": "2026-11-26"
+      "detail_updated_at": "2026-12-12",
+      "legacy_url": "https://super-malasada-822d82.netlify.app/",
+      "local_bundle": true,
+      "include_play_url_in_sitemap": true,
+      "play_updated_at": "2026-12-12"
     },
     {
       "slug": "out-for-a-rip",
       "name": "Out for a Rip",
-      "url": "https://loquacious-kashata-3d2d49.netlify.app/",
+      "url": "https://funapps.ca/play/out-for-a-rip/",
       "description": "Head out on an Atlantic delivery run. Get the errands done while the weather does its best to complicate your day.",
       "category": "Road trips & exploration",
       "icon": "🛻",
@@ -766,12 +796,16 @@
         "Follow the large arrow to the delivery beacon before the clock runs out.",
         "Hold Space or use the coffee button for a boost when you have a clear stretch."
       ],
-      "detail_updated_at": "2026-11-26"
+      "detail_updated_at": "2026-12-12",
+      "legacy_url": "https://loquacious-kashata-3d2d49.netlify.app/",
+      "local_bundle": true,
+      "include_play_url_in_sitemap": true,
+      "play_updated_at": "2026-12-12"
     },
     {
       "slug": "maritime-merchant",
       "name": "Maritime Merchant: The Cabot Trail",
-      "url": "https://stirring-capybara-79a5a5.netlify.app/",
+      "url": "https://funapps.ca/play/maritime-merchant/",
       "description": "Trade between ports and put your earnings into a better vessel. Make your way through a Maritime merchant’s life.",
       "category": "Road trips & exploration",
       "icon": "⛵",
@@ -785,12 +819,16 @@
         "Check the local prices, buy a small cargo, then choose another port and compare its prices.",
         "Sell where demand is higher. Use your profit to trade larger loads and improve your vessel."
       ],
-      "detail_updated_at": "2026-11-26"
+      "detail_updated_at": "2026-12-12",
+      "legacy_url": "https://stirring-capybara-79a5a5.netlify.app/",
+      "local_bundle": true,
+      "include_play_url_in_sitemap": true,
+      "play_updated_at": "2026-12-12"
     },
     {
       "slug": "kitchen-party-tycoon",
       "name": "Kitchen Party Tycoon",
-      "url": "https://bucolic-starship-966249.netlify.app/",
+      "url": "https://funapps.ca/play/kitchen-party-tycoon/",
       "description": "Turn a kitchen party into a growing operation. Earn Sociables, spend them on upgrades, and keep the gathering getting bigger.",
       "category": "Clickers & tycoons",
       "icon": "🥳",
@@ -804,12 +842,16 @@
         "Tap the lobster to earn Sociables, then buy your first affordable upgrade.",
         "Compare each upgrade’s cost with the extra Sociables per second it produces."
       ],
-      "detail_updated_at": "2026-11-26"
+      "detail_updated_at": "2026-12-12",
+      "legacy_url": "https://bucolic-starship-966249.netlify.app/",
+      "local_bundle": true,
+      "include_play_url_in_sitemap": true,
+      "play_updated_at": "2026-12-12"
     },
     {
       "slug": "east-coast-mayhem",
       "name": "Some Good Game — East Coast Mayhem",
-      "url": "https://golden-blancmange-09bd5c.netlify.app/",
+      "url": "https://funapps.ca/play/east-coast-mayhem/",
       "description": "Take on rapid-fire tasks as the timers shrink. You have three lobster lives to see you through the East Coast mayhem.",
       "category": "Quick challenges",
       "icon": "⚡",
@@ -823,12 +865,16 @@
         "Choose Gives ’er, then follow the short prompt for each round before the timer shrinks.",
         "Tap the target, use its number key, or press Space for a full-screen action. You start with three lobster lives."
       ],
-      "detail_updated_at": "2026-11-26"
+      "detail_updated_at": "2026-12-12",
+      "legacy_url": "https://golden-blancmange-09bd5c.netlify.app/",
+      "local_bundle": true,
+      "include_play_url_in_sitemap": true,
+      "play_updated_at": "2026-12-12"
     },
     {
       "slug": "fog-over-fundy",
       "name": "Fog Over Fundy",
-      "url": "https://kaleidoscopic-mochi-6070f2.netlify.app/",
+      "url": "https://funapps.ca/play/fog-over-fundy/",
       "description": "Pilot a boat through the fog, use signal flares, and make upgrades while keeping an eye out for the creatures in the mist.",
       "category": "Road trips & exploration",
       "icon": "🚤",
@@ -842,7 +888,11 @@
         "Move the boat with WASD or the arrows. Aim with the mouse or press Space to fire along your heading.",
         "Use Shift to dash out of trouble and watch the hull indicator between waves."
       ],
-      "detail_updated_at": "2026-11-26"
+      "detail_updated_at": "2026-12-12",
+      "legacy_url": "https://kaleidoscopic-mochi-6070f2.netlify.app/",
+      "local_bundle": true,
+      "include_play_url_in_sitemap": true,
+      "play_updated_at": "2026-12-12"
     },
     {
       "slug": "harbour-donair",
@@ -859,41 +909,47 @@
         "Start the rush and hold to stretch the dough. Release inside the gold ring.",
         "Follow the meat, cheese, oven and sauce prompts to finish each pizza before the crowd arrives."
       ],
-      "detail_updated_at": "2026-11-26"
+      "detail_updated_at": "2026-12-12"
     },
     {
       "slug": "powerline-pedal",
       "name": "Powerline Pedal",
-      "url": "https://powerline-funapps.netlify.app/",
+      "url": "https://funapps.ca/play/powerline-pedal/",
       "description": "Bike the Powerline Trail (Mainland North Trail) in Halifax, NS and dodge the dogs that dart out — leashed or not. A funapps.ca game.",
       "category": "Road trips & exploration",
       "icon": "🚲",
       "color": "#b6cba5",
       "audited_at": "2026-11-26",
       "release_layout": "original-static",
-      "play_updated_at": "2026-11-26",
+      "play_updated_at": "2026-12-12",
       "controls": [
         "Steer your bike with the arrow keys or drag on a phone.",
         "Keep a clear path past the dogs. Press Space to ring the bell."
       ],
-      "detail_updated_at": "2026-11-26"
+      "detail_updated_at": "2026-12-12",
+      "legacy_url": "https://powerline-funapps.netlify.app/",
+      "local_bundle": true,
+      "include_play_url_in_sitemap": true
     },
     {
       "slug": "one-bar",
       "name": "One Bar — Dead Zone: Trans-Canada",
-      "url": "https://one-bar-funapps.netlify.app/",
+      "url": "https://funapps.ca/play/one-bar/",
       "description": "Vancouver to Nan's in Halifax for Christmas Eve. 5,725 km. Darrell's driving. You're on the phone — and you've got one bar. A funapps.ca road-trip game.",
       "category": "Road trips & exploration",
       "icon": "📱",
       "color": "#aac7d2",
       "audited_at": "2026-11-26",
       "release_layout": "original-static",
-      "play_updated_at": "2026-11-26",
+      "play_updated_at": "2026-12-12",
       "controls": [
         "Open the phone and read the family messages as the car travels east.",
         "Watch the signal. Choose when to send or call and retry a message that failed to deliver."
       ],
-      "detail_updated_at": "2026-11-26"
+      "detail_updated_at": "2026-12-12",
+      "legacy_url": "https://one-bar-funapps.netlify.app/",
+      "local_bundle": true,
+      "include_play_url_in_sitemap": true
     },
     {
       "slug": "harbour-candlepin",
@@ -910,76 +966,88 @@
         "Choose Let’s bowl. Set your aim, hold to build your throw, then release.",
         "You have three balls per frame. Fallen pins stay on the lane and can help knock over the rest."
       ],
-      "detail_updated_at": "2026-11-26"
+      "detail_updated_at": "2026-12-12"
     },
     {
       "slug": "return-chute",
       "name": "Return Chute",
-      "url": "https://returnchute-funapps.netlify.app/",
+      "url": "https://funapps.ca/play/return-chute/",
       "description": "Sort what comes down the returns chute: Library, Archives, Museum — or the bin. A shift across Canada's libraries, archives and museums, starting at home in Halifax.",
       "category": "Quick challenges",
       "icon": "📚",
       "color": "#d3c6a4",
       "audited_at": "2026-11-26",
       "release_layout": "original-static",
-      "play_updated_at": "2026-11-26",
+      "play_updated_at": "2026-12-12",
       "controls": [
         "Read the item coming down the chute and decide whether it belongs to the Library, Archives, Museum or bin.",
         "Use left, up, right or down respectively. You can also tap or swipe."
       ],
-      "detail_updated_at": "2026-11-26"
+      "detail_updated_at": "2026-12-12",
+      "legacy_url": "https://returnchute-funapps.netlify.app/",
+      "local_bundle": true,
+      "include_play_url_in_sitemap": true
     },
     {
       "slug": "avro-arrow",
       "name": "Arrow: Keep Her Flying",
-      "url": "https://arrow-funapps.netlify.app/",
+      "url": "https://funapps.ca/play/avro-arrow/",
       "description": "Fly the Avro Arrow from first flight to Black Friday. Hit the test rings, dodge the gulls, the red tape and the Bomarc missiles. A funapps.ca game.",
       "category": "Quick challenges",
       "icon": "✈️",
       "color": "#a6ccdc",
       "audited_at": "2026-11-26",
       "release_layout": "original-static",
-      "play_updated_at": "2026-12-01",
+      "play_updated_at": "2026-12-12",
       "controls": [
         "Start the flight and drag, move the mouse or use the arrows to steer into the test rings.",
         "Keep clear of gulls, red tape and missiles as the test programme advances.",
         "Use Pause or press P to stop and resume. M toggles sound. The reduced-effects option is available in the opening and pause menus."
       ],
-      "detail_updated_at": "2026-12-01"
+      "detail_updated_at": "2026-12-12",
+      "legacy_url": "https://arrow-funapps.netlify.app/",
+      "local_bundle": true,
+      "include_play_url_in_sitemap": true
     },
     {
       "slug": "loonie-meltdown",
       "name": "Loonie Meltdown",
-      "url": "https://loonie-funapps.netlify.app/",
+      "url": "https://funapps.ca/play/loonie-meltdown/",
       "description": "The loonie presses are on the fritz! Catch the coins, fix the jammed presses and don't let Canada run out of loonies. A free browser game from funapps.ca.",
       "category": "Quick challenges",
       "icon": "🪙",
       "color": "#e2ca85",
       "audited_at": "2026-11-26",
       "release_layout": "original-static",
-      "play_updated_at": "2026-11-26",
+      "play_updated_at": "2026-12-12",
       "controls": [
         "Slide the bin beneath falling loonies and let the bent duds pass.",
         "Park under a jammed press to clear it, then get back to catching coins."
       ],
-      "detail_updated_at": "2026-11-26"
+      "detail_updated_at": "2026-12-12",
+      "legacy_url": "https://loonie-funapps.netlify.app/",
+      "local_bundle": true,
+      "include_play_url_in_sitemap": true
     },
     {
       "slug": "black-rocks",
       "name": "Stay Off the Black Rocks!",
-      "url": "https://blackrocks-funapps.netlify.app/",
+      "url": "https://funapps.ca/play/black-rocks/",
       "description": "Peggy's Cove, Nova Scotia. The come-from-aways are on the black rocks again. Tap them back to safety before the rogue wave hits.",
       "category": "Quick challenges",
       "icon": "🌊",
       "color": "#abcbd1",
       "audited_at": "2026-11-26",
       "release_layout": "original-static",
-      "play_updated_at": "2026-11-26",
+      "play_updated_at": "2026-12-12",
       "controls": [
         "Look for tourists standing on black rocks near the water.",
         "Tap them back to safety before the next wave reaches the rocks."
       ],
-      "detail_updated_at": "2026-11-26"
+      "detail_updated_at": "2026-12-12",
+      "legacy_url": "https://blackrocks-funapps.netlify.app/",
+      "local_bundle": true,
+      "include_play_url_in_sitemap": true
     },
     {
       "slug": "parking-scramble",
@@ -996,41 +1064,47 @@
         "Pick Lake Louise or Moraine Lake. Steer with A/D and use W/S for gas and reverse.",
         "Reach an open stall and stop inside the painted lines before the convoy fills the lot."
       ],
-      "detail_updated_at": "2026-11-26"
+      "detail_updated_at": "2026-12-12"
     },
     {
       "slug": "park-hopper",
       "name": "Park Hopper",
-      "url": "https://park-hopper-funapps.netlify.app/",
+      "url": "https://funapps.ca/play/park-hopper/",
       "description": "A Maritimer's road trip through Canada's national parks: one quick mini-game in every province and territory.",
       "category": "Road trips & exploration",
       "icon": "🏕️",
       "color": "#a6c4aa",
       "audited_at": "2026-11-26",
       "release_layout": "original-static",
-      "play_updated_at": "2026-11-26",
+      "play_updated_at": "2026-12-12",
       "controls": [
         "Choose a park on the map and read its mini-game prompt.",
         "Finish the challenge to earn stars, then visit another province or territory."
       ],
-      "detail_updated_at": "2026-11-26"
+      "detail_updated_at": "2026-12-12",
+      "legacy_url": "https://park-hopper-funapps.netlify.app/",
+      "local_bundle": true,
+      "include_play_url_in_sitemap": true
     },
     {
       "slug": "mountie-ride-home",
       "name": "Mountie Ride Home",
-      "url": "https://rcmp-funapps.netlify.app/",
+      "url": "https://funapps.ca/play/mountie-ride-home/",
       "description": "Gallop a Mountie from Depot in Regina all the way home to Halifax. Jump hay bales, moose and Ontario construction. A funapps.ca game.",
       "category": "Road trips & exploration",
       "icon": "🐎",
       "color": "#d4b7ab",
       "audited_at": "2026-11-26",
       "release_layout": "original-static",
-      "play_updated_at": "2026-11-26",
+      "play_updated_at": "2026-12-12",
       "controls": [
         "Tap or press Space to jump over an obstacle on the ride east.",
         "Tap again while airborne for a double jump. Time it for the wider obstacles."
       ],
-      "detail_updated_at": "2026-11-26"
+      "detail_updated_at": "2026-12-12",
+      "legacy_url": "https://rcmp-funapps.netlify.app/",
+      "local_bundle": true,
+      "include_play_url_in_sitemap": true
     },
     {
       "slug": "last-spot",
@@ -1047,41 +1121,47 @@
         "Start the evening. Steer with A/D and use W/S to move around the lot.",
         "Find an open stall and park within its lines before the lighthouse gate closes."
       ],
-      "detail_updated_at": "2026-11-26"
+      "detail_updated_at": "2026-12-12"
     },
     {
       "slug": "citadel-hill-climb",
       "name": "Citadel Hill Climb",
-      "url": "https://citadel-funapps.netlify.app/",
+      "url": "https://funapps.ca/play/citadel-hill-climb/",
       "description": "Push a stroller or wheelchair up Halifax's Citadel Hill before the noon gun goes off. A funapps.ca game.",
       "category": "Road trips & exploration",
       "icon": "🏰",
       "color": "#c6c8ae",
       "audited_at": "2026-11-26",
       "release_layout": "original-static",
-      "play_updated_at": "2026-11-26",
+      "play_updated_at": "2026-12-12",
       "controls": [
         "Choose the stroller or wheelchair. Hold the screen or Space to push uphill, then release to catch your breath.",
         "Tap repeatedly at the stairs and ration your effort to reach the fort before the noon gun."
       ],
-      "detail_updated_at": "2026-11-26"
+      "detail_updated_at": "2026-12-12",
+      "legacy_url": "https://citadel-funapps.netlify.app/",
+      "local_bundle": true,
+      "include_play_url_in_sitemap": true
     },
     {
       "slug": "bluenose",
       "name": "Bluenose — Race for the Fishermen’s Trophy",
-      "url": "https://bluenose-funapps.netlify.app/",
+      "url": "https://funapps.ca/play/bluenose/",
       "description": "Skipper the Bluenose against the Gloucester schooners. Read the wind, ride the gusts, dodge the fog and squalls, and keep the trophy in Nova Scotia.",
       "category": "Quick challenges",
       "icon": "⛵",
       "color": "#a4c7d6",
       "audited_at": "2026-11-26",
       "release_layout": "original-static",
-      "play_updated_at": "2026-11-26",
+      "play_updated_at": "2026-12-12",
       "controls": [
         "Tap to sail. Steer with the arrows or the left and right controls to work with the wind.",
         "Hold Space or Haul for a crew boost and steer clear of fog and squalls."
       ],
-      "detail_updated_at": "2026-11-26"
+      "detail_updated_at": "2026-12-12",
+      "legacy_url": "https://bluenose-funapps.netlify.app/",
+      "local_bundle": true,
+      "include_play_url_in_sitemap": true
     },
     {
       "slug": "pepperoni-rain",
@@ -1098,10 +1178,10 @@
         "Slide the bag sideways or use the left and right arrows to catch falling pepperoni sticks.",
         "Let the charcoal lumps fall past the bag."
       ],
-      "detail_updated_at": "2026-11-26"
+      "detail_updated_at": "2026-12-12"
     }
   ],
   "updated_at": "2026-11-26",
-  "game_pages_updated_at": "2026-11-26",
-  "homepage_updated_at": "2026-12-02"
+  "game_pages_updated_at": "2026-12-12",
+  "homepage_updated_at": "2026-12-12"
 }

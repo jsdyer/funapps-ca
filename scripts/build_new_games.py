@@ -21,7 +21,12 @@ def main():
         parser.error('No matching bundled game')
     for game in games:
         directory = ROOT / 'standalone-games' / game['slug']
-        package = json.loads((directory / 'package.json').read_text())
+        manifest = directory / 'package.json'
+        if not manifest.is_file() and game.get('legacy_url'):
+            if not (directory / 'web' / 'index.html').is_file():
+                raise SystemExit(f"Missing static release for {game['slug']}")
+            continue
+        package = json.loads(manifest.read_text())
         scripts = package.get('scripts', {})
         print(f"\n{game['name']}", flush=True)
         if args.install and (directory / 'package-lock.json').exists():

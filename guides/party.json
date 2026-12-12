@@ -1,0 +1,116 @@
+{
+  "jellybean-row": {
+    "heading": "How much is a spotless row worth?",
+    "strategy": "Look along the hill for two jellybeans of the same colour before changing paint. Each correct house adds 25 more points than the previous house in the streak. A wrong colour leaves the house available to fix, but even one mistake costs you the four extra seconds a perfect row would have earned.",
+    "challenge": "Finish the first three rows without repainting a house. Watch the fog clock after each one.",
+    "related": ["donair-dash", "quebec-bonjour"]
+  },
+  "canada-roadtrip": {
+    "heading": "Let the grain elevator reach the middle",
+    "strategy": "Use the Pacific sunset to learn where the camera scores its best shot. A landmark at the edge of the frame still earns a postcard, while one at dead centre can earn 200 points. Each landmark can go in the album only once, so an early successful shot rules out a better one a moment later.",
+    "challenge": "Get the prairie grain elevator and the Lake Superior view in the same album for at least 180 points apiece.",
+    "related": ["cabot-trail", "cabot-tower-signals"]
+  },
+  "donair-dash": {
+    "heading": "Let the early tomato go",
+    "strategy": "The opening Halifax classic always wants pita, beef, onion, tomato and sauce in that order. A tomato falling beside the beef is a trap if onion is still next. A wrong catch takes two seconds and breaks your points streak, but it leaves everything you’ve already stacked on the tray.",
+    "challenge": "Serve the classic without a wrong catch, then carry the same streak through the pita and beef on the next ticket.",
+    "related": ["harbour-donair", "clams-and-chips"]
+  },
+  "clams-and-chips": {
+    "heading": "Give the chips a one-second head start",
+    "strategy": "Chips take five seconds and clams take four. Drop the chips first, count a second, then start the clams so both baskets come ready together. Each basket holds three portions. The first two tickets need one of each, so once the baskets are on the counter you can serve both customers before starting another batch.",
+    "challenge": "Serve the opening two tickets from one pair of baskets and finish with one portion of each left over.",
+    "related": ["sugar-shack-shift", "donair-dash"]
+  },
+  "shell-shocked": {
+    "heading": "Save the tail for the fifth bite",
+    "strategy": "The legs are worth five points each and crack in one tap. Use a few to build the bite multiplier, then eat the 40-point tail while the streak is hot. Four quick bites followed by the tail can make that last mouthful worth 200. Crack the tail first so a stubborn bit of shell won’t interrupt the sequence.",
+    "challenge": "Eat a tail at the five-times multiplier before a gull steals any meat from that lobster.",
+    "related": ["clams-and-chips", "boardwalk-bandit"]
+  },
+  "some-steep-banff": {
+    "heading": "Pick a line through the middle of the gate",
+    "strategy": "A gate pays 25 points, and a second clean gate within four seconds pays 50. A Timbit off to one side is worth only ten. When the next pair of flags is already visible, line up early enough to pass through the gap without clipping a pole. Missing the gate breaks the chain.",
+    "challenge": "Pass two gates in one combo without a wipeout between them, even if you have to ski past a Timbit.",
+    "related": ["wildlife-jam-banff", "citadel-hill-climb"]
+  },
+  "wildlife-jam-banff": {
+    "heading": "What makes a bear photo worth 300?",
+    "strategy": "The camera checks your speed when you pass the animal. A bear is worth 150 points at cruising speed and 300 below 45 km/h. You can earn the photo from the far side of the road, so start slowing before you draw level and leave the animal room to cross.",
+    "challenge": "Earn two slow-pass photos in the same drive without hitting either animal.",
+    "related": ["some-steep-banff", "canada-roadtrip"]
+  },
+  "kitchen-party-outta-hand": {
+    "heading": "Plan the trip back before collecting a snack",
+    "strategy": "In Snack Run, the station you stand beside can replace the food in your hands. Pick a guest and a matching station together, then take a route back that avoids lingering at another counter. A quick delivery earns more points while the guest still has patience, and three consecutive deliveries raise the multiplier to one and a half.",
+    "challenge": "Serve the first three snack orders before any guest runs out of patience.",
+    "related": ["coast-to-coast-chaos", "some-good-kitchen-party"]
+  },
+  "souwester-survival": {
+    "heading": "Is a bottle worth crossing the room for?",
+    "strategy": "A green bottle is worth five points, a donair ten and a fiddle fifteen. Missing any of them costs nothing. Look a little higher up the screen before crossing for a bottle because a snowball behind it can cost a life. At 100 points everything falls half again as fast as it did at the start.",
+    "challenge": "Reach 50 points with all your lives by leaving at least one tempting bottle on the floor.",
+    "related": ["great-maritime-gauntlet", "donair-dash"]
+  },
+  "true-north-turbo": {
+    "heading": "When is a Sorry Card better than a spare mitten?",
+    "strategy": "After six rounds, the upgrade choices depend on the draw. A spare mitten adds a life, but a Sorry Card turns the next failed round into a win and keeps your streak going. If time keeps beating you to the punch, the Double-Double gives you 22 percent longer on each of the next four games.",
+    "challenge": "Reach the first upgrade break, then complete three more rounds without losing a life.",
+    "related": ["great-maritime-gauntlet", "east-coast-mayhem"]
+  },
+  "coast-to-coast-chaos": {
+    "heading": "Which guest gets the last supply?",
+    "strategy": "If two guests want what you’re carrying, look at their patience bars. Serving the one who has waited longer earns a bigger urgency bonus, and an expired request breaks your combo. When both have time to spare, favour the route with another supply nearby. The opening combo window is only four and a half seconds between deliveries.",
+    "challenge": "Chain three deliveries into a triple combo before the first set ends.",
+    "related": ["kitchen-party-outta-hand", "keep-er-goin"]
+  },
+  "one-more-tune": {
+    "heading": "How do you earn the Full Kitchen bonus?",
+    "strategy": "Look at the four requests you’ve served most recently. A welcome, a snack, a tea and a tune in any order earn a 500-point bonus before upgrades. If three different requests have just gone out, look for the fourth kind while the others still have time. Calling an empty station breaks your combo.",
+    "challenge": "Earn a Full Kitchen bonus and land at least one Perfect beat during those four requests.",
+    "related": ["keep-er-goin", "some-good-kitchen-party"]
+  },
+  "double-double-empire": {
+    "heading": "Two ways to spend the first hundred loonies",
+    "strategy": "The first Double-Double Runner earns one loonie per second. For the same 100 loonies, Mittens With The String add one extra loonie to each sip. If you expect to take more than a sip a second, the mittens pay for themselves faster. If you’re about to leave the cup alone, the runner keeps earning while the game is open.",
+    "challenge": "Buy one runner and watch it earn the cost of a 15-loonie Toque Stand while you leave the cup untouched.",
+    "related": ["yes-by", "kitchen-party-tycoon"]
+  },
+  "great-maritime-gauntlet": {
+    "heading": "Fill the storm-chip cart with fewer bags",
+    "strategy": "In the Storm Chips round, the purple All Dressed bag counts twice towards the quota. If it falls beside a single bag, favour the purple one. Watch the debris just above it, though. A lawn chair stuns the cart for three quarters of a second, which can leave the next good bag well out of reach.",
+    "challenge": "Win a Storm Chips round with at least one All Dressed bag and no hits from flying debris.",
+    "related": ["true-north-turbo", "souwester-survival"]
+  },
+  "some-good-kitchen-party": {
+    "heading": "Can you play a jig on the way to a guest?",
+    "strategy": "The fiddle lets you top the music meter all the way up while still carrying a guest’s food. Work it into a delivery that already takes you past the music corner. A quick handoff scores more while the guest still has patience, and the next delivery keeps your combo if it lands within eight seconds.",
+    "challenge": "Pick up a requested item, play a jig and deliver that same item without visiting the food station again.",
+    "related": ["one-more-tune", "coast-to-coast-chaos"]
+  },
+  "trans-canada-trek": {
+    "heading": "Budget fuel for distance and Timbits for days",
+    "strategy": "As you approach a city, the car stops when it gets there and uses fuel only for the distance covered. The passengers still eat two to five Timbits, even on that short hop. Resting between towns can repair five to fourteen points of car health without burning fuel, but it won’t put gas back in the tank.",
+    "challenge": "Reach Montreal from Halifax with enough gas to spare, having used a rest stop to repair the car along the way.",
+    "related": ["maritime-merchant", "canada-roadtrip"]
+  },
+  "keep-er-goin": {
+    "heading": "Leave a hand free for a good yarn",
+    "strategy": "A guest asking for a yarn needs a listener with empty hands. Deliver any tea or snack you’re holding, then give the storyteller just over two seconds to finish. Early in the party, a yarn is worth 75 base points against 55 for tea or a snack. It also saves a trip back to the food table.",
+    "challenge": "Serve a cup of tea and listen to a whole yarn in the first hour before either guest gets cranky.",
+    "related": ["one-more-tune", "some-good-kitchen-party"]
+  },
+  "yes-by": {
+    "heading": "When does fresh bait beat another trap?",
+    "strategy": "Five Lobster Traps unlock Fresh Bait. At the starting rates those five traps bring in 50 cents a second together, and the 200-dollar bait upgrade doubles their output. Compare that with the first Leaky Dory, which costs 100 dollars and brings in a whole dollar per second on its own. The bait gets more valuable as your trap line grows.",
+    "challenge": "Get one Leaky Dory working, then buy Fresh Bait and compare your income per second before and after the purchase.",
+    "related": ["double-double-empire", "bring-em-in"]
+  },
+  "out-for-a-rip": {
+    "heading": "Spend the last of your coffee near the beacon",
+    "strategy": "A successful delivery puts 18 coffee back in the tank and adds five health, up to your limits. A roadside coffee is worth 35 boost, so taking a long detour for one when your gauge is nearly full wastes both fuel and time. On a clear final stretch, spend some boost before crossing the beacon.",
+    "challenge": "Make two deliveries in one run and arrive at the second with room for the full 18-coffee refill.",
+    "related": ["one-bar", "trans-canada-trek"]
+  }
+}

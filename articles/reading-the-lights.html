@@ -1,0 +1,60 @@
+<main id="main" class="detail-main story-main">
+  <article class="story-article">
+    <header class="story-heading">
+      <p class="eyebrow">Harbour Lights · Field notes</p>
+      <h1>How to read a lighthouse at Peggy’s Cove</h1>
+      <p class="story-deck">There are two lights in this little bit of Nova Scotia. Start them together and count to fifteen. How many times does each one come on?</p>
+    </header>
+    <figure class="comparison">
+      <div class="coast-scene"><img src="/play/harbour-lights/coast.webp" alt="A lighthouse on a rocky shore under the night sky"></div>
+      <div class="lab" hidden>
+        <div class="presets" role="group" aria-label="Choose a pair of lights">
+          <button type="button" aria-pressed="true">Peggy’s Cove</button>
+          <button type="button" aria-pressed="false">Two white towers</button>
+          <button type="button" aria-pressed="false">Three flashes</button>
+        </div>
+        <div id="tracks"></div>
+        <div class="timeline">
+          <button id="run" type="button">Play</button>
+          <input type="range" id="seconds" aria-label="Elapsed seconds" min="0" max="15" step="0.05" value="0">
+          <span id="clock" aria-hidden="true"></span>
+        </div>
+        <div id="observation" role="status"></div>
+      </div>
+      <figcaption><span id="interaction" hidden>Bright bars show light. The gaps show darkness. Drag the clock or use the arrow keys to step through a pair. </span>Both lights start at zero here so you can compare their patterns. Real stations keep their own time.</figcaption>
+    </figure>
+    <section>
+      <h2>Start at the wharf</h2>
+      <p>In the Canadian Coast Guard list, look for number 486. The signal at the end of the wharf is marked <strong>Fl G 3s</strong>. Read that as one green flash in a three-second cycle. The green lasts just one second. The other two seconds are dark. That dark interval is called the eclipse.</p>
+      <p>One entry down, number 487 is the white tower with the red top at Peggy’s Point. Its <strong>Fl R 5s</strong> gives you a second and a half of red followed by three and a half seconds of darkness.</p>
+      <details><summary>How many flashes did you count?</summary>
+        <p>The wharf starts five flashes, at 0, 3, 6, 9 and 12 seconds. The point starts three, at 0, 5 and 10 seconds. At 15 seconds both would start again. That's the first time their starts line up after zero.</p>
+      </details>
+    </section>
+    <section>
+      <h2>Now take the colour away</h2>
+      <p>Choose <strong>Two white towers</strong>. Seacow Head on Prince Edward Island and Cape George in Nova Scotia both have white octagonal towers with red tops. Both lights are white and both repeat every twelve seconds. You can still tell them apart before the clock reaches two.</p>
+      <p>At a second and a half, Seacow Head is still in its first long flash. Cape George is already dark. Follow the rest of the strip and you’ll find two bright bars for Seacow Head and three for Cape George. That’s what the numbers in <strong>Fl(2)</strong> and <strong>Fl(3)</strong> are counting.</p>
+    </section>
+    <section>
+      <h2>A letter in the dark</h2>
+      <p>Switch to <strong>Three flashes</strong>. This time counting can fool you. Baccaro Point and Cape George each show three flashes per cycle. Try tapping Cape George on a table. The three taps are evenly spaced and then there’s a long wait.</p>
+      <p>For Baccaro Point, hold your first tap for five full seconds. Follow it with two short taps, leaving a second of silence between each. That long, short, short pattern spells D in Morse code. The record calls it <strong>Mo(D)</strong>.</p>
+      <p>In Harbour Lights, your first press starts the scoring clock. Match the gaps between flashes and release at the end of the last one. You can use the quiet stretch at the end to get ready. The game doesn’t score that final stretch.</p>
+      <p><a href="/play/harbour-lights/" data-umami-event="game-launch" data-umami-event-game="harbour-lights" data-umami-event-source="field-notes" class="button button-dark">Try Harbour Lights</a></p>
+    </section>
+    <section class="story-sources">
+      <h2>Check the light records</h2>
+      <p>This comparison uses the same saved records as the game. These are practice patterns for play. Always use current official publications for navigation.</p>
+      <ul>
+        <li><a href="https://notmar.gc.ca/publications/list-lights/atl/atl327-en.php">Nova Scotia, Southeast Coast</a> · Baccaro Point (336), Peggy’s Cove Wharf (486) and Peggy’s Point (487)</li>
+        <li><a href="https://notmar.gc.ca/publications/list-lights/atl/atl8832-en.php">Northumberland Strait</a> · Cape George (892)</li>
+        <li><a href="https://notmar.gc.ca/publications/list-lights/atl/atl942-en.php">Prince Edward Island</a> · Seacow Head (1018)</li>
+      </ul>
+      <p>Contains information published by the Canadian Coast Guard and Department of Fisheries and Oceans licensed under the <a href="https://www.canada.ca/en/canadian-coast-guard/corporate/publications/open-information-licence.html">Canadian Coast Guard Open Information Licence</a>. This Information is available in its original format for free download on the <a href="https://www.canada.ca/en/canadian-coast-guard.html">Canadian Coast Guard website</a> and the <a href="https://notmar.gc.ca/list-lights">Monthly Edition of the Notices to Mariners (NOTMAR) website</a>.</p>
+      <p class="story-meta">FunApps · December 12, 2026 · <a href="/contact/">Send a correction</a></p>
+    </section>
+  </article>
+</main>
+<footer class="detail-footer"><a href="/#arcade">All games</a><a href="/games/harbour-lights/">Harbour Lights challenge</a><a href="/privacy/">Privacy</a><a href="/contact/">About &amp; contact</a></footer>
+<script type="module" src="./compare.mjs"></script></body></html>

@@ -1,5 +1,6 @@
 import {lights} from './signals.mjs';
 import {chooseWatch, sampleCycle, scoreSignal} from './rhythm.mjs';
+import {characteristic, dailyWatch, fieldNotes, keeperBook, keeperPrefix, lookoutChoices} from './keeper.mjs';
 
 const el = id => document.getElementById('hl-' + id);
 const game = el('game'), key = el('key'), watch = el('watch'), next = el('next');
@@ -11,7 +12,10 @@ const seconds = value => Number(value.toFixed(2)) + ' s';
 let deck, round, scores, light;
 let state = 'idle', frame, started, pulses = [], pressedAt, inputOwner;
 let audio, volume, lastLit;
-let roundResult;
+let roundResult, day, mode = 'echo';
+const keeper = keeperBook();
+const stationStatus = new Map();
+
 
 function setText(id, value) {
   const target = el(id);
@@ -24,7 +28,9 @@ function phase(to, title, prompt) {
   setText('phase', title);
   setText('prompt', prompt);
   key.disabled = state !== 'ready' && state !== 'record';
-  watch.hidden = state === 'complete';
+  key.hidden = mode === 'lookout';
+  el('choices').hidden = state !== 'identify';
+  watch.hidden = state === 'complete' || (mode === 'lookout' && state === 'result');
   next.hidden = state !== 'result' && state !== 'complete';
 }
 
@@ -62,7 +68,7 @@ function showLamp(lit) {
   if (lastLit === lit) return;
   lastLit = lit;
   game.dataset.lit = lit ? 'on' : 'off';
-  setText('flash', lit ? 'Light on' : 'Dark');
+  setText('flash', lit ? (mode === 'lookout' ? light.colour + ' light' : 'Light on') : 'Dark');
   cue(lit);
 }
 
@@ -81,14 +87,25 @@ function setRound(message) {
   pulses = [];
   game.style.setProperty('--signal-colour', colour[light.colour] || colour.White);
   el('result').hidden = true;
-  setText('round', 'Round ' + (round + 1) + ' of ' + deck.length);
+  const prefix = mode === 'lookout' ? day + ' UTC · ' : '';
+  setText('round', deck.length === 1 ? 'Station practice' : prefix + 'Round ' + (round + 1) + ' of ' + deck.length);
   setText('time', seconds(light.period) + ' cycle');
   setText('watch', 'Watch signal');
-  phase('idle', 'On watch', message || 'Watch one cycle, then hold the signal key to repeat each flash.');
+  if (mode === 'lookout') {
+    buildChoices();
+    phase('idle', 'Which station?', message || 'Watch the colour and flash spacing, then choose the matching station.');
+  } else {
+    phase('idle', deck.length === 1 ? light.name : 'On watch', message || 'Watch one cycle, then hold the signal key to repeat each flash.');
+  }
 }
 
-function newWatch() {
-  deck = chooseWatch(lights);
+function newWatch(selectedMode = 'echo', station = null) {
+  mode = selectedMode;
+  day = new Date().toISOString().slice(0, 10);
+  el('echo').setAttribute('aria-pressed', String(mode === 'echo'));
+  el('lookout').setAttribute('aria-pressed', String(mode === 'lookout'));
+  if (station) deck = [station];
+  else deck = mode === 'lookout' ? dailyWatch(lights, day) : chooseWatch(lights);
   scores = [];
   round = 0;
   setRound();
@@ -96,6 +113,13 @@ function newWatch() {
 
 function ready() {
   clearTiming();
+  if (mode === 'lookout') {
+    phase('identify', 'Name that light', 'Choose the station matching the colour, flash group and full cycle you saw.');
+    setText('time', seconds(light.period) + ' cycle');
+    setText('watch', 'Watch again');
+    if (document.activeElement === watch) el('choices').querySelector('button').focus({preventScroll:true});
+    return;
+  }
   phase('ready', 'Your turn', 'Hold for each flash and release for the dark gaps. Finish on the last release.');
   setText('time', 'First press starts your clock');
   setText('watch', 'Watch again');
@@ -167,22 +191,105 @@ function finish(timedOut = false) {
   const axis = Math.max(light.period,actualLength);
   strip(el('reference'),light.durations,axis);
   strip(el('attempt'),roundResult.actual,axis);
+  el('attempt-row').hidden = false;
   setText('score', roundResult.score + '%');
-  setText('name', light.name);
   setText('detail', timingFeedback(roundResult));
+  keeper.save(light.id, {score: roundResult.score});
+  updateLog();
+  showRecord();
+  phase('result', 'Signal returned', (timedOut ? 'Time expired. ' : '') +
+    light.name + ' · ' + roundResult.score + '% timing match. Scoring ends on your final release.');
+  setText('time', seconds(light.period) + ' listed cycle');
+  setText('watch', 'Try this signal again');
+  if (focusNext) next.focus({preventScroll: true});
+}
+
+function showRecord() {
+  setText('name', light.name);
+  setText('field-note', fieldNotes[light.id] || characteristic(light));
   const timing = light.durations.map((d,i) => (i % 2 ? 'dark ' : 'lit ') + seconds(d)).join(', ');
   setText('data', light.region + ' · LL ' + light.number + ' · ' + light.colour.toLowerCase() + ' ' +
     light.rhythm + ' · ' + seconds(light.period) + ' cycle. Coast Guard timings: ' + timing +
     '. Section corrections ' + light.edition + '.');
   el('record').href = light.recordUrl;
   el('original').href = light.sourceUrl;
-  phase('result', 'Signal identified', (timedOut ? 'Time expired. ' : '') +
-    light.name + ' · ' + roundResult.score + '% timing match. The last dark interval is shown in the published cycle. Scoring ends on your final release.');
-  setText('time', seconds(light.period) + ' listed cycle');
-  setText('watch', 'Try this signal again');
-  setText('next', round === deck.length - 1 ? 'Finish watch' : 'Next light');
+  setText('next', deck.length === 1 ? 'Back to echo watch' : round === deck.length - 1 ? 'Finish watch' : 'Next light');
   el('result').hidden = false;
-  if (focusNext) next.focus({preventScroll: true});
+}
+
+function element(tag, text) {
+  const item = document.createElement(tag);
+  item.textContent = text;
+  return item;
+}
+
+function buildChoices() {
+  el('choices').replaceChildren(...lookoutChoices(lights, light, day).map(station => {
+    const button = element('button', '');
+    button.type = 'button';
+    button.append(element('strong', station.name), element('small', characteristic(station)));
+    button.addEventListener('click', () => identify(station));
+    return button;
+  }));
+}
+
+function identify(station) {
+  if (state !== 'identify') return;
+  const correct = station.id === light.id;
+  roundResult = {score: Number(correct)};
+  if (correct) keeper.save(light.id, {identified: true});
+  updateLog();
+  strip(el('reference'), light.durations, light.period);
+  el('attempt-row').hidden = true;
+  const note = correct ? 'Correct identification' : 'The station was ' + light.name;
+  setText('score', correct ? 'Identified' : 'Missed');
+  setText('detail', (correct ? 'Your choice matched. ' : 'You chose ' + station.name + '. ') + characteristic(light) + '.');
+  showRecord();
+  phase('result', correct ? 'Light identified' : 'Check the light', note + '. ' + characteristic(light) + '.');
+  next.focus({preventScroll: true});
+}
+
+function createLog() {
+  for (const station of lights) {
+    const card = element('article', '');
+    card.className = 'station-card';
+    const ink = {White: '#66553a', Green: '#256449', Red: '#983b31'};
+    card.style.setProperty('--station-ink', ink[station.colour]);
+    const trace = element('div', '');
+    trace.className = 'trace';
+    strip(trace, station.durations, station.period);
+    const status = element('small', '');
+    stationStatus.set(station.id, status);
+    const actions = element('div', '');
+    actions.className = 'station-actions';
+    const practice = element('button', 'Practise signal');
+    practice.type = 'button';
+    practice.setAttribute('aria-label', 'Practise ' + station.name);
+    practice.addEventListener('click', () => {
+      newWatch('echo', station);
+      watch.focus();
+      watchSignal();
+    });
+    const record = element('a', 'Station record');
+    record.href = station.recordUrl;
+    record.setAttribute('aria-label', station.name + ' record in Lightkeeper');
+    actions.append(practice, record);
+    card.append(element('h3', station.name), element('small', characteristic(station)), trace, status, actions);
+    el('stations').append(card);
+  }
+  updateLog();
+}
+
+function updateLog() {
+  let echoed = 0, identified = 0;
+  for (const station of lights) {
+    const entry = keeper.read(station.id);
+    if (entry.best !== null) echoed++;
+    if (entry.identified) identified++;
+    const echo = entry.best === null ? 'No echo yet' : 'Best echo ' + entry.best + '%';
+    stationStatus.get(station.id).textContent = echo + (entry.identified ? ' · Identified' : '');
+  }
+  setText('progress', echoed + '/' + lights.length + ' echoed · ' + identified + '/' + lights.length + ' identified');
 }
 
 function recordClock(now) {
@@ -248,7 +355,7 @@ document.addEventListener('keydown',event => {
   const name = keyName(event);
   if (!name || event.altKey || event.ctrlKey || event.metaKey ||
       (state !== 'ready' && state !== 'record') || (event.target !== key &&
-      event.target.closest('button,a,input,select,textarea,[contenteditable]'))) return;
+      event.target.closest('button,a,input,select,textarea,summary,[contenteditable]'))) return;
   event.preventDefault();
   if (!event.repeat) down(name);
 });
@@ -263,7 +370,7 @@ key.addEventListener('click',event => {
 });
 watch.addEventListener('click',watchSignal);
 next.addEventListener('click',() => {
-  if (state === 'complete') { newWatch(); watch.focus({preventScroll:true}); return; }
+  if (state === 'complete' || (state === 'result' && deck.length === 1)) { newWatch(mode); watch.focus({preventScroll:true}); return; }
   if (state !== 'result') return;
   scores.push(roundResult.score);
   if (round < deck.length - 1) {
@@ -271,10 +378,17 @@ next.addEventListener('click',() => {
     setRound();
     watch.focus({preventScroll:true});
   } else {
-    const average = Math.round(scores.reduce((sum,v) => sum + v,0) / scores.length);
-    phase('complete','Watch complete','Three-light average: ' + average + '%. Your rounds: ' + scores.map(s => s+'%').join(' · ') + '.');
-    setText('time',deck.length + ' lights returned');
-    setText('next','Play again');
+    const sum = scores.reduce((total, value) => total + value, 0);
+    if (mode === 'lookout') {
+      phase('complete', 'Lookout complete', sum + ' of ' + deck.length + ' identified for ' + day + ' UTC. A new watch arrives tomorrow.');
+      setText('time', sum + '/' + deck.length + ' identified');
+      setText('next', 'Replay daily lookout');
+    } else {
+      const average = Math.round(sum / scores.length);
+      phase('complete','Watch complete','Three-light average: ' + average + '%. Your rounds: ' + scores.map(s => s+'%').join(' · ') + '.');
+      setText('time',deck.length + ' lights returned');
+      setText('next','Play again');
+    }
   }
 });
 steady.checked = reducedMotion.matches;
@@ -289,5 +403,13 @@ window.addEventListener('blur',interrupt);
 window.addEventListener('pagehide',interrupt);
 document.addEventListener('visibilitychange',() => { if (document.hidden) interrupt(); });
 
+el('echo').addEventListener('click', () => { if (mode !== 'echo' || deck.length === 1) newWatch('echo'); });
+el('lookout').addEventListener('click', () => { if (mode !== 'lookout') newWatch('lookout'); });
+el('log-link').addEventListener('click', () => { el('log').open = true; });
+window.addEventListener('storage', event => {
+  if (event.key?.startsWith(keeperPrefix)) updateLog();
+});
+
 updateSteady();
+createLog();
 newWatch();

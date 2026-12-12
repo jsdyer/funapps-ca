@@ -21,7 +21,24 @@ class CatalogueBuildTests(unittest.TestCase):
         self.assertIn("https://funapps.ca/packet-trace/", urls)
         self.assertTrue(all("netlify.app" not in url for url in urls))
         expected_play = sum(bool(game.get("include_play_url_in_sitemap")) for game in games)
-        self.assertEqual(len(games) + 3 + len(build.INFO_PAGES) + expected_play + len(build.lifestyle.routes(build.lifestyle.read("apps.json"))), len(urls))
+        self.assertIn(self.config["base_url"] + build.LIGHTS_PATH, urls)
+        self.assertEqual(len(games) + 4 + len(build.INFO_PAGES) + expected_play + len(build.lifestyle.routes(build.lifestyle.read("apps.json"))), len(urls))
+
+    def test_strategies_and_play_routes(self):
+        games = build.validate_config(self.config)
+        notes = build.read_guides(self.config)
+        self.assertEqual(len(games), len({notes[g["slug"]]["strategy"] for g in games}))
+        for game in games:
+            guide = notes[game["slug"]]
+            html = build.detail_page(self.config, game, games, guide=guide)
+            for field in ("strategy", "challenge", "heading"):
+                self.assertIn(build.esc(guide[field]), html)
+            for slug in guide["related"]:
+                self.assertIn(f'href="/games/{slug}/"', html)
+            if "legacy_url" in game:
+                self.assertIn(f'href="{game["legacy_url"]}"', html)
+                self.assertIn(f'href="{game["url"]}"', html)
+                self.assertNotIn(game["legacy_url"], build.game_card(game))
 
     def test_verification_and_editorial_ads_are_enabled_separately(self):
         publisher = build.publisher

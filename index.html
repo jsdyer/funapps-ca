@@ -49,7 +49,7 @@
     <div class="harbour-inner">
       <div class="harbour-copy">
         <h1 id="hero-title">The harbour<br><em>arcade.</em></h1>
-        <p>Canadian browser games with a little East Coast charm. Echo a real Canadian lighthouse signal or take the last shot on today’s curling ice.</p>
+        <p>Can you tell Peggy’s Point from the wharf by its flash? Take the daily lighthouse watch or throw the last stone on today’s curling ice.</p>
         <div class="hero-games">
           <a class="hero-play" data-umami-event="game-launch" data-umami-event-game="harbour-lights" data-umami-event-source="hero" href="/play/harbour-lights/">
             <img src="/icons/harbour-lights.png" width="42" height="42" alt="">
@@ -68,16 +68,26 @@
         width="1440" height="960" fetchpriority="high" alt="A red lobster boat beside fishing sheds, with gulls and a lighthouse across the harbour">
     </div>
   </section>
-  <!-- APP_SHELVES -->
+  <aside class="field-link" aria-label="From the lighthouse log">
+    <a href="/articles/reading-the-lights/"><span class="beacon" aria-hidden="true"></span><span><strong>Two lights at Peggy’s Cove.</strong> Compare their rhythms side by side <span aria-hidden="true">→</span></span></a>
+  </aside>
   <section class="arcade-section" id="arcade" aria-labelledby="arcade-title">
-    <div class="section-head"><div><div class="eyebrow"><span class="tiny-sun">✳</span> THE FUNAPPS ARCADE</div><h2 id="arcade-title">The Canadian <em>arcade.</em></h2></div><div class="section-intro"><p>Throw the last stone, work a canal lock, or serve the next donair. <strong><!-- GAME_COUNT --> games</strong> to get happily sidetracked.</p></div></div>
-    <div class="catalogue-controls" hidden><label>Find a game<input id="arcade-search" type="search" placeholder="Mountains, Québec, boats…" autocomplete="off"></label><label>Your kind of fun<select id="arcade-category"><option value="all">All games</option></select></label><button id="arcade-reset" type="button">Reset</button></div>
+    <div class="section-head"><div><div class="eyebrow"><span class="tiny-sun">✳</span> <!-- GAME_COUNT --> CANADIAN GAMES</div><h2 id="arcade-title">Pick your <em>next game.</em></h2></div><div class="section-intro"><p>Start a round or open a guide for a playing tip and a challenge to try.</p></div></div>
+    <div class="catalogue-controls" hidden><label>Find a game<input id="arcade-search" type="search" placeholder="Lobster, Québec, boats…" autocomplete="off"></label><label>Your kind of fun<select id="arcade-category"><option value="all">All categories</option></select></label><button id="arcade-reset" type="button">Reset</button></div>
+    <div class="picks" hidden role="group" aria-label="Game collections">
+      <button type="button" aria-pressed="true" data-pick="all">All games</button>
+      <button type="button" aria-pressed="false" data-pick="maritime">Around the Maritimes</button>
+      <button type="button" aria-pressed="false" data-pick="water">On the water</button>
+      <button type="button" aria-pressed="false" data-pick="table">Pass &amp; play</button>
+    </div>
     <p id="arcade-count" class="collection-count" role="status"></p>
     <!-- CATALOGUE_START -->
     <p>The arcade catalogue is generated when the site builds.</p>
     <!-- CATALOGUE_END -->
+    <button class="expand-games" id="arcade-expand" type="button" aria-controls="arcade-grid" hidden>Show all games</button>
     <p id="arcade-empty" class="empty-filter" hidden>No games match that search. Try another word or reset the filters.</p>
   </section>
+  <!-- APP_SHELVES -->
   <section class="next-section" id="canadian-stories" aria-labelledby="stories-title"><div><div class="eyebrow"><span class="tiny-sun">✳</span> A CANADIAN CURIOSITY</div><h2 id="stories-title">Canada’s other <em>Black Friday.</em></h2><p>Before Black Friday became a familiar shopping tradition, Canada’s Avro Arrow programme came to an abrupt end on February 20, 1959. Discover the history, the surprising coincidence and the origins of Cyber Monday.</p><p><a class="button button-dark" href="/articles/avro-arrow-black-friday/">Read the story</a></p></div><span class="next-mark" aria-hidden="true">✳</span></section>
   <section class="games-section" id="games" aria-labelledby="games-heading">
     <div class="section-head"><div><div class="eyebrow"><span class="tiny-sun">✳</span> YOUR LITTLE FUN BREAK</div><h2 id="games-heading">Or take the <em>scenic route.</em></h2></div><div class="section-intro"><p>Quizzes, puzzles and creative escapes that open right here. Save a favourite or leave it to chance.</p><button class="text-button" id="surprise" type="button">Surprise me</button></div></div>
@@ -90,9 +100,12 @@
   </section>
   <section class="about-section" id="about">
     <div class="about-art" aria-hidden="true"><div class="sun-icon">✳</div><span>FOR THE JOY<br>OF IT ALL.</span><div class="about-wave">〰</div></div>
-    <div class="about-copy"><div class="eyebrow"><span class="tiny-sun">✳</span> NICE TO HAVE YOU HERE</div><h2>A little less scroll.<br><em>A little more play.</em></h2><p>Fun doesn’t have to be complicated. This is a place for tiny adventures, peaceful puzzles, and the occasional very Canadian detour.</p><p>Come as you are, play at your own pace, and leave whenever real life calls. We’ll be here when you need another break.</p><a class="button button-light" href="#games">Back to the games</a></div>
+    <div class="about-copy"><div class="eyebrow"><span class="tiny-sun">✳</span> BEHIND THE ARCADE</div><h2>From a record<br><em>to a round.</em></h2>
+      <p>FunApps is a Canadian arcade by Jeffrey Dyer. Some games begin with a real record from <a href="https://coolcode.ca/">CoolCode</a>. In <a href="/games/harbour-lights/">Harbour Lights</a>, the flashes and dark gaps come from Coast Guard listings. In <a href="/games/yesterdays-internet/">Yesterday’s Internet</a>, the clues lead back to the documents that date them.</p>
+      <p>Have a favourite ferry crossing, a local game or a correction to a record? Send the place and the detail you remember.</p>
+      <a class="button button-light" href="/contact/">About &amp; contact</a>
+    </div>
   </section>
-  <section class="next-section"><div><div class="eyebrow"><span class="tiny-sun">✳</span> FROM THE SAME CORNER OF THE WEB</div><h2>Made for the <em>fun of it.</em></h2><p>FunApps is a growing collection of playful experiments by Jeffrey Dyer. For useful browser tools, public data and curious investigations, visit its companion site, CoolCode.</p></div><span class="next-mark" aria-hidden="true">✳</span></section>
 </main>
 <footer><a class="brand footer-brand" href="#top"><span class="brand-mark" aria-hidden="true">✳</span> funapps<span>.ca</span></a><p>Little things. Good times. Made with Canada in mind. <span aria-hidden="true">♥</span></p><div class="footer-links"><a href="/privacy/">Privacy</a><a href="/contact/">About &amp; contact</a><a href="https://coolcode.ca/">CoolCode</a><a href="/sitemap.xml">Sitemap</a><a href="https://github.com/jsdyer/funapps-ca">Source</a></div></footer>
 <dialog id="game-dialog" aria-labelledby="dialog-title"><div class="dialog-header"><div><div class="eyebrow">✳ &nbsp; YOUR FUN BREAK</div><h2 id="dialog-title"></h2></div><button class="close-button" id="close-dialog" aria-label="Close activity">×</button></div><div id="game-container"></div></dialog>

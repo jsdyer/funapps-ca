@@ -1,5 +1,6 @@
 import { ice, stepTime, dailyDate, layout, deliver, advance, measure, compareDistances } from './ice.mjs';
 import { paintSheet, sideways } from './rink.mjs';
+import { beginReview, sampleShot, finishReview, coachingTip, compareShots } from './review.mjs';
 import { shareGame, trackInteraction } from './share.mjs';
 
 const el = id => document.getElementById(id);
@@ -8,7 +9,7 @@ const day = dailyDate(params.get('day'));
 const aim = el('aim'), weight = el('weight'), canvas = el('sheet');
 const controls = document.querySelectorAll('input[name=mode]');
 let mode, board, phase, sweeping, end, shooter, scores, firstDistance, lastResult, shareMessage;
-let matchKey, practiceKey, trail, frame, lastTime, remainder;
+let matchKey, practiceKey, shot, previousShot, frame, lastTime, remainder;
 const randomKey = () => Math.random().toString(36).slice(2);
 
 function direction(value) {
@@ -34,7 +35,7 @@ function displayDistance(value) {
   return Number.isFinite(value) ? value + ' cm' : 'outside the house';
 }
 function draw() {
-  paintSheet(canvas, board, Number(aim.value), phase, sweeping, trail);
+  paintSheet(canvas, board, Number(aim.value), phase, sweeping, shot, el('show-ghost').checked ? previousShot : null);
 }
 function setSweep(on) {
   sweeping = on;
@@ -59,15 +60,19 @@ function selectedValues() {
   el('weight-value').textContent = magnitude + ' · ' + (magnitude < 46 ? 'Light' : magnitude > 55 ? 'Firm' : 'Draw');
   weight.setAttribute('aria-valuetext', el('weight-value').textContent);
 }
-function prepare(focus = false) {
+function prepare(focus = false, retry = false) {
   cancelAnimationFrame(frame);
   const key = mode === 'daily' ? 'daily:' + day : mode === 'duo' ? matchKey + ':' + end : practiceKey;
   board = layout(key);
   phase = 'ready';
-  trail = [];
+  previousShot = retry ? shot : null;
+  shot = null;
+  el('review').hidden = true;
+  el('ghost-control').hidden = !previousShot;
+  el('new-sheet').hidden = true;
   setSweep(false);
-  aim.value = 0;
-  weight.value = 50;
+  aim.value = previousShot?.aim ?? 0;
+  weight.value = previousShot?.weight ?? 50;
   selectedValues();
   el('turn').textContent = mode === 'duo' ? 'Player ' + (shooter + 1) + ' to throw' : 'Your last stone';
   el('sheet-name').textContent = mode === 'daily' ? day + ' · UTC' : mode === 'duo' ? 'End ' + end + ' of 2' : 'Practice sheet';
@@ -95,10 +100,24 @@ function startMode(value) {
   practiceKey = randomKey();
   prepare();
 }
+function renderReview() {
+  const aimText = shot.aim === 0 ? 'centre' : Math.abs(shot.aim) + ' ' + direction(shot.aim);
+  const side = sideways() ? (shot.lateral < 0 ? 'below' : 'above') : direction(shot.lateral) + ' of';
+  const lateral = shot.lateral === 0 ? 'on centre' : Math.abs(shot.lateral) + ' cm ' + side + ' centre';
+  const depth = shot.depth === 0 ? 'on the tee line' : Math.abs(shot.depth) + (shot.depth < 0 ? ' cm short of the tee' : ' cm past the tee');
+  const sweep = shot.sweepTime ? 'Swept ' + Math.round(100 * shot.sweepTime / shot.movingTime) + '% of the delivery.' : 'No sweeping.';
+  el('shot-settings').textContent = 'Aim ' + aimText + ' · Weight ' + shot.weight + '. ' + sweep;
+  el('shot-finish').textContent = (shot.inPlay ? 'Finished ' : 'Left play ') + lateral + ', ' + depth + '.';
+  el('shot-tip').textContent = coachingTip(shot);
+  el('shot-change').textContent = compareShots(shot, previousShot);
+  el('review').hidden = false;
+}
 function finish() {
   phase = 'finished';
   setSweep(false);
   lastResult = measure(board);
+  finishReview(shot, board, lastResult.distance);
+  renderReview();
   const {distance, won, tied} = lastResult;
   const shotText = Number.isFinite(distance) ? 'Your stone finished ' + distance + ' cm from the button.' : 'Your stone finished outside the house.';
   const wasSweeping = document.activeElement === el('sweep');
@@ -129,7 +148,8 @@ function finish() {
     el('turn').textContent = won ? 'You took the end!' : tied ? 'A tied measure' : 'Blue holds the end';
     el('status').textContent = shotText;
     el('placement').textContent = Number.isFinite(lastResult.opponent) ? 'Closest blue stone: ' + lastResult.opponent + ' cm.' : 'Neither blue stone is in the house.';
-    el('next').textContent = mode === 'daily' ? 'Replay daily draw' : 'New practice sheet';
+    el('next').textContent = mode === 'daily' ? 'Replay daily draw' : 'Retry this sheet';
+    el('new-sheet').hidden = mode !== 'practice';
     el('share').hidden = false;
     shareMessage = 'Last Rock Curling · ' + (mode === 'daily' ? 'Daily draw ' + day : 'Practice draw') + ' · ' + displayDistance(distance) + ' · ' + (won ? 'Won the end' : tied ? 'Tied measure' : 'Blue held');
     if (mode === 'daily' && Number.isFinite(distance) && (readBest() === null || distance < readBest())) {
@@ -149,11 +169,12 @@ function tick(now) {
   lastTime = now;
   while (remainder >= stepTime) {
     remainder -= stepTime;
-    if (!advance(board, sweeping)) { finish(); return; }
+    const player = board.rocks[2];
+    const fromX = player.x, fromY = player.y;
+    const moving = advance(board, sweeping);
+    sampleShot(shot, player, fromX, fromY, sweeping);
+    if (!moving) { finish(); return; }
   }
-  const player = board.rocks[2];
-  const last = trail.at(-1);
-  if (player.active && (!last || Math.hypot(player.x - last[0], player.y - last[1]) > 1.7)) trail.push([player.x, player.y]);
   draw();
   frame = requestAnimationFrame(tick);
 }
@@ -163,7 +184,8 @@ function throwStone() {
   if (mode !== 'duo' || (end === 1 && shooter === 0)) {
     trackInteraction('curling-start', {mode});
   }
-  deliver(board, Number(aim.value), Number(weight.value));
+  shot = beginReview(board, Number(aim.value), Number(weight.value));
+  deliver(board, shot.aim, shot.weight);
   el('deliver').hidden = el('settings').hidden = true;
   el('sweep').hidden = false;
   el('sweep').focus({preventScroll: true});
@@ -174,14 +196,13 @@ function throwStone() {
   frame = requestAnimationFrame(tick);
 }
 function nextShot() {
-  if (mode === 'practice') practiceKey = randomKey();
   if (mode === 'duo') {
     const startingShooter = end === 1 ? 0 : 1;
     if (shooter === startingShooter) shooter = 1 - shooter;
     else if (end === 1) { end = 2; shooter = 1; firstDistance = undefined; }
     else { startMode('duo'); el('deliver').focus(); return; }
   }
-  prepare(true);
+  prepare(true, mode !== 'duo');
 }
 function shareCurling(result) {
   const url = new URL('https://funapps.ca/play/last-rock-curling/');
@@ -200,6 +221,11 @@ controls.forEach(radio => radio.addEventListener('change', () => startMode(radio
 el('deliver').addEventListener('click', throwStone);
 el('sweep').addEventListener('click', () => setSweep(!sweeping));
 el('next').addEventListener('click', nextShot);
+el('new-sheet').addEventListener('click', () => {
+  practiceKey = randomKey();
+  prepare(true);
+});
+el('show-ghost').addEventListener('change', draw);
 el('share-game').hidden = false;
 el('share-game').addEventListener('click', () => shareCurling(false));
 el('share').addEventListener('click', () => shareCurling(true));
@@ -212,6 +238,7 @@ window.addEventListener('resize', () => {
   if (!board) return;
   selectedValues();
   el('curl-note').textContent = curlNote();
+  if (phase === 'finished') renderReview();
   if (phase === 'ready') {
     el('placement').textContent = rocksDescription();
     canvas.setAttribute('aria-label', el('placement').textContent + ' ' + curlNote());

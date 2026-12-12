@@ -147,6 +147,67 @@ def play_session(browser, url, mobile, use_proxy):
         context.close()
 
 
+def check_lookout_and_log(browser, url, use_proxy, storage_blocked=False):
+    """Play today's three identifications, revisit a station and check its best echo."""
+    context = browser.new_context(viewport={"width": 375, "height": 667}, is_mobile=True, has_touch=True, ignore_https_errors=use_proxy)
+    if storage_blocked:
+        context.add_init_script("Object.defineProperty(window, 'localStorage', {get(){throw Error('blocked')}})")
+    try:
+        page = context.new_page()
+        page.clock.install(time="2026-12-01T12:00:00Z")
+        page.clock.pause_at("2026-12-01T12:01:00Z")
+        page.goto(url)
+        launch = page.locator("#hl-watch").bounding_box()
+        assert launch["y"] + launch["height"] <= 667, launch
+        deck = page.evaluate("""async () => {
+            const {lights} = await import('./signals.mjs');
+            const {dailyWatch} = await import('./keeper.mjs');
+            return dailyWatch(lights, '2026-12-01').map(({name, colour, period}) => ({name, colour, period}));
+        }""")
+        activate(page, "#hl-lookout")
+        for i, light in enumerate(deck):
+            activate(page, "#hl-watch")
+            page.clock.run_for(690)
+            expect(page.locator("#hl-flash")).to_have_text(light["colour"] + " light")
+            page.clock.run_for(light["period"] * 1000)
+            options = page.locator("#hl-choices button")
+            expect(options).to_have_count(3)
+            if i == 0:
+                # Replays before answering preserve the same choices.
+                names = options.all_text_contents()
+                activate(page, "#hl-watch")
+                page.clock.run_for(800 + light["period"] * 1000)
+                assert names == options.all_text_contents()
+                wrong = next(option for option in options.all() if option.locator("strong").inner_text() != light["name"])
+                wrong.click()
+                expect(page.locator("#hl-score")).to_have_text("Missed")
+            else:
+                options.filter(has=page.get_by_text(light["name"], exact=True)).click()
+                expect(page.locator("#hl-score")).to_have_text("Identified")
+            expect(page.locator("#hl-field-note")).not_to_be_empty()
+            expect(page.locator("#hl-attempt-row")).to_be_hidden()
+            activate(page, "#hl-next")
+        expect(page.locator("#hl-prompt")).to_contain_text("2 of 3 identified")
+        expect(page.locator("#hl-progress")).to_have_text("0/8 echoed · 2/8 identified")
+        page.locator("#hl-log-link").click()
+        expect(page.locator(".station-card")).to_have_count(8)
+        station = page.locator(".station-card").filter(has=page.get_by_role("heading", name="Peggy's Point"))
+        station.get_by_role("button").click()
+        page.clock.run_for(5900)
+        send_pattern(page, (1500,3500), "keyboard")
+        check_result(page, "Peggy's Point", "atl-487", True)
+        expect(station).to_contain_text("Best echo 100%")
+        watch(page, (1500,3500))
+        send_pattern(page, (100,3500), "keyboard")
+        expect(station).to_contain_text("Best echo 100%")
+        activate(page, "#hl-next")
+        expect(page.locator("#hl-round")).to_have_text("Round 1 of 3")
+        page.reload()
+        expected = "0/8 echoed · 0/8 identified" if storage_blocked else "1/8 echoed · 2/8 identified"
+        expect(page.locator("#hl-progress")).to_have_text(expected)
+    finally:
+        context.close()
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("base", help="Site origin or published /play/harbour-lights/ URL")
@@ -163,6 +224,8 @@ def main():
         try:
             for mobile in (False, True):
                 play_session(browser, url, mobile, bool(proxy))
+            check_lookout_and_log(browser, url, bool(proxy))
+            check_lookout_and_log(browser, url, bool(proxy), storage_blocked=True)
             offline = browser.new_context(java_script_enabled=False, ignore_https_errors=bool(proxy))
             page = offline.new_page()
             page.goto(url)

@@ -31,7 +31,7 @@
     "name": "Rainy Saturday",
     "section": "Go out",
     "description": "Build a rainy-day plan around a library, gallery or museum in Halifax or Langley, with a free indoor backup.",
-    "intro": "Pick a region and an admission preference. Open a venue card for a small challenge to try while you’re there.",
+    "intro": "Choose a region and an admission preference. Each venue has a challenge you can try indoors and a link to check opening hours.",
     "action": "Plan a rainy day",
     "color": "#aeccd3",
     "filters": [
@@ -81,7 +81,7 @@
     "name": "Canadian Finds Under $50",
     "section": "Find a deal",
     "description": "Pick a Canadian shop find for a snack lover, tinkerer or tabletop fan and build a gift shortlist within your budget.",
-    "intro": "Mix a snack, a tabletop pick or an electronics kit. Add items to a shortlist to see your estimated total before tax and shipping.",
+    "intro": "Browse gifts from Canadian shops by price and interest. Prices are per item, before tax and shipping.",
     "action": "Browse small finds",
     "color": "#e7c69a",
     "filters": [

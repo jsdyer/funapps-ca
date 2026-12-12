@@ -3,9 +3,9 @@
 .detail-main {max-width:1280px;margin:auto;padding:40px 6% 80px;}
 .breadcrumbs {display:flex;flex-wrap:wrap;gap:12px;color:var(--muted);font-size:14px;margin-bottom:44px;}
 .breadcrumbs a {text-underline-offset:4px;display:inline!important;}
-.detail-hero {display:grid;grid-template-columns:1.15fr 1fr;gap:60px;align-items:center;padding-bottom:60px;}
-.detail-copy h1 {font-size:clamp(42px,6vw,82px);font-family:Georgia,serif;font-weight:400;line-height:1.06;margin:20px 0 24px;letter-spacing:-2px;}
-.detail-description {font-size:20px;line-height:1.7;max-width:560px;color:var(--muted);}
+.detail-hero {display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(25px,4vw,60px);align-items:center;padding-bottom:40px;}
+.detail-copy h1 {overflow-wrap:anywhere;font-size:clamp(37px,5.5vw,76px);font-family:Georgia,serif;font-weight:400;line-height:1.06;margin:20px 0 24px;letter-spacing:-2px;}
+.detail-description {font-size:20px;line-height:1.55;max-width:560px;color:var(--muted);}
 .detail-play {display:inline-flex;margin-top:14px;gap:20px;align-items:center;font-size:16px;}
 .guide-actions {display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:14px;}
 .guide-actions .detail-play {margin:0;}
@@ -14,21 +14,21 @@
 .guide-actions [role=status] {font-size:.88rem;}
 .guide-actions textarea {padding:.5rem;font:inherit;}
 .detail-note {font-size:14px;color:var(--muted);margin-top:16px;}
-.detail-art {min-height:350px;border-radius:12px;background:var(--card-color);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:32px;overflow:hidden;position:relative;border:1px solid #253f361a;}
+.detail-art {height:clamp(170px,18vw,235px);background:var(--card-color);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:32px;overflow:hidden;position:relative;border:1px solid #253f361a;}
 .detail-art > img {border-radius:18px;filter:drop-shadow(0 9px 0 #253f3614);}
 .detail-art-label {text-transform:uppercase;font-weight:700;font-size:11px;letter-spacing:2px;color:#253f36;}
-.detail-instructions {border-top:1px solid var(--border);padding:32px 0;max-width:760px;}
+
 .detail-main h2 {font-family:Georgia,serif;font-size:36px;font-weight:400;margin:10px 0 24px;}
 .detail-instructions li {font-size:18px;line-height:1.7;margin:10px 0;}
 .detail-related {border-top:1px solid var(--border);padding-top:42px;margin-top:20px;}
-.detail-related .arcade-grid {grid-template-columns:repeat(3,minmax(0,1fr));}
+.detail-related .arcade-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
 .detail-related .featured {grid-column:auto;display:block;}
 .detail-related .arcade-art {min-height:160px;}
 .detail-footer {max-width:1280px;margin:auto;padding:28px 6%;border-top:1px solid var(--border);display:flex;gap:24px;justify-content:space-between;flex-wrap:wrap;font-size:14px;}
 .missing-page h1 {font:clamp(42px,7vw,80px)/1.1 Georgia,serif;}
 .missing-page p {max-width:600px;font-size:19px;line-height:1.7;}
 [hidden] {display:none !important;}
-@media(max-width:760px) {.detail-hero {grid-template-columns:1fr;gap:30px;}.detail-art {min-height:260px;}.detail-related .arcade-grid {grid-template-columns:1fr;}.detail-main {padding-top:24px;}.breadcrumbs {margin-bottom:26px;}.detail-copy h1 {letter-spacing:-1px;}.detail-header {padding:20px 6%;}.detail-header > a:last-child {font-size:13px;}}
+@media(max-width:760px) {.detail-hero {grid-template-columns:1fr;gap:30px;}.detail-related .arcade-grid {grid-template-columns:1fr;}.detail-main {padding-top:24px;}.breadcrumbs {margin-bottom:26px;}.detail-copy h1 {letter-spacing:-1px;}.detail-header {padding:20px 6%;}.detail-header > a:last-child {font-size:13px;}}
 @media(prefers-reduced-motion:reduce) {* {scroll-behavior:auto !important;}}
 
 /* Long-form Canadian stories */
@@ -37,7 +37,7 @@
 .story-heading h1 {font:clamp(38px,6vw,68px)/1.08 Georgia,serif;letter-spacing:-1.4px;margin:18px 0 24px;}
 .story-deck {font-size:clamp(19px,2.4vw,23px);line-height:1.6;color:var(--muted);}
 .story-meta {font-size:14px;color:var(--muted);margin:20px 0 30px;}
-.story-dates {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:32px 0 44px;}
+.story-dates {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:32px 0 44px;}
 .story-dates > div {border:1px solid var(--border);border-radius:12px;padding:18px;background:#e8ede2;display:grid;gap:7px;color:#253f36;}
 .story-dates strong {font-size:18px;}
 .story-dates span {font-size:14px;}
@@ -57,3 +57,30 @@
 .story-inline-link {display:inline-block;}
 .story-end {border-top:1px solid var(--border);padding-top:20px;}
 @media(max-width:640px) {.story-dates {grid-template-columns:1fr;}.story-game {flex-direction:column;padding:22px;}.story-heading h1 {letter-spacing:-.5px;}}
+
+.detail-note {line-height:1.55}
+.detail-hero {grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
+.detail-hero .button {line-height:1.35;text-align:center}
+.detail-hero .challenge {background:#fffdf5;border-radius:13px;border:1px solid var(--border);overflow:hidden}
+.challenge-copy {padding:clamp(18px,2vw,28px)}
+.challenge-copy h2 {font:bold 14px/1.4 Arial,sans-serif;color:#934434;text-transform:uppercase;letter-spacing:1.2px;margin:0 0 8px}
+.challenge-copy p {font:normal clamp(19px,1.7vw,23px)/1.45 Georgia,serif;margin:0}
+.guide-tips {display:grid;grid-template-columns:1fr 1.3fr;gap:clamp(28px,5vw,60px);padding:35px 0 15px;border-top:1px solid var(--border)}
+.guide-tips h2 {font-size:clamp(26px,3.3vw,35px);line-height:1.14;margin:8px 0 18px}
+.guide-tips ul {padding-left:1.2em}
+.guide-tips li::marker {color:#9e4539}
+.guide-tips li,.strategy p:not(.game-tag) {font-size:17px;line-height:1.65}
+.strategy .game-tag {margin:0 0 12px}
+.strategy a,.detail-note a {text-underline-offset:3px}
+.detail-main a {overflow-wrap:anywhere}
+@media(max-width:760px){
+ .detail-hero,.guide-tips{grid-template-columns:minmax(0,1fr)}
+ .detail-hero{gap:14px;padding-bottom:24px}
+ .guide-tips{padding-top:24px;gap:12px}
+ .detail-description{font-size:18px}
+ .detail-copy h1{margin:14px 0}
+ .detail-header {padding-inline:0}
+ .detail-header .brand {font-size:21px}
+ .detail-header .brand-mark {width:28px;height:28px;font-size:23px}
+ .detail-header {gap:10px}
+}

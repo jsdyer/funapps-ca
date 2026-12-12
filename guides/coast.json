@@ -1,0 +1,128 @@
+{
+  "harbour-lights": {
+    "heading": "Which silence belongs to the signal?",
+    "strategy": "Count the dark gaps between flashes as carefully as the flashes themselves. At Point Atkinson the light shows for a quarter of a second, goes dark for three quarters, then flashes for another quarter. That long silence after the pair belongs to the published cycle, but scoring ends when you release the second flash. You can take a breath before starting because your first press sets the clock.",
+    "challenge": "On a two-flash light, compare your timing strip with the reference and name the one interval you would change on another attempt.",
+    "related": ["cabot-tower-signals", "one-more-tune"]
+  },
+  "last-rock-curling": {
+    "heading": "How do you bend around a guard?",
+    "strategy": "Picture where a straight throw would cross the front guard before deciding where you want the stone to finish. On a sheet that curls right, aim left of the button and leave room for the stone to come back. Sweeping keeps the path straighter and carries the stone farther. If an unswept throw already passed the button, try less weight on the same daily sheet before changing your aim.",
+    "challenge": "Play the daily draw twice with the same aim and weight. Sweep on the second throw and compare where the two stones finish.",
+    "related": ["crokinole-night", "harbour-candlepin"]
+  },
+  "yesterdays-internet": {
+    "heading": "What exactly does the date belong to?",
+    "strategy": "Read the verb on each card. Ottawa’s FreeNet project began before its public opening, and a bulletin board could already be taking calls before a magazine printed its number. Survey cards work the same way. The date on the front page of a release can fall in the year after people did the shopping or used the internet.",
+    "challenge": "Before revealing the closest pair in round five, say what each original document actually dates. Check your reasoning against the two source notes.",
+    "related": ["one-bar", "return-chute"]
+  },
+  "crokinole-night": {
+    "heading": "When is a softer shot worth more?",
+    "strategy": "A disc can cross the centre without dropping. It has to reach the hole slowly enough to fall in, so if a straight shot sails through, keep the line and reduce its strength. In a match a pocketed 20 stays in the bank. A disc sitting in the 15 ring can still be knocked out on the next turn, which makes an opponent’s exposed disc a tempting target.",
+    "challenge": "In the solo drill, keep your sixth shot between the pegs and sink it. The first five targets ask where your disc stops, but the last one requires a drop.",
+    "related": ["last-rock-curling", "harbour-candlepin"]
+  },
+  "rideau-lockmaster": {
+    "heading": "Why does a downhill passage begin by filling?",
+    "strategy": "At the village wharf the boat is waiting at level three, the chamber is at two and the exit is at zero. Fill once before the boat enters. Once the boat is inside and the entry gate is closed, three drains take it straight to the exit level. Opening and closing the gates and moving the boat account for five moves on every passage.",
+    "challenge": "Finish the three passages in seven, nine and twelve moves respectively. A spare fill followed by a drain costs two moves and leaves the water exactly where it started.",
+    "related": ["niagara-currents", "newfoundland-ferry"]
+  },
+  "sugar-shack-shift": {
+    "heading": "Can the first pan land one point from perfect?",
+    "strategy": "Two logs on the first two turns take the opening pan from 30 to 48 to 76. Drawing it then earns 29 points out of 30. Notice when the forecast matters. The fire heats the current pan first, then the wind cools the fire for the next boil. Drawing uses a turn, replaces the syrup with fresh sap at 26 and takes two heat off the fire.",
+    "challenge": "Bank that opening bottle, then try for a second bottle worth at least 25 points before the twelve turns are up.",
+    "related": ["clams-and-chips", "harbour-donair"]
+  },
+  "last-boat": {
+    "heading": "Which pickup buys another chance at the dock?",
+    "strategy": "A token buys four and a half seconds and adds 50 points. A postcard is worth 100 points but buys no time. If the horn has already sounded and you are struggling to reach the dock, the token is the better detour. A scrape costs just over three seconds and slows your stride, so skipping a badly placed berry can save the run.",
+    "challenge": "Reach the dock with at least one token and one postcard on the same run.",
+    "related": ["rockies-explorer", "kouchibouguac-cycle"]
+  },
+  "bring-em-in": {
+    "heading": "Which three pots make a good string?",
+    "strategy": "Look for three red buoys close enough together to haul without a long crossing. A run of three catches with less than sixteen seconds between catches earns a $12 bonus at weigh-in. Start easing off before the next buoy. Arriving at speed can leave you alongside the right pot with the winch refusing to haul.",
+    "challenge": "Earn the three-catch bonus and tie up at Government Wharf under your own power.",
+    "related": ["maritime-merchant", "fundy-tidekeeper"]
+  },
+  "boardwalk-bandit": {
+    "heading": "When should you let another gull get there first?",
+    "strategy": "Bumping an empty-beaked rival earns five points. Catch the same gull as it escapes carrying food and the stolen snack pays one and a half times its usual value, with your current combo applied too. At noon, look down as well as up. A dropped snack can still be eaten after it lands, so you can work along the boardwalk collecting a row instead of chasing one flying chip.",
+    "challenge": "Take a snack from a rival and reach a five-grab combo before a newspaper swat breaks the streak.",
+    "related": ["shell-shocked", "pepperoni-rain"]
+  },
+  "rockies-explorer": {
+    "heading": "Which postcards can you collect on foot?",
+    "strategy": "The low postcard is already at chest height. Let it come to you and save your jump for the rock behind it. The higher postcard after the rock needs a fresh jump of its own. Keeping those three beats separate helps as the landscape starts moving faster.",
+    "challenge": "Reach the end of the 48-second mountain run with all three hearts and at least one high postcard.",
+    "related": ["last-boat", "some-steep-banff"]
+  },
+  "prairie-windrider": {
+    "heading": "Follow the envelope or cross for the bale?",
+    "strategy": "When a hay bale appears alongside a mail drop, it starts on the opposite side from the envelope it came with. Line up on the mail side and wait for it to reach the yacht before cutting back. A mailbag adds 100 points and each bale costs up to 75, but the stamp count follows the number of deliveries.",
+    "challenge": "Collect 24 pieces of mail for all three stamps, then try to repeat the run without touching a bale.",
+    "related": ["arctic-expedition", "kouchibouguac-cycle"]
+  },
+  "arctic-expedition": {
+    "heading": "When can you let a crate go?",
+    "strategy": "Watch the next three shapes coming down the ice. The supply run sends two crates and then a patch of dark ice, and they travel straight down their own lanes. If a crate is already level with the sled on the far side, let it pass and get in position for what follows. A missed crate leaves your hearts intact.",
+    "challenge": "Make the full 45-second trip with all three hearts. On your next run, beat your crate total with the same clean finish.",
+    "related": ["prairie-windrider", "fundy-tidekeeper"]
+  },
+  "quebec-bonjour": {
+    "heading": "Which word actually brings the food?",
+    "strategy": "All three choices can be polite. On the bread order, for example, each phrase ends in « s’il vous plaît ». The part to listen for is « du pain ». Later, « je voudrais » opens every choice for a course, so read past those first words to find the dish. If you order the wrong thing, the server names what you asked for and leaves the original request open.",
+    "challenge": "Finish the six requests, then try the soup, water, dessert and bill without the English phrase hints.",
+    "related": ["newfoundland-ferry", "sugar-shack-shift"]
+  },
+  "cabot-tower-signals": {
+    "heading": "Does the edge of the glow count?",
+    "strategy": "Anywhere inside the golden circle builds one dot at the same rate, but staying close to its moving centre earns the precision bonus. Get inside early and make small corrections from there. Briefly drifting outside drains a partly received dot gradually, which gives you time to turn back before you lose the whole thing.",
+    "challenge": "Receive all three dots, then beat your reception accuracy on a second run.",
+    "related": ["harbour-lights", "niagara-currents"]
+  },
+  "niagara-currents": {
+    "heading": "Where does the next basin start?",
+    "strategy": "The garden and power station each start their swing at the centre, even if the previous basin finished well off to the side. Bring the gate back towards the middle as the stage changes. The power station catches a narrower stream and needs more water than either earlier stage, so arrive with time to follow it through several turns.",
+    "challenge": "Fill all three basins with at least ten seconds left on the clock. Finishing early adds a time bonus to the score.",
+    "related": ["rideau-lockmaster", "cabot-tower-signals"]
+  },
+  "fundy-tidekeeper": {
+    "heading": "Is the rock worth steering around?",
+    "strategy": "High water lets the hull pass over a rock. At low water the same rock costs 40 points and breaks your crate bonus. Watch the tide as the rock reaches the boat. If a golden crate would pull you across an exposed rock, letting the crate drift by preserves the bonus you have built.",
+    "challenge": "Bring home ten crates without a low-water bump for a score of 1,700.",
+    "related": ["bring-em-in", "arctic-expedition"]
+  },
+  "cabot-trail": {
+    "heading": "When is the brake worth using?",
+    "strategy": "Braking gives you more time to move across the road to a camera or away from a rock, but the daylight clock keeps counting down. Ease off for a difficult crossing, then release once you are in the right lane. A clean finish pays 400 extra points, the value of four postcards.",
+    "challenge": "Collect the first three postcards, avoid the rock after them and finish the tour with the full clean-driving bonus.",
+    "related": ["kouchibouguac-cycle", "canada-roadtrip"]
+  },
+  "confederation-bridge": {
+    "heading": "Where is the best view for the fewest white knuckles?",
+    "strategy": "Save a good look for the hump between 6.1 and 6.8 kilometres, where time spent looking at the Strait counts double. A trailer close in front blocks most of the view, and fog or snow also cuts the reward. Wait for open road before sitting up. Steering gets softer and the same gust pushes harder while you are peeking.",
+    "challenge": "Get a clear view on the hump and reach the Island without scraping either wall.",
+    "related": ["wildlife-jam-banff", "cabot-trail"]
+  },
+  "kouchibouguac-cycle": {
+    "heading": "What comes after the second camera?",
+    "strategy": "The trail sends two camera pickups and then a log. In the opening group the first camera is in the middle, the second is on the left and the log is on the right. Stay left after that second photo and use the breathing room to look farther up the trail. A clean finish adds 300 points to the photos you collected.",
+    "challenge": "Finish the 50-second ride with zero bumps, then collect one more photo on another clean ride.",
+    "related": ["powerline-pedal", "cabot-trail"]
+  },
+  "pei-potato-harvest": {
+    "heading": "Which potato should come up first?",
+    "strategy": "Start with the upper-left potato before the one in the middle. They appear together, but the corner potato disappears sooner. After that, favour the oldest potato you can still see. A potato missed in the soil breaks your streak just as surely as picking a rock, and the fifth clean pick starts paying a bonus.",
+    "challenge": "Pick ten potatoes in a row without letting one disappear. The tenth pick should earn 14 points.",
+    "related": ["donair-dash", "pepperoni-rain"]
+  },
+  "newfoundland-ferry": {
+    "heading": "Do you need to hurry every car?",
+    "strategy": "A correct match earns the same points whether you make it immediately or take a moment to check the symbol. A wrong lane leaves the car waiting but resets your streak. The sixth consecutive match earns 200 points, and the reward stays there as long as you keep matching before each vehicle times out.",
+    "challenge": "Fill all twelve spaces in an unbroken streak for a 2,100-point sailing.",
+    "related": ["return-chute", "rideau-lockmaster"]
+  }
+}

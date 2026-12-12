@@ -36,3 +36,23 @@ test('every deck has three different source lights, progressing from one to thre
     for (const light of deck) assert.equal(light.durations.reduce((sum,v)=>sum+v,0),light.period);
   }
 });
+
+test('daily lookouts use reproducible ordered choices and cover the full station collection', async () => {
+  const {dailyWatch, lookoutChoices, characteristic, fieldNotes} = await import('./web/keeper.mjs');
+  const seen = new Set();
+  for (let day = 1; day <= 60; day++) {
+    const date = new Date(Date.UTC(2026, 0, day)).toISOString().slice(0, 10);
+    const deck = dailyWatch(lights, date);
+    assert.deepEqual(deck, dailyWatch(lights, date));
+    for (const station of deck) {
+      seen.add(station.id);
+      const picks = lookoutChoices(lights, station, date);
+      assert.deepEqual(picks, lookoutChoices(lights, station, date));
+      assert.equal(new Set(picks).size, 3);
+      assert.ok(picks.includes(station));
+      assert.ok(characteristic(station).includes(station.colour));
+      assert.ok(fieldNotes[station.id]);
+    }
+  }
+  assert.equal(seen.size, lights.length);
+});

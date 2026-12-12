@@ -199,3 +199,39 @@ body:has(#game-dialog[open]){overflow:hidden}
 @media (forced-colors: active) {
   .catalogue-controls select { appearance: auto; background-image: none; }
 }
+
+/* The harbour guide and the game collections. */
+.field-link {background:#193c3e;color:#fff7df;text-align:center}
+.field-link a {display:inline-flex;align-items:center;gap:18px;min-height:64px;padding:14px 6%;text-decoration:none;line-height:1.5;text-align:left}
+.field-link a:hover span:last-child {text-decoration:underline;text-underline-offset:4px}
+.field-link a:focus-visible {outline-color:#f6ce78;outline-offset:-4px}
+.field-link strong {color:#f9d78e;margin-right:5px}
+.beacon {width:30px;flex:none;height:18px;border-left:5px solid #f8cd79;border-right:5px solid #f8cd79;position:relative}
+.beacon::before {content:'';position:absolute;inset:0 7px;background:#f8cd79}
+.home-page .arcade-section {padding:clamp(38px,5vw,70px) var(--harbour-gutter);max-width:var(--harbour-width)}
+.arcade-section .section-head {margin-bottom:24px}
+.arcade-section .section-head h2 {margin-top:10px}
+.arcade-section .section-intro p {margin-bottom:0}
+.picks {display:flex;flex-wrap:wrap;gap:8px}
+.picks button,.expand-games {color:var(--ink);background:transparent;border:1px solid #7f9183;cursor:pointer;padding:10px 15px;min-height:44px;border-radius:6px;font-size:15px;font-weight:600}
+.picks button[aria-pressed=true],.expand-games {background:var(--ink);color:var(--cream)}
+.picks button:hover,.expand-games:hover {text-decoration:underline;text-underline-offset:3px}
+.expand-games {display:block;margin:30px auto 0;padding:14px 26px}
+.arcade-art img.game-scene,.detail-art img.game-scene {display:block;width:100%;height:100%;object-fit:cover;border-radius:0;filter:none}
+.arcade-art:has(.game-scene)::after,.arcade-art:has(.game-scene)::before {display:none}
+img[src$="/boardwalk-bandit.webp"] {object-position:50% 79%}
+img[src$="/jellybean-row.webp"] {object-position:50% 38%}
+img[src$="/cabot-trail.webp"] {object-position:50% 94%}
+img[src$="/last-boat.webp"] {object-position:50% 43%}
+img[src$="/sugar-shack-shift.webp"],img[src$="/rideau-lockmaster.webp"] {clip-path:inset(0 0 0 0);transform:scale(1.17);transform-origin:center 20%}
+.arcade-art {height:clamp(180px,16vw,235px)}
+.arcade-about {display:inline-flex;align-items:center;min-height:44px;font-size:15px}
+.arcade-actions {gap:6px 12px}
+@media(max-width:720px){
+  .field-link a {font-size:15px;gap:15px}
+  .picks button {font-size:14px;padding:9px 11px}
+  .arcade-art {height:clamp(155px,52vw,240px)}
+  .arcade-actions {gap:0 10px}
+  .arcade-direct {padding-inline:14px}
+  .arcade-about {font-size:14px}
+}

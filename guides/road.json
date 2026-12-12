@@ -1,0 +1,116 @@
+{
+  "maritime-merchant": {
+    "heading": "What earns its place in a ten-slot canoe?",
+    "strategy": "Write down what you paid for one lobster in Sydney and one donair in Halifax. Both ports discount their local speciality, but prices roll again on arrival, so a full canoe can still fetch a poor offer. Compare the dollars you would clear on each item before filling those last few slots. If you're carrying rum, Peggy’s Cove pays a premium on its local price roll.",
+    "challenge": "Turn a profit on both a Sydney lobster and a Halifax donair before buying the 35-slot kayak.",
+    "related": ["newfoundland-ferry", "kitchen-party-tycoon"]
+  },
+  "kitchen-party-tycoon": {
+    "heading": "When do storm chips beat another bottle of sauce?",
+    "strategy": "Your first bottle of Sweet Donair Sauce costs 15 Sociables and earns one per second. The first Bag of Storm Chips costs 100 and earns five per second, so each point of income costs 20 Sociables. Once another bottle costs more than 20, check how close you are to the bag before spending. Buying sauce raises the next bottle’s price while the unopened bag stays at 100.",
+    "challenge": "Buy three bottles of sauce, then let the party earn the entire first bag of chips without any more taps.",
+    "related": ["double-double-empire", "maritime-merchant"]
+  },
+  "east-coast-mayhem": {
+    "heading": "Which rounds punish a quick guess?",
+    "strategy": "In Storm Chips you can scan the shelves for the word STORM. Grabbing kale only shakes the bag and costs you time. Night Drive calls for the opposite habit. Keep your finger ready while the road is empty and wait for the moose or the flash, since braking early loses the round outright. That distinction matters once four wins shorten the timers.",
+    "challenge": "Win four rounds before losing a lobster life to reach the first speed increase with all three intact.",
+    "related": ["great-maritime-gauntlet", "park-hopper"]
+  },
+  "fog-over-fundy": {
+    "heading": "Where should a dash leave your boat?",
+    "strategy": "Look for open water on the far side of an incoming shot. A dash moves the boat a fixed distance and gives it less than half a second of protection, so aiming along a row of enemies can leave you inside the next one. Crossing the row at an angle leaves room to steer while the dash recharges. A Good Sou’wester shortens that wait if it appears among your upgrades.",
+    "challenge": "Finish the first wave after dashing through a shot and getting clear without losing hull on that crossing.",
+    "related": ["avro-arrow", "souwester-survival"]
+  },
+  "harbour-donair": {
+    "heading": "Where do the last two pieces of donair meat belong?",
+    "strategy": "Picture the pizza cut into eight slices and put the meat halfway between the centre and crust. Six pieces earn all the points for quantity, but the kitchen also scores how many different slices you cover. Use the last two pieces to fill bare wedges. Crowding them beside earlier pieces buys no extra coverage, and placing them right on the rim can cost points.",
+    "challenge": "Give one pizza an even ring of eight pieces, one in each wedge, before adding the cheese.",
+    "related": ["donair-dash", "clams-and-chips"]
+  },
+  "powerline-pedal": {
+    "heading": "Can you clear the gap between a dog and its owner?",
+    "strategy": "A leashed dog can clear your front wheel and still bring you down. Once it darts out, the stretched lead across the trail counts as a collision too. Ring while the owner is still ahead and the dog is waiting or warning. That holds a leashed dog, while a loose dog may still bolt. Leave yourself an escape lane for the next few seconds while the bell recharges.",
+    "challenge": "Pass a leashed pair after ringing, then dodge the next loose dog without ringing a second time.",
+    "related": ["kouchibouguac-cycle", "mountie-ride-home"]
+  },
+  "one-bar": {
+    "heading": "When is there enough signal to call Nan?",
+    "strategy": "Save Nan’s call for the approach to a tower, when the second bar has just appeared. Easing off the gas buys conversation time before the signal fades. A little over half a second below two bars can drop the call and erase its progress, so a tower you’re already leaving is a better place to send a short text.",
+    "challenge": "On the first leg, deliver Mom’s text and finish Nan’s call without a single dropped call.",
+    "related": ["trans-canada-trek", "canada-roadtrip"]
+  },
+  "harbour-candlepin": {
+    "heading": "Can a fallen pin pick up your spare?",
+    "strategy": "Before your second ball, look for a fallen pin lying across the lane in front of the pins still standing. A ball aimed straight at one survivor has a narrow target. Hitting the broad side of the deadwood can send it sideways into a neighbour. Give that shot a try on ball two while a clearance still earns a spare and a bonus from the next ball.",
+    "challenge": "Earn the Deadwood callout by sending a fallen pin into a standing one your ball never touches.",
+    "related": ["crokinole-night", "last-rock-curling"]
+  },
+  "return-chute": {
+    "heading": "Which return gets your next decision?",
+    "strategy": "Always read the lowest falling item first. If an old deed is below a jug, Archives gets the deed before Museum gets the jug, however eye-catching the jug looks. The fifth correct sort in a row already pays double. A rare golden find is worth five ordinary returns before that multiplier, so filing the plain item beneath it correctly can be the more valuable move.",
+    "challenge": "Build a streak of ten correct returns. The tenth ordinary return should be worth 300 points.",
+    "related": ["loonie-meltdown", "pepperoni-rain"]
+  },
+  "avro-arrow": {
+    "heading": "Is that next test ring worth crossing a missile?",
+    "strategy": "With a bare aircraft, let a ring go if a Bomarc is crossing it. A missed ring breaks the combo, but a missile breaks it and takes 28 points off Ottawa’s support. A donair changes the calculation for six seconds. Its shield can absorb several hazards before it expires, so you can hold your line through a missile and keep a run of rings alive.",
+    "challenge": "Collect three consecutive test rings, then beat that streak on a later flight using a donair shield to protect it.",
+    "related": ["fog-over-fundy", "arctic-expedition"]
+  },
+  "loonie-meltdown": {
+    "heading": "Where will the first press jam?",
+    "strategy": "The first jam picks the press farthest from your cart. Catching the early loonies from near the middle leaves a shorter repair trip than camping at either end. When the alarm goes, get under the faulty press and stay long enough to finish the repair. After seven seconds a jammed press starts spitting bad coins, which makes the repair riskier.",
+    "challenge": "Clear the first jam before the press overheats, then catch a coin from the press you just fixed.",
+    "related": ["pepperoni-rain", "return-chute"]
+  },
+  "black-rocks": {
+    "heading": "Who needs the first shout when the horn sounds?",
+    "strategy": "Watch where the visitors are headed while the water is calm. You can turn someone around on their walk towards the black rocks for five points, or earn ten once they reach them. If several are heading down together, send the early arrivals back immediately. The horn leaves only 1.7 seconds before the surge begins, and a visitor still needs time to climb away.",
+    "challenge": "Keep all three life rings through two waves and turn at least one visitor around before they reach the black rocks.",
+    "related": ["fundy-tidekeeper", "bring-em-in"]
+  },
+  "parking-scramble": {
+    "heading": "What makes a clean park at Lake Louise?",
+    "strategy": "Get the pass before the booth, then spend the last stretch of the approach lining up with an empty stall. Three corners of the car inside the lines can be enough to park, but a crooked stop near the edge leaves much of the 600-point clean-parking bonus behind. Aim your car’s centre at the middle of the space and settle there for half a second.",
+    "challenge": "Park in an open stall in the north row to earn the lakeside bonus, then beat your Inside the lines score on a second run.",
+    "related": ["last-spot", "wildlife-jam-banff"]
+  },
+  "park-hopper": {
+    "heading": "How do you save a lopsided PEI sandcastle?",
+    "strategy": "Watch the left edge of each moving layer against the left edge of the layer below. An overhang falls away and leaves a narrower surface for the next drop. A close match snaps the layer into place, adds five bonus points and gives back a little width if the tower has narrowed. An early slip is recoverable even as the blocks speed up.",
+    "challenge": "In PEI National Park, recover from one uneven layer by landing two Perfect drops before the castle falls.",
+    "related": ["great-maritime-gauntlet", "east-coast-mayhem"]
+  },
+  "mountie-ride-home": {
+    "heading": "When should you spend the horse’s second jump?",
+    "strategy": "A pothole needs only enough airtime for the horse’s feet to clear the far edge. Save the second jump for a wide obstacle or a tall moose, and spend it near the top of the first arc to stay airborne longer. In Manitoba, let a lone mosquito pass overhead with the horse on the ground. Both jumps will be ready for the next obstacle.",
+    "challenge": "Clear three ground obstacles in succession while using your second jump only once.",
+    "related": ["powerline-pedal", "trans-canada-trek"]
+  },
+  "last-spot": {
+    "heading": "Where do you wait when the lighthouse lot is full?",
+    "strategy": "Round three starts without a single empty stall. Watch for brake lights from the aisle and leave the departing car room to pull out. A rival goes after that opening a few seconds later, so having the car lined up is worth more than circling the row. Nose-in and backed-in parking both count once all four wheels are inside and the car settles.",
+    "challenge": "Claim the first stall that opens in round three without colliding with the departing car.",
+    "related": ["parking-scramble", "out-for-a-rip"]
+  },
+  "citadel-hill-climb": {
+    "heading": "How much puff should you take to the stairs?",
+    "strategy": "In stroller mode the first staircase takes 16 heaves and the second takes 20. Each spends a little of the Puff bar, and recovery on the steps is much slower than recovery on the path. Ease off for a moment on the approach while you still have forward momentum. Starting with some breath in reserve beats arriving empty and waiting halfway up the flight.",
+    "challenge": "Clear the first stroller staircase without seeing the tiredness warning, then try the same on the longer second flight.",
+    "related": ["some-steep-banff", "kouchibouguac-cycle"]
+  },
+  "bluenose": {
+    "heading": "Why does the Bluenose stall on the way to the first buoy?",
+    "strategy": "On the opening race against Elsie, pointing straight upwind towards the mark takes the drive out of the sails. Start about 45 degrees off the wind and watch the boat gather speed, then tack across when the mark lies on the other side of the wind arrow. Save the crew’s hauling effort for a heading that already moves the boat. Hauling inside the no-go wedge buys no speed.",
+    "challenge": "Round the windward mark against Elsie without getting the crew’s warning that the boat is in irons.",
+    "related": ["prairie-windrider", "newfoundland-ferry"]
+  },
+  "pepperoni-rain": {
+    "heading": "Should you catch the stick marked TNT?",
+    "strategy": "The long TNT stick is worth 100 points before the combo bonus. The short charcoal lump is the one to let through. When the two fall close together, line up slightly to the TNT side. A stick passing close to the bag gets a small pull towards its mouth on the way down, while charcoal keeps its course. You can leave a little daylight between the bag and the lump.",
+    "challenge": "Catch ten sticks in a row and let every charcoal lump pass to bring the scoring multiplier up to double.",
+    "related": ["loonie-meltdown", "return-chute"]
+  }
+}

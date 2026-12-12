@@ -16,7 +16,7 @@ path = ROOT / 'site.config.json'
 config = json.loads(path.read_text())
 changed = []
 for game in config['games']:
-    if game.get('domain_ready') or not game.get('custom_domain'):
+    if game.get('local_bundle') or game.get('domain_ready') or not game.get('custom_domain'):
         continue
     url = 'https://' + game['custom_domain'] + '/'
     try:

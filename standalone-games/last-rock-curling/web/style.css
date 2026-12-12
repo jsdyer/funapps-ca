@@ -26,7 +26,9 @@ canvas { display: block; background: #e1eeee; border-radius: 3px; width: 100%; h
 h2 { font: bold clamp(1.5rem, 3.2vw, 2rem)/1.1 Georgia, serif; letter-spacing: -.025em; }
 #status { margin-top: .45rem; font-size: .97rem; line-height: 1.38; }
 #placement, .record, details p { font-size: .85rem; line-height: 1.4; color: #3c564e; }
-#placement { margin: .5rem 0 1.05rem; }
+#placement { margin: .55rem 0 0; }
+#placement:empty { display: none; }
+#settings { margin-top: .4rem; }
 .range-label { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .15em .35em; font-weight: bold; }
 .range-label output { color: #3e5b51; font-size: .8rem; font-weight: normal; }
 input[type=range] { accent-color: #277061; width: 100%; margin: 0 0 .45rem; height: 34px; cursor: pointer; }
@@ -50,7 +52,7 @@ textarea { width: 100%; margin-top: .7rem; height: 5em; }
   details { padding: 10px 15px; }
   h2 { font-size: 1.35rem; }
   #status { font-size: .9rem; margin-top: .23rem; }
-  #placement { margin: .2rem 0 .35rem; font-size: .8rem; }
+  #placement { margin-top: .35rem; font-size: .8rem; }
   .actions button { min-height: 44px; }
   h1 { margin-top: .08em; }
   header p { margin-top: .2rem; }
@@ -65,3 +67,13 @@ textarea { width: 100%; margin-top: .7rem; height: 5em; }
   .modes input:checked + span { text-decoration: underline .18em; text-underline-offset: .2em; }
   .modes input:focus-visible + span { outline: 3px solid Highlight; outline-offset: 1px; }
 }
+
+.shot-review { margin-top: .8rem; padding: .8rem 1rem; border-left: 3px solid #427363; background: #e8ecdc; border-radius: 0 .35rem .35rem 0; }
+.shot-review h3 { margin: 0 0 .3rem; font: bold 1.1rem Georgia, serif; }
+.shot-review p { margin-top: .27rem; font-size: .87rem; line-height: 1.4; }
+.shot-review p:empty { display: none; }
+#shot-change { font-weight: bold; }
+.shot-review .trail-key { margin-top: .55rem; font-size: .8rem; }
+.trail-key span { color: #874825; margin-right: .2em; }
+.ghost-control { display: flex; align-items: center; gap: .5rem; min-height: 44px; font-size: .87rem; cursor: pointer; }
+.ghost-control input { accent-color: var(--pine); width: 1.05rem; height: 1.05rem; }

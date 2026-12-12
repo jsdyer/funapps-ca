@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f4f1e7">
   <base target="_top">
-  <meta name="description" content="Watch a Canadian coastal light, then hold and release your own lamp to repeat its published rhythm.">
+  <meta name="description" content="Echo a Canadian lighthouse signal or identify three mystery lights in the daily lookout. Practise eight published Coast Guard rhythms and keep your best matches.">
   <title>Harbour Lights · Canadian lighthouse rhythm game | FunApps</title>
   <meta property="og:title" content="Harbour Lights · Canadian lighthouse rhythm game">
-  <meta property="og:description" content="Watch a coastal light and send its rhythm back. Each round reveals the Canadian Coast Guard signal you played.">
+  <meta property="og:description" content="Echo real Canadian lighthouse signals, identify the daily mystery lights and collect eight station records in your keeper’s log.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://funapps.ca/play/harbour-lights/">
   <meta property="og:image" content="https://funapps.ca/play/harbour-lights/coast.webp">
@@ -33,8 +33,16 @@
     <main id="hl-game" data-state="idle" data-lit="off" data-steady="false">
       <header class="game-intro">
         <h1>Harbour <em>Lights</em></h1>
-        <p>Watch a Canadian coastal light. Can you send its rhythm back?</p>
+        <p>Echo a Canadian light or name the station.</p>
       </header>
+
+      <div class="mode-strip">
+        <div class="modes" role="group" aria-label="Watch mode">
+          <button type="button" id="hl-echo" aria-pressed="true">Echo watch</button>
+          <button type="button" id="hl-lookout" aria-pressed="false">Daily lookout</button>
+        </div>
+        <a href="#hl-log" id="hl-log-link" target="_self">Keeper’s log</a>
+      </div>
 
       <div class="instrument">
         <figure class="watch">
@@ -59,6 +67,7 @@
               </button>
               <button class="next-button" id="hl-next" type="button" hidden>Next signal</button>
             </div>
+            <div id="hl-choices" class="choices" role="group" aria-label="Choose the station you saw" hidden></div>
           </div>
           <div class="preferences">
           <label class="option" for="hl-steady">
@@ -80,8 +89,9 @@
         <p id="hl-detail"></p>
         <div class="traces">
           <div class="trace-row"><span>Published cycle</span><div class="trace" id="hl-reference"></div></div>
-          <div class="trace-row"><span>Your signal</span><div class="trace" id="hl-attempt"></div></div>
+          <div class="trace-row" id="hl-attempt-row"><span>Your signal</span><div class="trace" id="hl-attempt"></div></div>
         </div>
+        <p class="field-note" id="hl-field-note"></p>
         <p class="evidence-text" id="hl-data"></p>
         <div class="evidence-links">
           <a id="hl-record" href="https://coolcode.ca/lightkeeper/">View Lightkeeper record</a>
@@ -89,8 +99,16 @@
         </div>
       </section>
 
+      <details id="hl-log" class="keeper-log">
+        <summary>Keeper’s log <span id="hl-progress"></span></summary>
+        <div class="log-inner">
+          <p id="hl-log-note">Practise any station or read its published record. The log keeps your best echo and the stations you identify on this device.</p>
+          <div id="hl-stations" class="station-grid"></div>
+        </div>
+      </details>
+
       <footer class="game-footer">
-        <p>Signals from the <a href="https://notmar.gc.ca/list-lights">Canadian Coast Guard List of Lights</a>, via <a href="https://coolcode.ca/lightkeeper/">Lightkeeper</a>. The coastline is an illustration.</p>
+        <p>Signals from the <a href="https://notmar.gc.ca/list-lights">Canadian Coast Guard List of Lights</a>, via <a href="https://coolcode.ca/lightkeeper/">Lightkeeper</a>. The coastline is an illustration. <a href="/articles/reading-the-lights/">Compare two lights side by side</a>.</p>
         <div class="footer-notes">
         <details><summary>Signal data and licence</summary>
           <p>Contains information published by the Canadian Coast Guard and Department of Fisheries and Oceans licensed under the <a href="https://www.canada.ca/en/canadian-coast-guard/corporate/publications/open-information-licence.html">Canadian Coast Guard Open Information Licence</a>. This Information is available in its original format for free download on the <a href="https://www.canada.ca/en/canadian-coast-guard.html">Canadian Coast Guard website</a> and the <a href="https://notmar.gc.ca/list-lights">Monthly Edition of the Notices to Mariners (NOTMAR) website</a>.</p>
@@ -98,7 +116,7 @@
         </details>
         <details>
           <summary>How to play</summary>
-          <p>Watch one signal cycle. When it’s your turn, hold the key down while the lamp would be lit and release it for the gaps. Use touch, a mouse or the space bar. Steady light keeps the lamp still while the text cues change. Cue tone plays a synthesized sound during each flash. Your final release ends the attempt. Each round reveals the source timings.</p>
+          <p>Watch one signal cycle. When it’s your turn, hold the key down while the lamp would be lit and release it for the gaps. Use touch, a mouse or the space bar. Steady light keeps the lamp still while the text cues change. Cue tone plays a synthesized sound during each flash. Your final release ends the attempt. Each round reveals the source timings.</p><p>In Daily lookout, watch the colour, count the flashes and notice their spacing. Choose the station whose published signal matches. You can replay before choosing. Everyone gets the same three stations for each UTC date. Open the keeper’s log to practise individual lights.</p>
         </details>
         </div>
       </footer>

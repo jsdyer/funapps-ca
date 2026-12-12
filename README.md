@@ -2,7 +2,7 @@
 
 A little corner of the internet for casual games, curious detours, and feel-good fun. Built for funapps.ca with Canada in mind.
 
-The public Netlify hub includes a configurable directory of standalone games, the original local activities below, and a central sitemap. The original games retain their own hosting; regional games are bundled into this hub at `/play/<slug>/`. Every catalogue game also gets a descriptive page.
+The Netlify hub publishes the arcade, local activities, player guides and a central sitemap. Games with portable web releases run under `/play/<slug>/`. When a game has a `legacy_url`, its guide keeps a link to the earlier host for browser saves. The hub build removes standalone deployment files and normalizes canonical and social URLs in the copy only. Other games retain their dedicated hosts.
 
 ## Publish the FunApps hub on Netlify
 
@@ -36,7 +36,7 @@ The gold game-controller mark is provided as `favicon.png` (96 × 96), `favicon.
 
 ## Add or edit a standalone game
 
-Edit **`site.config.json`** and rebuild. No HTML editing is needed to update the catalogue, detail pages, search categories, count or sitemap. The game order follows the file, with `featured: true` entries first.
+Edit **`site.config.json`** and add a matching entry in **`guides/*.json`**. Include a `heading`, a practical `strategy` checked against the game rules, a playable `challenge` and two distinct companion slugs in `related`. Update `detail_updated_at` when a guide changes. Run `python3 -m unittest discover` and `python3 build.py`. The homepage starts with the nine pictured games in `OPENING_GAMES`, followed by featured entries and the rest of the catalogue. The collection filters use `COLLECTIONS` in `build.py`. All cards are present without JavaScript.
 
 ```json
 {
@@ -59,7 +59,7 @@ Run the focused build checks with `python3 -m unittest test_build.py`.
 
 ## Harbour Lights
 
-The FunApps homepage features [Harbour Lights](https://funapps.ca/play/harbour-lights/). Its source lives in `standalone-games/harbour-lights/`. The round data comes from CoolCode's [Lightkeeper](https://coolcode.ca/lightkeeper/) and the Canadian Coast Guard List of Lights. The game shows the record for each round at the reveal.
+The FunApps homepage features [Harbour Lights](https://funapps.ca/play/harbour-lights/). Its source lives in `standalone-games/harbour-lights/`. The round data comes from CoolCode's [Lightkeeper](https://coolcode.ca/lightkeeper/) and the Canadian Coast Guard List of Lights. The game shows the record for each round at the reveal. Daily lookout and Echo watch share the same records with the interactive [Peggy’s Cove field notes](https://funapps.ca/articles/reading-the-lights/). Review the article’s printed timings and compare all three pairs when refreshing the deck.
 
 To verify the checked-in deck, run `python3 scripts/import_harbour_lights.py --check`. For an offline check, add `--checkout /path/to/lightkeeper` with the pinned revision available locally. To refresh it, review the identifiers and revision in the importer, confirm each listed timing and correction edition, regenerate the deck and run the game's tests. The ordinary FunApps build uses the saved deck.
 

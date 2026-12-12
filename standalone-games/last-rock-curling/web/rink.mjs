@@ -2,7 +2,7 @@ import { ice } from './ice.mjs';
 
 export const sideways = () => window.matchMedia('(max-width: 640px)').matches;
 
-export function paintSheet(canvas, board, aim, phase, sweeping, trail) {
+export function paintSheet(canvas, board, aim, phase, sweeping, shot, previousShot) {
   const context = canvas.getContext('2d');
   const size = canvas.getBoundingClientRect();
   const density = Math.min(window.devicePixelRatio || 1, 3);
@@ -52,11 +52,37 @@ export function paintSheet(canvas, board, aim, phase, sweeping, trail) {
     c.strokeStyle = '#344a42'; c.lineWidth = 1.5;
     c.beginPath(); c.arc(ice.centre + aim, ice.tee, 4, 0, Math.PI * 2); c.stroke();
   }
-  if (trail.length) {
-    c.strokeStyle = '#426e784c'; c.lineWidth = 2.2;
+  if (previousShot) {
+    c.strokeStyle = '#375f83'; c.lineWidth = 2;
+    c.setLineDash([2, 5]);
     c.beginPath();
-    trail.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y));
+    previousShot.path.forEach(({x, y}, i) => i ? c.lineTo(x, y) : c.moveTo(x, y));
     c.stroke();
+    c.setLineDash([]);
+    const {x, y} = previousShot.path.at(-1);
+    c.beginPath(); c.moveTo(x, y - 6); c.lineTo(x + 6, y); c.lineTo(x, y + 6);
+    c.lineTo(x - 6, y); c.closePath();
+    c.fillStyle = '#fffbee'; c.fill(); c.stroke();
+  }
+  if (shot) {
+    c.strokeStyle = '#37685f'; c.lineWidth = 2;
+    c.beginPath();
+    shot.path.forEach(({x, y}, i) => i ? c.lineTo(x, y) : c.moveTo(x, y));
+    c.stroke();
+    // Small crossbars give swept ice its own texture even in greyscale.
+    let brushSpacing = 0;
+    for (let i = 1; i < shot.path.length; i++) {
+      const a = shot.path[i - 1], b = shot.path[i];
+      if (!b.swept) { brushSpacing = 0; continue; }
+      const dx = b.x - a.x, dy = b.y - a.y, length = Math.hypot(dx, dy);
+      if (!length) continue;
+      brushSpacing -= length;
+      if (brushSpacing <= 0) {
+        const nx = -dy / length * 3, ny = dx / length * 3;
+        line(b.x - nx, b.y - ny, b.x + nx, b.y + ny, '#874825', 2);
+        brushSpacing = 7;
+      }
+    }
   }
   for (const rock of board.rocks) {
     if (!rock.active) continue;

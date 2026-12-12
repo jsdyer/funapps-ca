@@ -152,3 +152,57 @@ h1 em { font-weight: 400; }
   .trace span[data-lit="on"] { background: Highlight; }
   .state-dot { border: 1px solid CanvasText; }
 }
+
+.mode-strip, .modes { display: flex; align-items: center; gap: .4rem; }
+.mode-strip { justify-content: space-between; gap: .4rem .75rem; margin-bottom: 12px; }
+.modes { padding: 3px; border: 1px solid var(--rule); border-radius: 5px; background: #eaeade; }
+.modes button { padding: .45rem .8rem; min-height: 36px; border: 0; border-radius: 3px; background: transparent; color: var(--sub); font-weight: 700; }
+.modes button[aria-pressed=true] { background: #1e4844; color: white; }
+.mode-strip a { font-size: .9rem; font-weight: 650; }
+.choices { display: grid; gap: .45rem; margin-top: .8rem; }
+.choices button { text-align: left; background: #f8f7ed; border: 1px solid #7a9186; color: var(--ink); border-radius: 3px; padding: .5rem .75rem; }
+.choices button:hover { background: #e7ecdd; }
+.choices strong, .choices small { display: block; }
+.choices small, .station-card small { color: var(--sub); font-size: .85rem; }
+.result [hidden] { display: none; }
+.keeper-log { margin-top: 24px; border-block: 1px solid var(--rule); }
+.keeper-log summary { padding: 13px 0; cursor: pointer; font: 500 1.5rem/1.3 var(--serif); }
+.keeper-log summary span { margin-left: .45rem; vertical-align: .1em; font: 600 .82rem/1.4 var(--sans); color: var(--sub); }
+.log-inner { padding: 0 0 18px; }
+.log-inner > p { margin-bottom: 14px; color: var(--sub); }
+.station-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr)); gap: 10px; }
+.station-card { padding: 14px; background: var(--card); border: 1px solid #bbbfae; border-top: 3px solid var(--station-ink); }
+.station-card h3 { font: 500 1.25rem/1.15 var(--serif); margin: 0 0 .5rem; }
+.station-card .trace { min-height: 9px; margin: .55rem 0 .4rem; }
+.station-card .trace span[data-lit=on] { background: var(--station-ink); }
+.station-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem .85rem; margin-top: .55rem; }
+.station-actions button { padding: .48rem .65rem; border: 1px solid #8a9e91; background: transparent; color: var(--ink); border-radius: 3px; font-weight: 700; }
+.station-actions a { font-size: .86rem; }
+@media (max-width: 450px) {
+  .mode-strip { gap: .35rem; }
+  .modes { gap: .1rem; }
+  .modes button { padding-inline: .55rem; font-size: .88rem; }
+  .mode-strip a { font-size: .82rem; }
+  .game-intro { margin-bottom: 13px; }
+  .keeper-log summary { font-size: 1.32rem; }
+  .keeper-log summary span { display: block; margin-left: 1.3rem; }
+}
+.field-note { border-left: 3px solid var(--accent); padding: .38rem .85rem; max-width: 68ch; font-size: 1.02rem; }
+@media (max-width: 450px) {
+  .game-intro { margin-block: 12px 10px; }
+  .game-intro > p { margin-top: .3rem; font-size: .96rem; }
+  .seascape {
+    flex: none;
+    aspect-ratio: 2 / 1;
+    /* Crop around the lantern, so the overlay stays registered to the glass. */
+    background-size: cover;
+    background-position: 71.3% 31.6%;
+  }
+  .console-inner { padding: 12px 14px; }
+  .console .round { font-size: .71rem; }
+  #hl-prompt { font-size: .92rem; margin: .35rem 0 .65rem; }
+  .controls { gap: .45rem; }
+  .controls button { padding-inline: .4rem; }
+  .mode-strip { margin-bottom: 8px; }
+  .mode-strip a, .modes button { white-space: nowrap; }
+}

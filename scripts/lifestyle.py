@@ -10,6 +10,18 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "lifestyle"
 REGIONS = ("Halifax", "Langley")
 CHECKED = "2026-11-26"
+REVISIONS = {
+    "/apps/two-hour-escape/": "2026-12-12",
+    "/apps/two-hour-escape/halifax/": "2026-12-12",
+    "/apps/two-hour-escape/langley/": "2026-12-12",
+    "/apps/rainy-saturday/": "2026-12-12",
+    "/apps/game-night/": "2026-12-12",
+    "/apps/canadian-finds/": "2026-12-12",
+}
+
+
+def modified(path):
+    return REVISIONS.get(path)
 
 
 def read(name):
@@ -34,15 +46,17 @@ def home_sections(apps):
 
 
 def options(app, rows, region):
-    fixed = {"minutes": [("30", "30 minutes"), ("60", "1 hour"), ("90", "90 minutes"), ("120", "2 hours")],
-             "sale": [("sale", "On sale only")],
-             "budget": [("500", "$5 CAD"), ("1500", "$15 CAD"), ("3000", "$30 CAD"), ("5000", "$50 CAD")]}
+    fixed = {"sale": [("sale", "On sale only")],
+             "budget": [("500", "$5 CAD"), ("1500", "$15 CAD"), ("3000", "$30 CAD")]}
     fields = []
     for key, label in app["filters"]:
         values = fixed.get(key)
-        if values is None:
+        if key == "minutes":
+            durations = sorted({row[key] for row in rows})
+            values = [(str(n), f"Up to {n} minutes") for n in durations[:-1]]
+        elif values is None:
             values = [(v, v) for v in sorted({row[key] for row in rows})]
-        default = {"region":"Both regions","minutes":"Up to 2 hours","budget":"Under $50 CAD","sale":"All qualifying games"}.get(key, "Any")
+        default = {"region":"Both regions","minutes":"Any duration","budget":"Any budget up to $50 CAD","sale":"All qualifying games"}.get(key, "Any")
         opts = [f'<option value="">{default}</option>']
         for value, text in values:
             selected = ' selected' if key == 'region' and value == region else ''
@@ -51,41 +65,39 @@ def options(app, rows, region):
     return ''.join(fields)
 
 
-def result_card(app, row, rows, snapshot):
+def result_card(app, row, rows):
     slug = app["slug"]
     attrs = {"id": row["id"], **{k: str(row[k]) for k in ("region","minutes","mood","admission","players","cents") if k in row}}
     attr = ' '.join(f'data-{k}="{escape(v)}"' for k, v in attrs.items())
     title = escape(row["name"])
     end = ''
-    hidden = ''
     extra = ''
     if slug in ("two-hour-escape", "rainy-saturday"):
         meta = row["location"] + " · " + (str(row["minutes"]) + " min on site" if "minutes" in row else row["admission"])
         extra = '<p class="challenge">'+escape(row["challenge"])+'</p>'
+        if row.get("visit"):
+            extra += f'<p>{escape(row["visit"])}</p>'
         link, label = row["link"], row["source"] + " visitor information"
         if row.get("snack"):
             stop = row["snack"]
             end = f'<p>Snack detour: <a href="{escape(stop["url"])}">{escape(stop["name"])}</a>. {escape(stop["tip"])}</p>'
         if row.get("calendar"):
-            end = f'<p><a href="{escape(row["calendar"])}">Check the library event calendar</a> for a programme to pair with your visit.</p>'
+            end = f'<p><a href="{escape(row["calendar"])}">See events at {escape(row["location"])}</a></p>'
         if row.get("backup"):
             backup = next(other for other in rows if other["id"] == row["backup"])
             end = f'<p>Free backup: <a href="{escape(backup["link"])}">{escape(backup["location"])}</a></p>'
     elif slug == "game-night":
         meta = row["mood"] + " · " + row["players"]
-        price = snapshot["prices"].get(row["id"], {})
-        visible = isinstance(price.get("cents"), int) and price["cents"] < 1500
-        hidden = '' if visible else ' hidden'
-        line = f'Last checked CAD ${price["cents"]/100:.2f}' if visible else 'Price unavailable'
-        extra = '<p class="price">'+line+'</p>'
+        # A static page can outlive even a fresh build-time price.
+        extra = '<p class="price"></p>'
         label, link = "View on Steam Canada", f'https://store.steampowered.com/app/{row["id"]}/?cc=ca'
     else:
         meta = row["shop"] + " · " + row["mood"]
         extra = f'<p class="price">CAD ${row["cents"]/100:.2f}</p><p>{escape(row["origin"])}</p>'
-        end = '<label class="pick"><input type="checkbox" class="shortlist"> Add to shortlist</label>'
+        end = '<label class="pick" hidden><input type="checkbox" class="shortlist"> Add to shortlist</label>'
         label, link = "Check shop price", row["link"]
     event = ' data-umami-event="deal-open" data-umami-event-item="'+escape(row["id"])+'"' if slug in ("game-night","canadian-finds") else ''
-    return f'''<article class="result" {attr}{hidden}><p class="result-meta">{escape(meta)}</p><h2>{title}</h2>
+    return f'''<article class="result" {attr}><p class="result-meta">{escape(meta)}</p><h2>{title}</h2>
 <p>{escape(row["description"])}</p>{extra}<a class="source-link" href="{escape(link)}"{event}>{escape(label)} ↗</a>{end}</article>'''
 
 
@@ -118,11 +130,11 @@ def publish(dist, base, page_head, apps):
             state = {}
             if slug == "game-night":
                 state = snapshot
-                note = 'Price snapshot from '+snapshot["checked"][:10]+'. Open Steam to confirm availability.'
+                note = 'Open a game on Steam Canada to check whether its current price is under $15 CAD.'
             if slug == "canadian-finds":
                 note = 'Shop prices checked '+finds["checked"]+'. Stock and shipping vary by retailer.'
-            cards = ''.join(result_card(app,row,rows,snapshot) for row in rows if not region or row["region"]==region)
-            summary = '<aside class="shortlist-summary" id="shortlist-total" aria-live="polite">Your shortlist is empty.</aside>' if slug == "canadian-finds" else ''
+            cards = ''.join(result_card(app,row,rows) for row in rows if not region or row["region"]==region)
+            summary = '<aside class="shortlist-summary" id="shortlist-total" aria-live="polite" hidden></aside>' if slug == "canadian-finds" else ''
             regions = ' data-region="'+region+'"' if region else ''
             visible_filters = [f for f in app["filters"] if not(region and f[0]=="region")]
             controls = options({**app, "filters":visible_filters},rows,region)
@@ -130,7 +142,7 @@ def publish(dist, base, page_head, apps):
 <div class="app-intro" style="--tint:{app['color']}"><img alt="" src="/icons/{slug}.png" width="88" height="88"><div><h1>{escape(title)}</h1><p>{escape(app['intro'] if not region else description)}</p></div></div>
 {region_nav}<form class="app-controls" hidden>{controls}<button type="reset">Reset</button></form>
 <p class="source-note" id="source-note">{escape(note)}</p>{summary}<p id="count" role="status"></p>
-<div class="results">{cards}</div><p id="no-results" hidden>No matches for these choices. Try another filter or reset.</p>
+<div class="results">{cards}</div><div id="no-results" hidden><p id="empty-note"></p><button type="button" id="adjust-filter" hidden></button></div>
 <script type="application/json" id="app-state">{json.dumps(state)}</script>
 <footer class="app-footer"><a href="/games/{app['related_game']['slug']}/">Try {escape(app['related_game']['name'])}</a><a href="/">FunApps home</a><a href="/#{heading.lower().replace(" ","-")}">More ways to {heading.lower()}</a><a href="/privacy/">Privacy</a><a href="/contact/">About &amp; contact</a></footer></main></body></html>'''
             (destination / "index.html").write_text(head + markup)

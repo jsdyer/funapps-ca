@@ -97,9 +97,10 @@
       "location": "Halifax Central Library",
       "description": "Pick a subject neither of you knows, find the most surprising book on it, and trade one fact before you leave.",
       "challenge": "Finish with a look out over Spring Garden Road.",
+      "visit": "The library is at 5440 Spring Garden Road. Regular Saturday hours are 9 a.m. to 6 p.m.",
       "link": "https://www.halifaxpubliclibraries.ca/locations/halifax-central-public-library/",
       "source": "Halifax Public Libraries",
-      "calendar": "https://halifax.bibliocommons.com/v2/events"
+      "calendar": "https://halifax.bibliocommons.com/v2/events?locations=SGA"
     },
     {
       "id": "maritime-museum",
@@ -121,6 +122,7 @@
       "location": "Art Gallery of Nova Scotia",
       "description": "Choose one colour at the door and follow it through the galleries. Compare the two most different ways artists used it.",
       "challenge": "Give your favourite work a second title of your own.",
+      "visit": "Nova Scotia residents under 25 get free admission. Regular Saturday hours are 10 a.m. to 5 p.m.",
       "link": "https://agns.ca/visit/plan-your-visit/",
       "source": "Art Gallery of Nova Scotia",
       "backup": "central-library"
@@ -135,7 +137,7 @@
       "challenge": "Find a cover that could pass for a postcard from BC.",
       "link": "https://www.fvrl.bc.ca/locations/fort-langley-library",
       "source": "Fraser Valley Regional Library",
-      "calendar": "https://www.fvrl.bc.ca/events"
+      "calendar": "https://www.fvrl.bc.ca/events?f%5B0%5D=location%3A98"
     },
     {
       "id": "flight-museum",
@@ -145,6 +147,7 @@
       "location": "Canadian Museum of Flight",
       "description": "Spend the indoor part of your visit comparing aircraft shapes. Sketch two wing outlines and see if your companion can identify them.",
       "challenge": "Choose a cockpit you would like to see from the pilot’s seat.",
+      "visit": "Regular Saturday hours are 10 a.m. to 4 p.m. The museum publishes a separate holiday schedule.",
       "link": "https://canadianmuseumofflight.ca/about/admission-and-hours/",
       "source": "Canadian Museum of Flight",
       "backup": "fort-library"
@@ -154,12 +157,12 @@
       "region": "Langley",
       "name": "Plan a miniature local expedition",
       "admission": "Free entry",
-      "location": "Langley City Library",
+      "location": "City of Langley Library",
       "description": "Find a travel book about a place you could reach in a day. Each person picks one stop and explains what makes it worth the journey.",
       "challenge": "Sketch the route on a scrap of paper before you check a map.",
-      "link": "https://www.langleycity.ca/community-culture/community-services/public-library",
-      "source": "Langley City",
-      "calendar": "https://www.fvrl.bc.ca/events"
+      "link": "https://www.fvrl.bc.ca/locations/city-langley-library",
+      "source": "Fraser Valley Regional Library",
+      "calendar": "https://www.fvrl.bc.ca/events?f%5B0%5D=location%3A95"
     }
   ]
 }
