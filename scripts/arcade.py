@@ -73,6 +73,15 @@ def bar(game=None, guide=None):
 <div class="fa-options">{finder()}{tools}</div></nav></div>{panel}'''
 
 
+def poster_description(game):
+    return f"{game['name']} game poster. {game.get('poster_alt') or 'Canadian arcade artwork from FunApps.ca.'}"
+
+
+def card_dimensions():
+    return ('<meta property="og:image:type" content="image/jpeg">'
+            '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">')
+
+
 def build_play(dist, game, guide, rewrites, analytics):
     slug = game["slug"]
     place = dist / "play" / slug
@@ -97,9 +106,12 @@ def build_play(dist, game, guide, rewrites, analytics):
     head = (f'<link rel="canonical" href="{game["url"]}">\n<meta name="funapps-game-id" content="{slug}">\n')
     title = escape(game["name"])
     description = escape(game["description"])
-    photo = f'https://funapps.ca/art/{slug}.webp'
+    photo = f'https://funapps.ca/art/share/{slug}.jpg'
+    poster_alt = escape(poster_description(game))
     socials = (f'<meta property="og:title" content="{title}"><meta property="og:description" content="{description}">'
                f'<meta property="og:image" content="{photo}"><meta property="og:url" content="{game["url"]}">'
+               f'{card_dimensions()}<meta property="og:image:alt" content="{poster_alt}">'
+               f'<meta name="twitter:image:alt" content="{poster_alt}">'
                f'<meta property="og:site_name" content="FunApps"><meta property="og:type" content="website">'
                f'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{photo}">')
     menu = bar(game, guide)

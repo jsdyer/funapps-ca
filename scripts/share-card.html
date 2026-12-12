@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en-CA">
+<meta charset="utf-8">
+<title>FunApps game poster</title>
+<style>
+@font-face{font-family:Outfit;src:url(../standalone-games/portable/shared/outfit-latin-wght-normal.woff2);font-weight:100 900}
+@font-face{font-family:Fraunces;src:url(../standalone-games/portable/shared/fraunces-latin-wght-normal.woff2);font-weight:100 900}
+*{box-sizing:border-box}
+body{margin:0;width:1200px;height:630px;background:#fcf3db radial-gradient(#865c2f13 1px,transparent 1px) 0 0/6px 6px;color:#103446;font:500 29px/1.18 Outfit}
+main{height:570px;display:grid;grid-template-columns:1fr 768px;gap:30px;align-items:center;padding:0 30px 0 36px}
+#art{width:768px;height:512px;border-radius:12px;outline:5px solid #103446;box-shadow:0 11px #103446;object-fit:contain;display:block}
+aside{min-width:0;height:500px;display:grid;grid-template-rows:44px minmax(0,1fr) 64px}
+header{display:flex;gap:14px;align-items:center;font-weight:820;font-size:21px;letter-spacing:2px;text-transform:uppercase;color:#9e3829}
+header img{width:48px}
+section{align-self:center;min-width:0}
+h1{font:840 76px/1.01 Fraunces;letter-spacing:-.058em;text-wrap:balance;margin:0}
+h1 small{font:680 .61em/1.06 Fraunces;letter-spacing:-.035em;display:block;color:#a53526;margin-top:13px}
+p{margin:22px 0 0;color:#29495a;line-height:1.22;text-wrap:balance;letter-spacing:-.02em}
+strong{display:flex;align-items:center;font:900 49px/1 Outfit;letter-spacing:-.055em}
+strong span{color:#ae3e2a}
+strong img{margin-right:12px;width:55px}
+footer{background:#103446 url(../arcade/ribbon.svg) center/320px 40px repeat-x;height:60px}
+</style>
+<main>
+ <aside>
+  <header><img src="../arcade/flag.svg" alt="">Harbour Arcade</header>
+  <section><h1></h1><p></p></section>
+  <strong><img src="../arcade/maple.svg" alt="">funapps<span>.ca</span></strong>
+ </aside>
+ <img id="art" alt="">
+</main>
+<footer></footer>
+<script>
+async function compose({name,slug,line}) {
+ const art = document.getElementById('art');
+ const h1 = document.querySelector('h1');
+ const box = document.querySelector('section');
+ const [main,...sub] = name.split(/: | — /);
+ h1.textContent = main;
+ if (sub.length) {
+   const detail = document.createElement('small');
+   detail.textContent = sub.join(' · ');
+   h1.append(detail);
+ }
+ document.querySelector('p').textContent = line;
+ art.src = '../art/posters/' + slug + '.webp';
+ await Promise.all([...document.images].map(image=>image.decode()));
+ await document.fonts.ready;
+ for (let size=80;size>=36;size--) {
+   h1.style.fontSize = size+'px';
+   if (box.scrollHeight<=339 && box.scrollWidth<=box.clientWidth && box.getBoundingClientRect().right <= art.getBoundingClientRect().left-25) return size;
+ }
+ throw Error('Check the headline fit for '+slug);
+}
+</script>
+</html>

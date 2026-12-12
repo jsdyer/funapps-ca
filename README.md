@@ -10,11 +10,17 @@ The featured list controls the first cards, the Featured filter and the opening 
 
 ## Schedule homepage postcards
 
-Use <https://funapps.ca/admin/scenes/> to preview the rotation on any Halifax date. Set each illustration to All year, Seasonal or Off. Review changes and copy the settings into `scenes.json` on GitHub, or publish with the same owner permissions used for featured games. Keep one or more scenes on all year. The first all-year scene provides a script-free fallback. The first all-year WebP supplies the social card.
+Use <https://funapps.ca/admin/scenes/> to preview the rotation on any Halifax date. Set each illustration to All year, Seasonal or Off. Review changes and copy the settings into `scenes.json` on GitHub, or publish with the same owner permissions used for featured games. Keep one or more original postcards on all year. The first all-year postcard provides a script-free fallback. The first all-year WebP supplies the social card.
 
 Both endpoints of a seasonal range are included each year. A December start and a January end span New Year’s Day. The first release keeps New Year off and omits the SVG from the published site. To include it in future, select Seasonal on that card, confirm the dates and publish. A changed setting needs a build. Ordinary calendar changes take effect at the next page load without a build.
 
-The homepage loads a single postcard, remembers its ID in session storage and advances on reload. Use either arrow to browse without waiting. The shared clock and season checks live in `arcade/scenes.js`. Add new artwork and its title and description in `scripts/scenes.py` and add the corresponding schedule to `scenes.json`.
+The homepage loads one illustration on arrival. It picks between the original postcards, featured posters and other game posters with equal probability, remembers the last ID in session storage and cycles groups on reload. Use either arrow or the title menu to browse. The shared clock and season checks live in `arcade/scenes.js`. Add new artwork and its title and description in `scripts/scenes.py` and add the corresponding schedule to `scenes.json`.
+
+## Game posters and social sharing
+
+Open <https://funapps.ca/admin/scenes/#posters> to search, schedule and download the art. The ZIP contains a JPG per public game plus a CSV with matching filenames, captions, links and alt text. The editor changes homepage visibility only. Game guides still offer the art through `/games/<slug>/#poster`. An active poster can open on the homepage with `/?poster=<slug>`. Use the play or guide URL to share a specific game on social media.
+
+Keep the original 16:9 catalogue covers. Each full illustration is a separate 768 × 512 WebP in `art/posters/`. Add a description to `poster-descriptions.json`, a line to `scripts/share-lines.json` and a `game-<slug>` rule to `scenes.json`. The 1200 × 630 JPG in `art/share/` is rendered from `scripts/share-card.html`. For artwork, hook or title changes, run `node scripts/render-share.cjs <slug>` with Playwright and Chromium installed locally. Omit the slug to regenerate all cards. Set `CHROMIUM_PATH` to use another local Chromium binary. Check the title fit and commit both assets. The Netlify build uses the checked-in JPGs.
 
 ## Publish the FunApps hub on Netlify
 
@@ -220,7 +226,7 @@ With Umami enabled, page views, activity opens and saves, and outbound deal clic
 
 | Event | When it fires | Event fields |
 | --- | --- | --- |
-| `game-launch` | A visitor follows a Play link on the hub or a guide. | Game slug and button location (`hero`, `arcade`, `search`, `guide`, `related`, or `bulletin`). |
+| `game-launch` | A visitor follows a Play link on the hub or a guide. | Game slug and button location (`hero`, `poster`, `guide-poster`, `arcade`, `search`, `guide`, `related`, or `bulletin`). |
 | `game-interaction` | First real control input on a play page, including game menu buttons. Toolbar and guide interactions do not count. | Game slug. |
 | `game-engaged` | A later control input after 30 visible seconds since first input. At most once per page. Paused time can count. | Game slug. |
 | `story-open` / `app-open` | Open a story from the homepage or select a planning app. | Story slug and source, or app slug. |
@@ -229,7 +235,7 @@ With Umami enabled, page views, activity opens and saves, and outbound deal clic
 
 Sharing also works with analytics off. Shared daily links retain the ice date in UTC. Practice and two-player links open a fresh game in the selected mode. The share and curling events omit result text, scores, clipboard contents, recipients and player identifiers.
 
-Game guides and play pages use the full `art/<slug>.webp` cover for social previews.
+Game guides and play pages use the branded `art/share/<slug>.jpg` card for social previews. Poster file links on guides emit `poster-download` with game and format when measurement is enabled. This measures clicks, not completed downloads.
 
 ## Publisher and advertising settings
 

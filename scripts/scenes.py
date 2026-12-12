@@ -1,8 +1,11 @@
 """Build the public postcard roll and the owner's scene editor from one schedule."""
+import csv
 from datetime import date
 from html import escape
+from io import StringIO
 import json
 from pathlib import Path
+from zipfile import ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 ART = {
@@ -17,8 +20,9 @@ ART = {
 SIZES = '(max-width: 780px) 92vw, (max-width: 1010px) 47vw, (max-width: 1490px) 53vw, 796px'
 
 
-def validate(settings):
-    if not isinstance(settings, dict) or settings.keys() != ART.keys():
+def validate(settings, games=()):
+    keys = set(ART) | {'game-' + game['slug'] for game in games}
+    if not isinstance(settings, dict) or settings.keys() != keys:
         raise ValueError('scenes.json must configure every illustration once')
     for key, rule in settings.items():
         mode = rule.get('mode') if isinstance(rule, dict) else None
@@ -32,13 +36,13 @@ def validate(settings):
                     raise ValueError(f'{key}: {field} must be a calendar date in MM-DD form') from None
         elif mode not in ('always', 'off') or len(rule) != 1:
             raise ValueError(f'{key}: choose always, season with start and end, or off')
-    if not any(rule['mode'] == 'always' for rule in settings.values()):
-        raise ValueError('Keep at least one homepage scene active all year')
+    if not any(settings[key]['mode'] == 'always' for key in ART):
+        raise ValueError('Keep at least one original postcard active all year')
 
 
-def catalogue():
+def catalogue(games=()):
     settings = json.loads((ROOT / 'scenes.json').read_text())
-    validate(settings)
+    validate(settings, games)
     public, editor = [], []
     for key, (title, alt) in ART.items():
         rule = settings[key]
@@ -58,13 +62,27 @@ def catalogue():
         editor.append(dict(item, src=None if held else small))
         if rule['mode'] != 'off':
             public.append(dict(item, src=large, srcset=srcset, **rule))
+    for game in games:
+        slug = game['slug']
+        key = 'game-' + slug
+        alt = game.get('poster_alt')
+        if not isinstance(alt, str) or not alt.strip():
+            raise ValueError(f'{slug}: missing poster description')
+        for asset in (f'art/posters/{slug}.webp', f'art/share/{slug}.jpg'):
+            if not (ROOT / asset).is_file():
+                raise ValueError(f'{slug}: missing poster asset {asset}')
+        item = dict(id=key, game=slug, title=game['name'], alt=alt,
+                    src=f'/art/posters/{slug}.webp', featured=bool(game.get('featured')))
+        editor.append(item)
+        if settings[key]['mode'] != 'off':
+            public.append(dict(item, **settings[key]))
     return public, dict(scenes=editor, settings=settings)
 
 
 def homepage(source, public):
     # Social cards and script-free visits always use an evergreen image.
     default = next(scene for scene in public if scene['mode'] == 'always')
-    social = next((s for s in public if s['mode'] == 'always' and s['srcset']), None)
+    social = next((s for s in public if s['mode'] == 'always' and s.get('srcset')), None)
     source = source.replace('<!-- SCENE_IMAGE -->', social['src'] if social else '/art/maritime-harbour.webp')
     source = source.replace('<!-- SCENE_ALT -->', escape(social['alt']) if social else 'A fishing boat at a Canadian wharf')
     fallback = (f'<noscript><img class="harbour-print" src="{default["src"]}" '
@@ -79,3 +97,21 @@ def write_editor(dist, editor):
         # Unreleased art stays in the repository, even on the admin page.
         (dist / 'art/scenes/midnight.svg').unlink()
     (dist / 'admin/scenes/catalogue.json').write_text(json.dumps(editor, ensure_ascii=False, indent=2) + '\n')
+
+
+def write_press_kit(dist, games):
+    # Package public cards in one reproducible download.
+    copy = json.loads((ROOT / 'scripts/share-lines.json').read_text())
+    table = StringIO()
+    rows = csv.writer(table)
+    rows.writerow(('Poster', 'Game', 'Caption', 'Play URL', 'Image description'))
+    destination = dist / 'admin/scenes/funapps-posters.zip'
+    with ZipFile(destination, 'w') as archive:
+        for game in sorted(games, key=lambda game: game['slug']):
+            slug = game['slug']
+            name = f'funapps-{slug}.jpg'
+            rows.writerow((name, game['name'], copy[slug], game['url'], game['poster_alt']))
+            archive.writestr(ZipInfo(name), (dist / 'art/share' / (slug + '.jpg')).read_bytes())
+        archive.writestr(ZipInfo('captions.csv'), table.getvalue().encode('utf-8-sig'))
+    editor = destination.with_name('index.html')
+    editor.write_text(editor.read_text().replace('<!-- KIT_SIZE -->', f'{destination.stat().st_size / 1e6:.1f} MB'))

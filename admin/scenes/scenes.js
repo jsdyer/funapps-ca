@@ -23,7 +23,9 @@
   const validRule = rule => rule && (rule.mode==='season'
     ? Object.keys(rule).length===3 && validDate(rule.start) && validDate(rule.end)
     : ['always','off'].includes(rule.mode) && Object.keys(rule).length===1);
-  let scenes, original, draft, changes;
+  let scenes, postcards, posters, published, original, draft, changes;
+  const batch = 9;
+  let limit = batch;
   const cards = new Map();
   const content = () => JSON.stringify(draft,null,2) + '\n';
   // Ignore harmless ordering changes. Never overwrite new fields or missing keys.
@@ -56,10 +58,10 @@
   }
 
   function makeCard(scene) {
-    const {id, title, alt, src} = scene;
+    const {id, title, alt, src, game, featured} = scene;
     const card = $('scene').content.firstElementChild.cloneNode(true);
-    const rule = original[id];
-    card.querySelector('h2').textContent = title;
+    const rule = draft[id];
+    card.querySelector('h3').textContent = title;
     card.querySelector('legend').textContent = title + ' schedule';
     const picture = card.querySelector('.picture');
     if (src) {
@@ -73,8 +75,27 @@
       link.href = 'https://github.com/jsdyer/funapps-ca/blob/main/art/scenes/midnight.svg';
       link.target = '_blank';
       link.rel = 'noreferrer';
-      link.textContent = 'View artwork on GitHub ↗';
+      link.textContent = 'View artwork on GitHub';
       picture.append('Held back from the site',link);
+    }
+    if (game) {
+      card.className = 'poster-card';
+      if (featured) {
+        const star = document.createElement('span');
+        star.textContent = '★ ';
+        star.title = 'Featured game';
+        card.querySelector('h3').prepend(star);
+      }
+      const links = $('poster-links').content.firstElementChild.cloneNode(true);
+      links.querySelector('.poster-view').href = '/games/' + game + '/#poster';
+      links.querySelector('.poster-home').href = '/?poster=' + game;
+      links.querySelector('.poster-save').href = src;
+      links.querySelector('.poster-share').href = '/art/share/' + game + '.jpg';
+      for (const link of links.children) {
+        link.setAttribute('aria-label', (link.hasAttribute('download') ? 'Download ' : '') +
+          link.textContent.replace('↓','').trim() + ' for ' + title + (link.target ? ' (opens in a new tab)' : ''));
+      }
+      card.querySelector('.info').append(links);
     }
     for (const input of card.querySelectorAll('input')) {
       input.name = id;
@@ -82,45 +103,93 @@
     }
     const range = card.querySelector('.range');
     const [first,last] = suggested[id] || ['01-01','12-31'];
-    const start = picker(range, title, 'Start', rule.start || first);
-    const end = picker(range, title, 'End', rule.end || last);
+    let start, end;
     function read() {
       const mode = card.querySelector('input:checked').value;
       card.querySelector('.season').hidden = mode !== 'season';
       if (mode !== 'season') return {mode};
-      const rule = {mode,start:start(),end:end()};
-      card.querySelector('.season-note').textContent = rule.start > rule.end
+      // Create date options only when a card needs a season.
+      if (!start) {
+        start = picker(range, title, 'Start', rule.start || first);
+        end = picker(range, title, 'End', rule.end || last);
+      }
+      const next = {mode,start:start(),end:end()};
+      card.querySelector('.season-note').textContent = next.start > next.end
         ? 'Continues into the following year.'
-        : rule.start === rule.end ? 'One day each year.' : 'Repeats every year.';
-      return rule;
+        : next.start === next.end ? 'One day each year.' : 'Repeats every year.';
+      return next;
     }
     card.addEventListener('change', () => {
       draft[id] = read();
       refresh();
     });
-    $('scenes').append(card);
+    read();
     cards.set(id,card);
-    return [id,read()];
+    return card;
+  }
+
+  const normalize = value => value.toLowerCase().normalize('NFD')
+    .replace(/[\u0300-\u036f]/g,'').replace(/['’]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+  function showPosters() {
+    const words = normalize($('search').value).split(' ');
+    const matches = posters.filter(({title,game,featured}) => {
+      const name = normalize(title + ' ' + game);
+      return (!$('featured').checked || featured) && words.every(word => name.includes(word));
+    });
+    const shown = matches.slice(0,limit);
+    $('posters-grid').replaceChildren(...shown.map(scene => cards.get(scene.id) || makeCard(scene)));
+    $('matches').textContent = matches.length
+      ? 'Showing ' + shown.length + ' of ' + matches.length + ' matching ' + (matches.length===1?'poster':'posters')
+      : 'No matching posters. Try another game or clear the filters.';
+    const more = Math.min(batch,matches.length - shown.length);
+    $('more').hidden = !more;
+    $('more').textContent = 'Show ' + more + ' more ' + (more===1?'poster':'posters');
+    refresh();
+  }
+  function filter() {
+    limit = batch;
+    showPosters();
+  }
+  $('search').oninput = $('featured').onchange = filter;
+  $('clear').onclick = () => {
+    $('search').value = '';
+    $('featured').checked = false;
+    filter();
+    $('search').focus();
+  };
+  $('more').onclick = () => {
+    const first = limit;
+    limit += batch;
+    showPosters();
+    const card = $('posters-grid').children[first];
+    card.querySelector('input:checked').focus({preventScroll:true});
+    card.scrollIntoView({block:'start'});
+  };
+
+  function counts(md) {
+    const total = items => items.filter(({id}) => active(draft[id],md)).length;
+    return total(postcards) + ' of ' + postcards.length + ' postcards · ' +
+      total(posters) + ' of ' + posters.length + ' game posters';
   }
 
   function refresh(message) {
     const md = $('date').value.slice(-5);
     const valid = validDate(md) && $('date').validity.valid;
-    const eligible = [];
-    for (const {id,title} of scenes) {
-      const card = cards.get(id);
+    const now = today().slice(-5);
+    for (const [id,card] of cards) {
       const visible = valid && active(draft[id],md);
       card.classList.toggle('in-mix', visible);
       card.querySelector('.badge').textContent = visible ? 'In mix' :
         draft[id].mode === 'off' ? 'Off' : valid ? 'Out of season' : 'Pick a date';
-      if (visible) eligible.push(title);
+      const home = card.querySelector('.poster-home');
+      if (home) home.hidden = !active(published[id],now);
     }
-    $('count').textContent = valid ? label(md) + ' · ' + eligible.length + ' of ' + scenes.length + ' in the mix' : 'Choose a valid preview date.';
-    $('eligible').textContent = valid ? eligible.join(' · ') : '';
+    $('count').textContent = valid ? label(md) + ' · ' + counts(md) : 'Choose a valid preview date.';
+    $('eligible').textContent = valid ? postcards.filter(({id})=>active(draft[id],md)).map(s=>s.title).join(' · ') : '';
     changes = scenes.filter(({id}) => !equal(original[id],draft[id]));
-    const safe = scenes.some(({id}) => draft[id].mode === 'always');
+    const safe = postcards.some(({id}) => draft[id].mode === 'always');
     $('feedback').classList.toggle('warning',!safe);
-    $('feedback').textContent = !safe ? 'Choose All year for at least one scene.' :
+    $('feedback').textContent = !safe ? 'Choose All year for at least one postcard.' :
       message || (changes.length ? changes.length + (changes.length===1?' unsaved change':' unsaved changes') : 'Showing published settings.');
     $('reset').disabled = !changes.length;
     $('review').disabled = !safe || !changes.length;
@@ -128,10 +197,11 @@
 
   function render(message) {
     cards.clear();
-    $('scenes').replaceChildren();
-    draft = Object.fromEntries(scenes.map(makeCard));
+    draft = {...original};
+    $('scenes').replaceChildren(...postcards.map(makeCard));
     $('date').value = today();
-    refresh(message);
+    showPosters();
+    if (message) refresh(message);
   }
   $('date').oninput = () => refresh();
   $('today').onclick = () => { $('date').value = today(); refresh(); };
@@ -146,8 +216,7 @@
       return row;
     }));
     const now = today().slice(-5);
-    const list = scenes.filter(({id})=>active(draft[id],now)).map(s=>s.title);
-    $('summary').textContent = 'Today in Halifax · ' + list.join(' · ');
+    $('summary').textContent = 'Today in Halifax · ' + counts(now);
     dialog.showModal();
   };
   $('close').onclick = () => dialog.close();
@@ -211,10 +280,13 @@
   fetch('/admin/scenes/catalogue.json',{cache:'no-store', credentials:'omit', redirect:'error'})
     .then(res=>res.json()).then(data=>{
       scenes = data.scenes;
-      original = data.settings;
+      postcards = scenes.filter(s => !s.game);
+      posters = scenes.filter(s => s.game);
+      published = original = data.settings;
       if (!scenes.length || new Set(scenes.map(s=>s.id)).size!==scenes.length || !sameSettings(original)) throw Error('invalid');
       render();
       $('state').textContent='Anyone can preview changes. Only the site owner can publish them.';
       $('editor').hidden=false;
+      if (location.hash === '#posters') $('posters').scrollIntoView();
     }).catch(()=>{$('state').textContent='The schedule could not be loaded. Reload to try again.';});
 })();

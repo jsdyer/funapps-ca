@@ -18,7 +18,7 @@
 <main>
 <p class="kicker">Arcade administration</p>
 <h1>Homepage scenes</h1>
-<p>Choose which illustrations can appear at the top of FunApps. Keep at least one on all year. Seasonal scenes join the mix each year, including the first and last day of their run.</p>
+<p>Choose which postcards and game posters appear at the top of FunApps. Keep at least one postcard on all year. Seasonal dates repeat each year and include both the first and last day.</p>
 <p id="state" role="status">Loading the published schedule…</p>
 <noscript>Enable JavaScript to edit homepage scenes.</noscript>
 <div id="editor" hidden>
@@ -36,7 +36,29 @@
       <p id="eligible"></p>
     </div>
   </section>
-  <div id="scenes"></div>
+  <div class="tools">
+    <h2>Postcards &amp; holidays</h2>
+    <a href="#posters" id="jump">Game posters ↓</a>
+  </div>
+  <div class="grid" id="scenes"></div>
+  <div id="posters" role="region" aria-labelledby="poster-title">
+    <div class="tools">
+      <h2 id="poster-title">Game posters</h2>
+      <a href="#calendar-heading">Preview date ↑</a>
+    </div>
+    <p>Download each poster with the game title or save the art alone. Scheduling controls the homepage rotation. The posters stay available on the game guides.</p>
+    <a class="poster-kit" href="/admin/scenes/funapps-posters.zip" download>Download all JPGs, captions and game links <span>ZIP · <!-- KIT_SIZE --></span></a>
+    <div class="filters">
+      <label>Find a poster
+        <input type="search" id="search" placeholder="Try donair, Québec or curling" autocomplete="off">
+      </label>
+      <label class="check"><input type="checkbox" id="featured"> Featured only</label>
+      <button type="button" id="clear">Clear filters</button>
+    </div>
+    <p id="matches" role="status"></p>
+    <div class="grid" id="posters-grid"></div>
+    <button id="more" type="button" hidden></button>
+  </div>
   <div class="actions">
     <div role="status" id="feedback"></div>
     <button type="button" id="reset" disabled>Reset</button>
@@ -48,7 +70,7 @@
   <section class="card">
     <div class="picture"></div>
     <div class="info">
-      <div class="caption"><h2></h2><span class="badge"></span></div>
+      <div class="caption"><h3></h3><span class="badge"></span></div>
       <fieldset class="modes">
         <legend class="fa-sr"></legend>
         <label><input type="radio" value="always"><span>All year</span></label>
@@ -61,6 +83,14 @@
       </div>
     </div>
   </section>
+</template>
+<template id="poster-links">
+  <div class="poster-links">
+    <a class="poster-view" target="_blank" rel="noreferrer">View poster</a>
+    <a class="poster-home" target="_blank" rel="noreferrer">Homepage</a>
+    <a class="poster-share" download>Share card (JPG) ↓</a>
+    <a class="poster-save" download>Art only (WebP) ↓</a>
+  </div>
 </template>
 <dialog aria-labelledby="confirm">
   <div class="tools"><h2 id="confirm">Review changes</h2><button type="button" id="close">Back</button></div>

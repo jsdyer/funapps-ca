@@ -152,15 +152,27 @@
 }
 
 /* The postcard rail belongs to the frame, so it never obscures the scene. */
-#harbour-scenes{margin:0;min-width:0;padding:4px 4px 0;background:#103446;color:#fff7df;border-radius:13px;box-shadow:0 5px 0 #071e2b,0 11px 0 #12374b16}
+#harbour-scenes{position:relative;margin:0;min-width:0;padding:4px 4px 0;background:#103446;color:#fff7df;border-radius:13px;box-shadow:0 5px 0 #071e2b,0 11px 0 #12374b16}
 .scene-stage{aspect-ratio:3/2;background:#20576a;border-radius:9px;overflow:hidden}
 .scene-stage .harbour-print{border:0;height:100%;display:block}
-#harbour-scenes figcaption:not([hidden]){display:grid;grid-template-columns:46px 1fr 46px;align-items:center;gap:4px;min-height:46px}
-#harbour-scenes:not(:has(img))::after{content:"";height:46px;display:block}
-#harbour-scenes figcaption>span{display:flex;align-items:center;justify-content:center;gap:clamp(10px,1.4vw,21px);text-align:center;line-height:1.25}
-.scene-title{font-size:clamp(15px,1.35vw,19px);font-weight:600}
-.scene-count:before{content:"POSTCARD ";font-size:.88em}
-.scene-count{font:400 clamp(9px,.75vw,11px)/1.6 Pixel,monospace;white-space:nowrap;color:#ffcd67}
+#harbour-scenes figcaption:not([hidden]){display:grid;grid-template-columns:46px minmax(0,1fr) 46px;align-items:center;gap:4px;min-height:66px}
+#harbour-scenes:not(:has(img))::after{content:"";height:66px;display:block}
+.scene-caption{display:flex;align-items:center;justify-content:center;gap:clamp(10px,1.5vw,22px);text-align:center;line-height:1.2;min-width:0}
+.scene-choice{min-width:0;position:relative;border-radius:6px;padding:8px 0}
+.scene-caption-text{display:grid;gap:4px}
+.scene-index{display:flex;align-items:center;justify-content:center;gap:9px;font:650 12px/1.2 Outfit,Arial,sans-serif;letter-spacing:.11em;text-transform:uppercase;color:#ffcf70}
+.scene-count{letter-spacing:.05em;font-variant-numeric:tabular-nums}
+.scene-index i{width:7px;height:7px;border-bottom:2px solid;border-right:2px solid;transform:translateY(-2px) rotate(45deg)}
+.scene-title{font-size:clamp(16px,1.35vw,20px);font-weight:650;overflow-wrap:anywhere;text-wrap:balance}
+.scene-choice select{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;font:500 16px Outfit,Arial,sans-serif;color:#14374a;background:#fffdf5}
+.scene-choice:focus-within,.scene-play:focus-visible{outline:3px solid #ffce61;outline-offset:2px}
+.scene-choice:hover .scene-title{text-decoration:underline;text-underline-offset:3px}
+.scene-play:not([hidden]){display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:none;min-height:44px;padding-inline:17px;font-weight:750;font-size:17px;border-radius:8px;color:#103446;background:#ffcc61;text-decoration:none}
+.scene-play span{width:0;height:0;border-left:10px solid;border-block:7px solid transparent}
+.scene-play:hover{background:#ffe4a0}
+/* Extend the same play link over the illustration, leaving the controls clear. */
+.scene-play:not([hidden])::after{content:"";position:absolute;inset:4px 4px auto;aspect-ratio:3/2;border-radius:9px}
+.scene-play:focus-visible::after{outline:4px solid #ffce61;outline-offset:-4px}
 #harbour-scenes button{width:46px;height:44px;cursor:pointer;display:grid;place-items:center;border:none;background:none;border-radius:7px;color:#fff8da}
 #harbour-scenes button svg{width:21px;stroke:currentColor;stroke-width:2;fill:none}
 #harbour-scenes button:hover{background:#285665;color:#ffcf73}
@@ -174,11 +186,21 @@
  .field-link::before,.field-link::after{content:"";flex:1;height:32px;background:url(/arcade/ribbon.svg) right center/240px 30px repeat-x}
  .field-link::after{background-position:left center}
 }
-@media(min-width:781px) and (max-width:1060px){.scene-count:before{content:none}}
+@media(max-width:510px),(min-width:781px) and (max-width:1010px){
+ #harbour-scenes figcaption:not([hidden]){grid-template-columns:42px minmax(0,1fr) 42px;gap:0}
+ #harbour-scenes button{width:42px}
+ .scene-caption{gap:8px}
+ .scene-index{letter-spacing:.055em;gap:6px;font-size:11px}
+ .scene-title{font-size:15px}
+ .scene-play:not([hidden]){font-size:15px;padding-inline:12px;gap:5px}
+ .scene-play span{border-left-width:8px;border-block-width:5px}
+}
+@media(max-width:374px){
+ .scene-play span,.scene-caption:has(.scene-play:not([hidden])) .scene-count{display:none}
+ .scene-play:not([hidden]){padding-inline:9px}
+ .scene-title{font-size:14px}
+}
 @media(max-width:500px){
- #harbour-scenes figcaption>span{flex-direction:column;gap:3px;padding-block:7px}
- #harbour-scenes:not(:has(img))::after{height:50px}
- .scene-count{font-size:8px}
  .home-page .field-link a{gap:10px;padding-inline:14px}
  .home-page .field-link strong{display:block}
  .home-page .field-link img{width:34px}

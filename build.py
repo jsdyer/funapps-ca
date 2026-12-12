@@ -231,6 +231,8 @@ def page_head(title, description, canonical, data=None, *, analytics=True, previ
     if preview_url:
         preview = (f'<meta property="og:image" content="{esc(preview_url)}"><meta property="og:image:alt" content="{esc(preview_alt)}">\n'
                    f'<meta name="twitter:image" content="{esc(preview_url)}"><meta name="twitter:image:alt" content="{esc(preview_alt)}">')
+    if preview_url and '/art/share/' in preview_url:
+        preview += arcade.card_dimensions()
     return f'''<!doctype html>
 <html lang="en-CA"><head>
 <meta charset="utf-8">{analytics_tag() if analytics else ""}<meta name="viewport" content="width=device-width, initial-scale=1">
@@ -252,14 +254,16 @@ def detail_page(config, game, games, apps=(), guide=None):
     base = config["base_url"].rstrip("/")
     guide = guide or read_guides(config)[game["slug"]]
     canonical = base + detail_path(game)
-    preview_url = f"{base}/art/{game['slug']}.webp"
+    slug = game["slug"]
+    preview_url = f"{base}/art/share/{slug}.jpg"
+    preview_alt = arcade.poster_description(game)
     data = {"@context": "https://schema.org", "@graph": [
         {"@type": "WebPage", "@id": canonical, "url": canonical,
          "name": game["name"] + " | FunApps", "description": game["description"],
          "mainEntity": {"@id": canonical + "#game"}},
         {"@type": "VideoGame", "@id": canonical + "#game", "name": game["name"],
          "description": game["description"], "url": game["url"],
-         "image": preview_url,
+         "image": [preview_url, f"{base}/art/{slug}.webp"],
          "gamePlatform": "Web browser", "applicationCategory": "Game"},
         {"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "FunApps", "item": base + "/"},
@@ -288,7 +292,7 @@ def detail_page(config, game, games, apps=(), guide=None):
         note = f'Plays at {esc(urlsplit(game["url"]).hostname)} in this tab.'
     links = app_link + story_link + source_link
     return page_head(game["name"] + " — Play, tips & challenge | FunApps", game["description"], canonical, data,
-                     preview_url=preview_url, preview_alt=f"Artwork for {game['name']}", wide=True) + f'''
+                     preview_url=preview_url, preview_alt=preview_alt, wide=True) + f'''
 <main id="main" class="detail-main">
 <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">FunApps</a><span aria-hidden="true">/</span><span>{esc(game['name'])}</span></nav>
 <section class="detail-hero">
@@ -297,6 +301,7 @@ def detail_page(config, game, games, apps=(), guide=None):
 <div class="guide-actions" data-share-guide="{game['slug']}">
 <a data-umami-event="game-launch" data-umami-event-game="{game['slug']}" data-umami-event-source="guide" class="button button-dark detail-play" href="{esc(game['url'])}">Play {esc(game['name'])}</a>
 <button type="button" data-share-trigger hidden>Share game</button>
+<a id="poster" href="/art/share/{slug}.jpg" class="poster-link">View game poster</a>
 <span role="status"></span><textarea readonly hidden rows="2" aria-label="Game link to copy"></textarea>
 </div>
 <p class="detail-note">{note}</p></div>
@@ -308,7 +313,17 @@ def detail_page(config, game, games, apps=(), guide=None):
 <h2>{esc(guide["heading"])}</h2><p>{esc(guide["strategy"])}</p>{links}</section></div>
 <section class="detail-related" aria-labelledby="more-title"><p class="eyebrow">Keep the good time going</p><h2 id="more-title">One more round?</h2><div class="arcade-grid">{''.join(game_card(other, "related") for other in related)}</div></section>
 </main><footer class="detail-footer"><a href="/">Back to all FunApps</a><a href="/privacy/">Privacy</a><a href="/contact/">About &amp; contact</a><a href="https://coolcode.ca/">Explore CoolCode</a></footer>
-<script type="module" src="/share.mjs"></script></body></html>'''
+<dialog id="poster-dialog" aria-labelledby="poster-label">
+  <header><h2 id="poster-label">{esc(game['name'])} poster</h2>
+  <form method="dialog"><button aria-label="Close poster" autofocus>×</button></form></header>
+  <div class="poster-sheet"><img width="1200" height="630" alt="{esc(preview_alt)}" data-picture></div>
+  <div class="poster-tools">
+    <a download="funapps-{slug}.jpg" href="/art/share/{slug}.jpg" data-umami-event="poster-download" data-umami-event-game="{slug}" data-umami-event-format="jpg">Download poster (JPG)</a>
+    <a download="funapps-{slug}-art.webp" href="/art/posters/{slug}.webp" data-umami-event="poster-download" data-umami-event-game="{slug}" data-umami-event-format="webp">Artwork only (WebP)</a>
+    <a class="poster-launch" href="/play/{slug}/" data-umami-event="game-launch" data-umami-event-game="{slug}" data-umami-event-source="guide-poster">Play game →</a>
+  </div>
+</dialog>
+<script type="module" src="/arcade/poster.js"></script><script type="module" src="/share.mjs"></script></body></html>'''
 
 
 def black_friday_page(base, games, ads=None):
@@ -393,7 +408,10 @@ def build():
                     {"@type":"ListItem", "position":position, "name":app["name"], "url":base + "/apps/" + app["slug"] + "/"}
                     for position, app in enumerate(apps, len(games) + 1)]}}
     source = source.replace("<!-- STRUCTURED_DATA -->", '<script type="application/ld+json">' + json_ld(data) + '</script>')
-    public_scenes, scene_editor = scenes.catalogue()
+    descriptions = json.loads((ROOT / "poster-descriptions.json").read_text())
+    for game in games:
+        game["poster_alt"] = descriptions.get(game["slug"])
+    public_scenes, scene_editor = scenes.catalogue(games)
     source = scenes.homepage(source, public_scenes)
     news = "".join(
         f'<a href="/play/{slug}/" data-umami-event="game-launch" data-umami-event-game="{slug}" '
@@ -453,6 +471,7 @@ def build():
     previews.mkdir()
     arcade.write_directory(DIST, games, arcade.picks(games))
     scenes.write_editor(DIST, scene_editor)
+    scenes.write_press_kit(DIST, games)
     measurement = umami_settings()
     (DIST / "admin/stats/settings.json").write_text(json.dumps(measurement) + "\n")
     rewrites = {g["legacy_url"]: g["url"] for g in games if g.get("legacy_url")}

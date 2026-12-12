@@ -1,7 +1,9 @@
 """Checks for catalogue input and generated search-engine output."""
 import copy
+import csv
 import json
 import unittest
+from zipfile import ZipFile
 import tempfile
 from unittest.mock import patch
 from pathlib import Path
@@ -80,7 +82,9 @@ class CatalogueBuildTests(unittest.TestCase):
             self.assertEqual(published[:len(directory["featured"])], build.arcade.picks(games))
             self.assertIn("noindex", (root / "admin/index.html").read_text())
             home = (root / "index.html").read_text()
-            covers, icons = set(), set()
+            covers, icons, posters, shares = set(), set(), set(), set()
+            admin = json.loads((root / "admin/scenes/catalogue.json").read_text())
+            self.assertEqual({row["game"] for row in admin["scenes"] if "game" in row}, set(published))
             for game in games:
                 slug = game["slug"]
                 self.assertEqual(game["url"], f"https://funapps.ca/play/{slug}/")
@@ -91,9 +95,19 @@ class CatalogueBuildTests(unittest.TestCase):
                 icon = (play / "favicon.png").read_bytes()
                 icons.add(icon)
                 self.assertEqual(icon, (guide / "favicon.png").read_bytes())
+                card = f"art/share/{slug}.jpg"
+                illustration = f"art/posters/{slug}.webp"
+                share_url = "https://funapps.ca/" + card
+                posters.add((root / illustration).read_bytes())
+                shares.add((root / card).read_bytes())
+                self.assertIn("/" + photo, (guide / "index.html").read_text())
+                self.assertIn('href="/' + illustration + '"', (guide / "index.html").read_text())
                 for directory_path in (play, guide):
                     source = (directory_path / "index.html").read_text()
-                    for required in ("/arcade/bar.js", "data-find-games", photo, "favicon.ico", "apple-touch-icon.png"):
+                    self.assertEqual(source.count('property="og:image"'), 1, slug)
+                    self.assertIn(f'property="og:image" content="{share_url}"', source)
+                    self.assertIn(f'name="twitter:image" content="{share_url}"', source)
+                    for required in ("/arcade/bar.js", "data-find-games", "favicon.ico", "apple-touch-icon.png"):
                         self.assertIn(required, source, slug)
                     self.assertNotIn(".netlify.app", source, slug)
                 if slug not in build.arcade.NATIVE:
@@ -102,6 +116,26 @@ class CatalogueBuildTests(unittest.TestCase):
                     self.assertIn("/arcade/inside.js", child)
             self.assertEqual(len(covers), len(games))
             self.assertEqual(len(icons), len(games))
+            self.assertEqual(len(posters), len(games))
+            self.assertEqual(len(shares), len(games))
+            with ZipFile(root / "admin/scenes/funapps-posters.zip") as archive:
+                table = csv.DictReader(archive.read("captions.csv").decode("utf-8-sig").splitlines())
+                rows = list(table)
+                self.assertEqual(len(rows), len(games))
+                self.assertEqual({r["Play URL"] for r in rows}, {g["url"] for g in games})
+                self.assertEqual({r["Poster"] for r in rows} | {"captions.csv"}, set(archive.namelist()))
+                self.assertEqual({archive.read(r["Poster"]) for r in rows}, shares)
+
+    def test_game_posters_need_an_original_postcard_fallback(self):
+        rules = {key: {"mode": "off"} for key in build.scenes.ART}
+        rules["game-cabot-trail"] = {"mode": "always"}
+        games = [{"slug": "cabot-trail"}]
+        with self.assertRaises(ValueError):
+            build.scenes.validate(rules, games)
+        rules["puffin"] = {"mode": "always"}
+        build.scenes.validate(rules, games)
+        with self.assertRaises(ValueError):
+            build.scenes.validate(rules, [])
 
     def test_unique_catalogue_and_sitemap_scope(self):
         games = build.validate_config(self.config)
