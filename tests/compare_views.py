@@ -10,10 +10,10 @@ from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1] / 'dist'
 VIEWS = {
-    'rideau-lockmaster': ('3d', 'diorama.mjs'),
-    'cabot-trail': ('overhead', 'overhead.js'),
-    'donair-dash': ('pixels', 'pixel-shop.mjs'),
-    'jellybean-row': ('miniature', 'miniature.mjs'),
+    'rideau-lockmaster': {'3d': 'diorama.mjs'},
+    'cabot-trail': {'overhead': 'overhead.js'},
+    'donair-dash': {'pixels': 'pixel-shop.mjs', 'counter': 'counter.mjs'},
+    'jellybean-row': {'miniature': 'miniature.mjs'},
 }
 
 
@@ -33,54 +33,93 @@ def check_gallery(page, base):
     page.goto(base + '/views/')
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     expect(page.locator('.view-pair')).to_have_count(len(VIEWS))
-    for slug, (key, _) in VIEWS.items():
+    for slug, variants in VIEWS.items():
         pair = page.locator('#' + slug)
-        expect(pair.locator('.play-variant')).to_have_attribute('href', f'/play/{slug}/?view={key}')
         slider = pair.get_by_role('slider')
         expect(slider).to_have_value('50')
-        pair.locator('[data-percent="0"]').click()
-        expect(slider).to_have_value('0')
-        slider.press('End')
-        expect(slider).to_have_value('100')
-        expect(pair.locator('[data-percent="100"]')).to_have_attribute('aria-pressed', 'true')
+        for key in variants:
+            launch = pair.locator(f'.play-variant[data-umami-event-view="{key}"]')
+            expect(launch).to_have_attribute('href', f'/play/{slug}/?view={key}')
+            if len(variants) > 1:
+                pick = pair.locator(f'[data-compare="{key}"]')
+                pick.click()
+                expect(pick).to_have_attribute('aria-pressed', 'true')
+                expect(slider).to_have_value('50')
+                expect(pair.locator('[data-percent="0"]')).to_have_text(pick.inner_text())
+            expect(pair.locator('[data-angle]:visible')).to_have_attribute('data-angle', key)
+            pair.locator('[data-percent="0"]').click()
+            expect(slider).to_have_value('0')
+            slider.press('End')
+            expect(slider).to_have_value('100')
+            expect(pair.locator('[data-percent="100"]')).to_have_attribute('aria-pressed', 'true')
         pair.locator('[data-percent="50"]').click()
         for image in pair.locator('figure img').all():
             assert image.evaluate('async img => {await img.decode();return img.naturalWidth === +img.getAttribute("width") && img.naturalHeight === +img.getAttribute("height")}')
 
 
 def check_player(page, base, slug, touch, requests):
-    key, asset = VIEWS[slug]
+    variants = VIEWS[slug]
     target = base + '/play/' + slug + '/?example=1#round'
     requests.clear()
     page.goto(target)
     group = page.locator('[data-view-group]')
     expect(group).to_be_visible()
-    assert all(asset not in u and '/play/shared/three/' not in u for u in requests)
+    assert all('/play/shared/three/' not in u and not u.endswith(tuple(variants.values())) for u in requests)
     assert page.evaluate('document.querySelector(".fa-bar nav").scrollWidth <= innerWidth')
-    page.frames[-1].evaluate('window.sameGame = true')
-    button = group.locator(f'[data-view-switch="{key}"]')
-    button.tap() if touch else button.click()
-    expect(group).to_have_attribute('data-current', key, timeout=15000)
-    expect(button).to_have_attribute('aria-pressed', 'true')
-    assert any(u.endswith(asset) for u in requests)
-    shared = page.url
-    assert parse_qs(urlsplit(shared).query) == {'view': [key], 'example': ['1']}
-    assert urlsplit(shared).fragment == 'round'
+    frame = page.frames[-1]
+    frame.evaluate('window.sameGame = true')
+    shared = {}
+    for index, (key, asset) in enumerate(variants.items()):
+        button = group.locator(f'[data-view-switch="{key}"]')
+        if index:
+            page.keyboard.press('v')
+        else:
+            button.tap() if touch else button.click()
+        expect(group).to_have_attribute('data-current', key, timeout=15000)
+        expect(button).to_have_attribute('aria-pressed', 'true')
+        assert frame.evaluate('window.funappsViews.current') == key
+        assert frame.evaluate('window.funappsViews.alternate')
+        assert any(u.endswith(asset) for u in requests)
+        shared[key] = page.url
+        assert parse_qs(urlsplit(page.url).query) == {'view': [key], 'example': ['1']}
+        assert urlsplit(page.url).fragment == 'round'
     page.keyboard.press('v')
     expect(group).to_have_attribute('data-current', 'original')
-    assert page.url == target and page.frames[-1].evaluate('window.sameGame')
-    page.goto('about:blank')
-    page.goto(shared)
-    expect(group).to_have_attribute('data-current', key, timeout=15000)
+    assert page.url == target and frame.evaluate('window.sameGame && !window.funappsViews.alternate')
+    if len(variants) > 1:
+        # Choose either alternate directly, then switch between them in reverse.
+        for key in reversed(variants):
+            button = group.locator(f'[data-view-switch="{key}"]')
+            button.tap() if touch else button.click()
+            expect(group).to_have_attribute('data-current', key)
+            assert page.url == shared[key] and frame.evaluate('window.sameGame')
+    for key, url in shared.items():
+        page.goto('about:blank')
+        page.goto(url)
+        expect(group).to_have_attribute('data-current', key, timeout=15000)
 
 
 def check_recovery(page, base):
+    page.goto(base + '/play/donair-dash/?view=unknown&example=1#round')
+    expect(page.locator('[data-view-group]')).to_be_visible()
+    expect(page.locator('[data-view-switch=original]')).to_have_attribute('aria-pressed', 'true')
+    assert page.url == base + '/play/donair-dash/?example=1#round'
+
+    # A failed third view must restore Classic even from a running 16-bit view.
+    page.route('**/counter.mjs', lambda route: route.abort())
+    page.goto(base + '/play/donair-dash/?view=pixels&example=1#round')
+    expect(page.locator('[data-view-group]')).to_have_attribute('data-current', 'pixels')
+    page.locator('[data-view-switch="counter"]').click()
+    expect(page.locator('[data-view-group] [role=status]')).to_contain_text('original')
+    expect(page.locator('[data-view-switch=original]')).to_have_attribute('aria-pressed', 'true')
+    assert page.url == base + '/play/donair-dash/?example=1#round'
+
     page.add_init_script("""const getContext = HTMLCanvasElement.prototype.getContext;
         HTMLCanvasElement.prototype.getContext = function(type, ...args) {
           return type.startsWith('webgl') ? null : getContext.call(this, type, ...args);
         };""")
     for slug in ('rideau-lockmaster', 'jellybean-row'):
-        page.goto(f'{base}/play/{slug}/?view={VIEWS[slug][0]}')
+        page.goto(f'{base}/play/{slug}/?view={next(iter(VIEWS[slug]))}')
         expect(page.locator('[data-view-group] [role=status]')).to_contain_text('original', timeout=10000)
         expect(page.locator('[data-view-switch=original]')).to_have_attribute('aria-pressed', 'true')
         assert 'view=' not in page.url

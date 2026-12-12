@@ -11,21 +11,22 @@
   if (!group) return;
   const buttons = [...group.querySelectorAll('[data-view-switch]')];
   const status = group.querySelector('[role="status"]');
-  const variant = group.dataset.viewGroup;
-  let active = false;
+  // The button order defines both the keyboard cycle and the allowed URL values.
+  const views = buttons.map(button => button.dataset.viewSwitch);
+  const original = 'original';
+  let active = original;
   let switching = false;
   let failed = false;
-  let render;
+  let render, dismiss;
 
-  function mark(enabled) {
-    active = enabled;
-    const view = enabled ? variant : 'original';
+  function mark(view) {
+    active = view;
     group.dataset.current = view;
     for (const button of buttons) {
       button.setAttribute('aria-pressed', String(button.dataset.viewSwitch === view));
     }
     const url = new URL(parent.location.href);
-    if (enabled) url.searchParams.set('view', variant);
+    if (view !== original) url.searchParams.set('view', view);
     else url.searchParams.delete('view');
     // Keep daily challenge parameters and the back button intact.
     if (url.href !== parent.location.href) {
@@ -34,37 +35,38 @@
   }
 
   function unavailable() {
-    if (!active && !switching) return;
+    if (active === original && !switching) return;
     failed = true;
-    if (!switching) switchTo(false, 'fallback');
+    if (!switching) switchTo(original, 'fallback');
   }
 
-  async function switchTo(enabled, source) {
-    if (!render || switching || (enabled === active && !failed)) return;
+  async function switchTo(view, source) {
+    if (!render || switching || (view === active && !failed)) return;
     switching = true;
     failed = false;
     group.setAttribute('aria-busy', 'true');
+    clearTimeout(dismiss);
     status.textContent = '';
-    let result = enabled;
     try {
-      await render(enabled);
-      if (failed || source === 'fallback') result = false;
+      // Older games only need the first argument.
+      await render(view !== original, view);
     } catch {
       failed = true;
-      result = false;
     }
     if (failed || source === 'fallback') {
       if (failed) {
-        try { await render(false); } catch {}
+        try { await render(false, original); } catch {}
       }
+      source = 'fallback';
+      view = original;
       status.textContent = 'Couldn’t load this view. You can keep playing the original.';
-      setTimeout(() => { status.textContent = ''; }, 5500);
+      dismiss = setTimeout(() => { status.textContent = ''; }, 5500);
     }
-    mark(result);
+    mark(view);
     switching = false;
     group.removeAttribute('aria-busy');
     parent.document.dispatchEvent(new parent.CustomEvent('funapps-view', {
-      detail: {view: group.dataset.current, source: failed ? 'fallback' : source}
+      detail: {view, source}
     }));
   }
 
@@ -74,11 +76,12 @@
         event.target.closest('input,textarea,select,[contenteditable],dialog') ||
         parent.document.querySelector('dialog[open]')) return;
     event.preventDefault();
-    switchTo(!active, 'keyboard');
+    switchTo(views[(views.indexOf(active) + 1) % views.length], 'keyboard');
   }
 
   window.funappsViews = Object.freeze({
-    get alternate() { return active; },
+    get current() { return active; },
+    get alternate() { return active !== original; },
     fallback: unavailable,
     register(renderer) {
       if (render) return;
@@ -87,16 +90,16 @@
         // A pointer click must not blur a running game and trigger auto-pause.
         button.onpointerdown = event => event.preventDefault();
         button.onmousedown = event => event.preventDefault();
-        button.onclick = () => switchTo(button.dataset.viewSwitch === variant, 'button');
+        button.onclick = () => switchTo(button.dataset.viewSwitch, 'button');
       }
       group.hidden = false;
       window.addEventListener('keydown', shortcut);
       // Assign the parent handler to the frame node's sibling. This avoids
       // retaining listeners from an old frame when the child document reloads.
       group.onkeydown = shortcut;
-      if (new URL(parent.location.href).searchParams.get('view') === variant) {
-        switchTo(true, 'link');
-      } else mark(false);
+      const initial = new URL(parent.location.href).searchParams.get('view');
+      if (initial !== original && views.includes(initial)) switchTo(initial, 'link');
+      else mark(original);
     }
   });
 })();

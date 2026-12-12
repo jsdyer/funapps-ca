@@ -72,3 +72,72 @@ test('following the map with brakes keeps postcards fixed to the same road coord
     for(const [o,mile] of marks)if(s.objects.includes(o))assert.ok(Math.abs(mile-after.mile(after.y(o.y)))<1e-6);
   }
 });
+
+import {newSteering} from './web/arcade-engine.js';
+function controller(hz,start=0){
+  const s=startDrive(),c=newSteering();
+  s.x=start;c.reset(start);
+  const frame=()=>{c.update(s);driveStep(s,c.input,1/hz);};
+  const timeTo=x=>{
+    const before=s.elapsed;
+    for(let i=0;i<hz && Math.abs(s.x-x)>1e-8;i++)frame();
+    assert.ok(Math.abs(s.x-x)<1e-8);
+    return s.elapsed-before;
+  };
+  return {s,c,frame,timeTo};
+}
+
+test('one tap shifts once, holding crosses both tracks and a direct tap closes the gap faster',()=>{
+  for(const hz of [15,30,60,120,144]){
+    const {s,c,frame,timeTo}=controller(hz,-TRACK);
+    c.press('d','right',s);
+    frame();
+    assert.ok(s.x>-TRACK);
+    c.release('d',s);
+    timeTo(0);
+    assert.ok(s.elapsed<=.12+1/hz);
+    for(let i=0;i<hz/2;i++)frame();
+    assert.equal(s.x,0);
+    c.aim(-TRACK);timeTo(-TRACK);
+    c.press('d','right',s);
+    assert.ok(timeTo(TRACK)<=.28+2/hz);
+    c.release('d',s);
+    c.aim(-10);
+    assert.ok(timeTo(-TRACK)<=.15+1/hz);
+  }
+});
+
+test('newest direction wins immediately through overlapping touches and braking',()=>{
+  const {s,c,frame}=controller(60);
+  c.press(1,'right',s);
+  c.press(2,'brake',s);
+  frame();
+  const first=s.x;
+  c.press(3,'left',s);
+  frame();
+  assert.ok(s.x<first);
+  c.release(1,s);
+  assert.equal(c.input.brake,true);
+  assert.equal(c.active('left'),true);
+  assert.equal(c.active('right'),false);
+  c.reset(s.x);
+  assert.equal(c.input.brake,false);
+  assert.equal(c.active('left'),false);
+  for(let i=0;i<20;i++)frame();
+  assert.equal(Math.abs(s.x),0);
+});
+
+test('double taps queue a crossing but reversing before the centre turns back immediately',()=>{
+  const {s,c,frame,timeTo}=controller(60,-TRACK);
+  for(let i=0;i<2;i++){c.press('d','right',s);c.release('d',s);}
+  assert.equal(c.input.target,TRACK);
+  frame();frame();
+  const before=s.x;
+  c.press('a','left',s);frame();
+  assert.ok(s.x<before);
+  timeTo(-TRACK);
+  c.aim(TRACK); // A direct postcard tap takes over from a held key.
+  assert.ok(timeTo(TRACK)<.17);
+  for(let i=0;i<15;i++)frame();
+  assert.equal(s.x,TRACK);
+});

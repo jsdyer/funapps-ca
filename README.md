@@ -239,6 +239,7 @@ With Umami enabled, page views, activity opens and saves, and outbound deal clic
 | --- | --- | --- |
 | `game-launch` | A visitor follows a Play link on the hub, a guide or the comparison page. | Game slug and button location (`hero`, `poster`, `guide-poster`, `arcade`, `search`, `guide`, `related`, `bulletin`, `press`, or `views`) and the view when selected explicitly. |
 | `game-view` | One view change, opening an alternate link or automatic fallback. One player may switch many times. | Game slug, view, source (`link`, `keyboard`, `button`, or `fallback`). |
+| `donair-start` / `donair-finish` | Start or complete a Donair Drop shift, including a replay or practice order. | Game slug, mode and current view. No score, time, ingredients or challenge date. |
 | `game-interaction` | First real control input on a play page, including game menu buttons. Toolbar and guide interactions do not count. | Game slug and current view when applicable. |
 | `game-engaged` | A later control input after 30 visible seconds since first input. At most once per page. Paused time can count. | Game slug and current view when applicable. |
 | `story-open` / `app-open` | Open a story from the homepage or select a planning app. | Story slug and source, or app slug. |
@@ -269,7 +270,7 @@ Check the release count on /admin/#bulletin. If the job misses an edition, check
 
 The selected games at /press/ have actual gameplay captures in `art/gameplay/`. Update the 1280 × 800 JPEGs after a visual overhaul. The build includes them and the corresponding posters as separate folders in the press kit. A third folder, `comparisons/`, contains the matched pairs from the gallery.
 
-## Two views of the same game
+## Multiple views of the same game
 
 The [comparison page](https://funapps.ca/views/) pairs gameplay captures taken at the same point in one round. Use the view buttons or press **V** to switch. The current address keeps the selected view and any daily challenge parameters. Opening that address starts a new round.
 
@@ -277,9 +278,9 @@ The [comparison page](https://funapps.ca/views/) pairs gameplay captures taken a
 | --- | --- | --- |
 | Rideau Lockmaster | [3D canal](https://funapps.ca/play/rideau-lockmaster/?view=3d) | Three.js with animated water and gates |
 | Cabot Trail | [Overhead](https://funapps.ca/play/cabot-trail/?view=overhead) | Second Canvas camera |
-| Donair Drop | [16-bit](https://funapps.ca/play/donair-dash/?view=pixels) | Pixel sprites and a diner setting |
+| Donair Drop | [16-bit](https://funapps.ca/play/donair-dash/?view=pixels) or [Counter](https://funapps.ca/play/donair-dash/?view=counter) | Pixel diner or a waterfront prep counter with perspective |
 | Jellybean Row | [Miniature](https://funapps.ca/play/jellybean-row/?view=miniature) | Three.js streetscape |
 
 The public player owns the controls. The game registers a renderer with `window.funappsViews?.register` and keeps one simulation running. Use a dynamic import for assets needed only in the second view. A rejected load restores the original view. Call `window.funappsViews.fallback()` on WebGL context loss. Keep the local Three.js version in sync with `scripts/three_shared.py`.
 
-The registry in `scripts/views.py` supplies labels, links and preview dimensions. Update both JPEGs in `art/views/` together when the presentation changes. After a build, run `python3 tests/compare_views.py` with Python Playwright and Chromium installed. Set `CHROMIUM_PATH` to use an existing browser.
+The registry in `scripts/views.py` supplies labels, links and preview dimensions. Update all matching JPEGs in `art/views/` together when the presentation changes. After a build, run `python3 tests/compare_views.py` with Python Playwright and Chromium installed. Set `CHROMIUM_PATH` to use an existing browser.

@@ -6,6 +6,53 @@ export const TRACK=.54;
 export const lane=x=>Math.round(clamp(x/TRACK,-1,1))*TRACK;
 export const cleanBonus=bumps=>Math.max(0,4-bumps)*100;
 
+// A key or wheel button makes one deliberate step. A sustained press crosses
+// the second track without having to wait for the OS to repeat the key.
+const buttonSeconds=.12, pointSeconds=.075, repeatAfter=.16;
+export function newSteering(){
+  const held=new Map();
+  const input={target:0,brake:false,direct:false};
+  let direction=0,since=0;
+  function sync(s){
+    let next=0;
+    input.brake=false;
+    // Map iteration follows press order. The latest direction wins even if
+    // the other finger hasn't left its button. Braking remains independent.
+    for(const id of held.values()){
+      if(id==='brake')input.brake=true;
+      else next=id==='right'?1:-1;
+    }
+    if(next===direction)return;
+    direction=next;
+    if(!direction)return;
+    input.direct=false;
+    since=s.elapsed;
+    // Reversing before reaching the middle must actually turn back. A
+    // second tap in the same direction can still queue the far track.
+    const reversing=(input.target-s.x)*direction<0;
+    input.target=reversing
+      ? (s.x*direction>=0?direction*TRACK:0)
+      : clamp(lane(input.target)+direction*TRACK,-TRACK,TRACK);
+  }
+  return {
+    input,
+    active:id=>[...held.values()].includes(id),
+    press(key,id,s){held.set(key,id);sync(s);},
+    release(key,s){if(held.delete(key))sync(s);},
+    aim(x){
+      input.direct=true;
+      input.target=clamp(x,-TRACK,TRACK);
+    },
+    update(s){
+      if(direction && !input.direct && s.elapsed-since>=repeatAfter)input.target=direction*TRACK;
+    },
+    reset(x){
+      held.clear();direction=0;
+      input.brake=false;input.direct=false;input.target=lane(x);
+    }
+  };
+}
+
 export function newDrive(){
   return {status:'ready',elapsed:0,z:0,x:0,speed:45,daylight:TOUR_SECONDS,objects:[],
     serial:0,spawn:.7,photos:0,bumps:0,score:0,invulnerable:0,event:'',eventTime:0,
@@ -40,7 +87,10 @@ function tick(s,input,dt){
   s.invulnerable=Math.max(0,s.invulnerable-dt);
   const direction=Number(!!input.right)-Number(!!input.left);
   if(direction)s.x+=direction*1.8*dt;
-  else if(Number.isFinite(input.target))s.x+=clamp(input.target-s.x,-2.8*dt,2.8*dt);
+  else if(Number.isFinite(input.target)){
+    const travel=TRACK*dt/(input.direct?pointSeconds:buttonSeconds);
+    s.x+=clamp(input.target-s.x,-travel,travel);
+  }
   s.x=clamp(s.x,-1,1);
   s.spawn-=dt;
   if(s.spawn<=0){

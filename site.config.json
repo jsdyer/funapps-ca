@@ -441,14 +441,15 @@
       "slug": "donair-dash",
       "name": "Donair Drop",
       "url": "https://funapps.ca/play/donair-dash/",
-      "description": "Catch shaved beef, diced white onion, tomato and sweet white sauce on a pita. Practise one order or play today’s 60-second Halifax shift.",
+      "description": "Build Halifax’s official food. Catch pita, beef, onion, tomato and sweet sauce. Dodge the extras in a daily shift, a three-order sprint or Last Call.",
       "category": "Food & frenzy",
       "icon": "🥙",
       "color": "#efcb9c",
       "controls": [
-        "Practise one untimed order, or play a 60-second shift. The daily challenge changes at midnight in Halifax.",
-        "Drag the tray, use the arrow keys or A and D, or press 1–5 to choose a lane. A gold ring marks the next catch.",
-        "Start with pita and shaved beef. Check whether diced white onion or tomato comes next. Finish with white sauce. Let everything else fall past your tray. Press P to pause."
+        "Catch the gold check. A blue clock means wait for that ingredient. Let the red crosses go by. Try one untimed practice order to learn the signals.",
+        "Tap or drag to move your tray. Use the arrow keys, A and D, or the number keys 1–5. Press P to pause or V to switch between the harbour, the 16-bit diner and the waterfront counter.",
+        "Daily gives you 60 seconds. A red cross costs two seconds. Sprint times three orders and adds two seconds for each extra. Get into position early to speed up the line.",
+        "In Last Call, you have three lives. Miss a gold check or catch a red cross and you lose one. The longer you last, the faster the orders come."
       ],
       "custom_domain": "donair.funapps.ca",
       "audited_at": "2026-11-23",

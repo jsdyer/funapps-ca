@@ -120,6 +120,9 @@ class CatalogueBuildTests(unittest.TestCase):
                 for slug, view in build.views.GAMES.items():
                     for suffix in ("original", view.key):
                         self.assertIn(f"comparisons/{slug}-{suffix}.jpg", kit.namelist())
+                    if view.extra:
+                        self.assertIn(f"comparisons/{slug}-{view.extra.key}.jpg", kit.namelist())
+                        self.assertIn(f'href="{build.views.destination(slug, view.extra)}"', gallery)
             self.assertNotIn('data-view-group', (root / "play/harbour-lights/index.html").read_text())
             items = ET.parse(root / "articles/feed.xml").findall("channel/item")
             self.assertEqual({item.findtext("link") for item in items},

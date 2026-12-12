@@ -1,5 +1,5 @@
 if(window.parent!==window)document.documentElement.classList.add("in-arcade");
-import {newDrive,startDrive,pauseDrive,resumeDrive,driveStep,legAt,TRACK,lane,PLACES,clamp,cleanBonus} from './arcade-engine.js';
+import {newDrive,newSteering,startDrive,pauseDrive,resumeDrive,driveStep,legAt,lane,PLACES,cleanBonus} from './arcade-engine.js';
 import * as chase from './landscape.js';
 const $=id=>document.getElementById(id),canvas=$('road');
 const details=document.querySelector('details');
@@ -21,31 +21,18 @@ const album=PLACES.map(name=>{
   return badge;
 });
 
-const held=new Map(),input={target:0,brake:false};
-let drag=null,cardTap=null,steering=0,heldSince=0;
+const controls=newSteering(), input=controls.input;
+let drag=null,cardTap=null;
 let aimX=0,aimY=0;
-function steerTo(target){
-  input.target=clamp(target,-TRACK,TRACK);
-}
 function sync(){
-  const pressed=[...held.values()];
-  for(const id of ['left','right','brake'])$(id).classList.toggle('active',pressed.includes(id));
-  input.brake=pressed.includes('brake');
-  const direction=Number(pressed.includes('right'))-Number(pressed.includes('left'));
-  if(steering!==direction){
-    steering=direction;
-    if(direction){
-      heldSince=state.elapsed;
-      steerTo(lane(input.target)+direction*TRACK);
-    }
-  }
+  for(const id of ['left','right','brake'])$(id).classList.toggle('active',controls.active(id));
 }
 function clear(){
-  drag=null;held.clear();sync();steerTo(lane(state.x));
+  drag=null;cardTap=null;controls.reset(state.x);sync();
 }
 function hideCard(){
   clear();details.open=false;$('card').hidden=true;$('pause').disabled=false;
-  $('pause').textContent='Pause';lastTime=0;dirty=true;
+  $('pause').textContent='Pause';dirty=true;
   canvas.focus({preventScroll:true});updateHUD();
 }
 function start(){state=startDrive();hideCard();}
@@ -91,9 +78,9 @@ details.addEventListener('toggle',e=>{if(e.target.open)pause();});
 function press(key,id){
   if(state.status==='ready')start();
   if(state.status!=='driving')return;
-  held.set(key,id);sync();
+  controls.press(key,id,state);sync();
 }
-function release(key){if(held.delete(key))sync();}
+function release(key){controls.release(key,state);sync();}
 
 for(const id of ['left','right','brake']){
   const b=$(id);
@@ -112,18 +99,18 @@ function aim(event,release=false){
   // A bend may scroll under a stationary finger, or V may change camera
   // during a drag. Releasing in place must keep the last track selected.
   if(release && Math.hypot(event.clientX-aimX,event.clientY-aimY)<2){
-    steerTo(lane(input.target));
+    controls.aim(lane(input.target));
     return;
   }
   aimX=event.clientX;aimY=event.clientY;
   const rect=canvas.getBoundingClientRect();
   if(cardTap && Math.hypot(event.clientX-cardTap.x,event.clientY-cardTap.y)<=9){
-    steerTo(cardTap.track);
+    controls.aim(cardTap.track);
     return;
   }
   cardTap=null;
   const x=camera.trackAt((event.clientX-rect.left)/rect.width,(event.clientY-rect.top)/rect.height);
-  steerTo(release?lane(x):x);
+  controls.aim(release?lane(x):x);
 }
 canvas.onpointerdown=e=>{
   if(drag!==null||e.button!==0)return;
@@ -137,7 +124,7 @@ canvas.onpointerdown=e=>{
 canvas.onpointermove=e=>{if(e.pointerId===drag)aim(e);};
 canvas.onpointerup=e=>{if(e.pointerId===drag){drag=null;aim(e,true);}};
 for(const ev of ['pointercancel','lostpointercapture'])canvas.addEventListener(ev,e=>{
-  if(e.pointerId===drag){drag=null;steerTo(lane(state.x));}
+  if(e.pointerId===drag){drag=null;controls.aim(lane(state.x));}
 });
 const keyMap={arrowleft:'left',a:'left',arrowright:'right',d:'right',arrowdown:'brake',s:'brake'};
 window.addEventListener('keydown',e=>{
@@ -179,7 +166,7 @@ function frame(time){
   const dt=lastTime?Math.min(.1,(time-lastTime)/1000):0;lastTime=time;
   if(!document.hidden){
     if(state.status==='driving'){
-      if(steering && state.elapsed-heldSince>.36)steerTo(TRACK*steering);
+      controls.update(state);
       driveStep(state,input,dt);dirty=true;
       if(state.status==='finished')finish();
     }else if(state.status==='ready'&&!reduced.matches){

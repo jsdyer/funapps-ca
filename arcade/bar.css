@@ -72,7 +72,7 @@ html:has(.fa-modal[open]){overflow:hidden}
   .fa-bar:not([hidden]) ~ main .game-links:has(#share-game){grid-column:2;grid-row:1}
 }
 
-/* Two views of one running game. Both buttons remain tap-sized on narrow screens. */
+/* Switch views in one running game. Keep the choices tap-sized on narrow screens. */
 .fa-views {display:inline-flex;position:relative;align-items:center;background:#082738;border:1px solid #7295a5;border-radius:9px;padding:2px;gap:1px;margin-right:8px}
 .fa-bar nav .fa-options .fa-views button {padding:0 12px;font-size:15px;min-height:34px;min-width:42px;border-radius:6px;font-weight:650}
 .fa-bar nav .fa-options .fa-views button[aria-pressed="true"] {background:#ffcf70;color:#103246}
@@ -93,4 +93,19 @@ html:has(.fa-modal[open]){overflow:hidden}
   .fa-bar nav:has(.fa-views) .fa-name {display:none}
   .fa-bar nav:has(.fa-views) .fa-options {flex:1;justify-content:space-between}
   .fa-bar nav:has(.fa-views) .fa-options>button {padding-inline:7px}
+}
+
+/* Leave room for the third angle without taking a second row of play space. */
+@media(max-width:1199px){
+  .fa-bar nav:has(.fa-views-many) .fa-list{display:none}
+}
+@media(max-width:540px){
+  .fa-bar nav:has(.fa-views-many) .fa-name{display:none}
+  .fa-bar nav .fa-options .fa-views-many button{padding:0 7px}
+}
+@media(max-width:365px){
+  .fa-bar nav:has(.fa-views-many){gap:4px;padding-inline:4px}
+  .fa-bar nav:has(.fa-views-many) .fa-options>button{width:32px;padding:0;font-size:14px}
+  .fa-bar nav .fa-options .fa-views-many button{padding:0 3px;font-size:13px}
+  .fa-views-many{margin-right:0}
 }

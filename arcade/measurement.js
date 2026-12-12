@@ -52,6 +52,13 @@
     });
   }
   const currentView = () => group ? {view: group.dataset.current} : {};
+  if (game === 'donair-dash') {
+    document.addEventListener('donair-shift', event => {
+      const {action, mode} = event.detail || {};
+      if (!['start', 'finish'].includes(action) || !['practice', 'daily', 'sprint', 'last-call'].includes(mode)) return;
+      record('donair-' + action, {mode, ...currentView()});
+    });
+  }
   let elapsed = 0, since = null, engaged = false;
   // No timer or background heartbeat. A later real input is required.
   document.addEventListener('visibilitychange', () => {

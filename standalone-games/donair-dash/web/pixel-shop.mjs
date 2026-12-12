@@ -63,67 +63,75 @@ const art={
   pita(g) {
     oval(g,12,13,10,9,'#b55033'); oval(g,12,12,10,9,'#f1a84e');
     oval(g,12,11,9,8,'#ffe191'); oval(g,11,11,8,7,'#ffecb0');
-    for(const [x,y] of [[7,14],[9,7],[16,10],[15,16],[6,9],[13,13],[11,9]]) {
-      box(g,x,y,2,2,'#efb35d');box(g,x,y,1,1,'#bf6036');
+    for(const [x,y] of [[6,13],[9,5],[16,9],[13,16],[6,8],[11,11],[13,7]]) {
+      box(g,x,y,2,2,'#efb35d');box(g,x,y,2,1,'#bf6036');
     }
   },
   beef(g) {
-    for(const [x,y,d] of [[5,6,-2],[2,8,2],[9,8,4],[5,12,1],[10,12,-4],[4,15,-2]]) {
-      for(const [c,w] of [['#582534',5],['#a94432',4],['#d8673c',3],['#ffad65',1]]) {
-        stroke(g,c,w,x,y,x+4,y+d/2-1,x+7,y+d);
+    // Caramelized curls and dark edges keep the three slices distinct.
+    for(const [x,y,d] of [[4,5,-1],[2,10,1],[4,16,-1]]) {
+      for(const [color,width] of [['#571e2e',6],['#8b301e',5],['#d7673e',3],['#ffac5a',1]]) {
+        stroke(g,color,width,x,y+d,x+3,y-1,x+10,y+1,x+12,y+d);
       }
-      box(g,x+2,y+1,2,1,'#822a25');
+      box(g,x+2,y+1,2,1,'#87341f');box(g,x+8,y+2,1,1,'#87341f');
     }
   },
   onion(g) {
-    for(const [x,y] of [[4,4],[14,3],[10,9],[2,13],[13,16]]) dice(g,x,y,false);
+    for(const [r,color] of [[7,'#b3a6cf'],[6,white],[5,'#c8c2e4'],[4,white],[3,'#c8c2e4'],[2,white]]) oval(g,9,9,r,r,color);
+    for(const [x,y] of [[15,5],[2,13],[12,15],[9,9]]) dice(g,x,y,false);
   },
   tomato(g) {
-    for(const [x,y] of [[4,4],[14,3],[10,9],[2,13],[13,16]]) dice(g,x,y,true);
+    for(const [x,y] of [[4,3],[14,4],[3,12],[12,14]]) {
+      dice(g,x,y,true);box(g,x+2,y+3,2,1,'#ffe888');
+    }
   },
   sauce(g) {
-    oval(g,11,10,9,6,'#b8a3b3'); oval(g,11,9,9,5,white);
-    stroke(g,'#d1bdcb',4,12,12,14,17);
-    box(g,12,11,4,5,white);box(g,14,16,2,3,white);
-    box(g,5,9,2,3,'#f3e5ce');box(g,6,8,4,1,'#f3e5ce');
-    box(g,16,20,1,2,white);
+    // Inverted squeeze bottle and a separate drop of sweet white sauce.
+    stroke(g,'#b8a3c3',8,13,2,14,3,9,10,7,10);
+    stroke(g,'#e9e4e2',7,14,2,16,4,10,11,8,10);
+    stroke(g,white,5,14,3,17,5,11,11,8,10,13,3);
+    stroke(g,'#a22139',3,7,11,12,15);
+    stroke(g,'#ff523c',3,8,11,13,14);
+    stroke(g,'#ff6341',2,9,14,7,17);
+    box(g,6,19,1,2,white);oval(g,5,20,1,1,white);
   },
   banana(g) {
-    for(const [x,y] of [[8,9],[15,10],[11,16]]) {
-      for(const [r,c] of [[5,'#ac5d17'],[4,'#fcd32d'],[2,'#904422']]) oval(g,x,y,r,r,c);
+    for(const [x,y] of [[8,9],[16,9],[12,16]]) {
+      for(const [r,c] of [[5,'#ac5d17'],[4,'#fcd32d'],[2,'#704221']]) oval(g,x,y,r,r,c);
       box(g,x-3,y-3,3,1,'#ffffaa');
     }
   },
   pineapple(g) {
-    for(let i=0;i<12;i++) {
-      box(g,11-i,6+i,2*i+1,2,'#e79818');
-      if(i<10) box(g,11-i,6+i,2*i+1,2,'#ffdd3a');
+    for(let i=0;i<11;i++) box(g,12-i,3+i,2*i+1,2,i<9?'#ffdf38':'#f79929');
+    for(let x=2;x<=22;x++) {
+      const d=round((10-Math.abs(12-x))/3);
+      box(g,x,13,1,d+1,'#ffb721');box(g,x,14+d,1,3,'#61a540');
     }
-    stroke(g,'#5ca847',3,2,18,11,20,20,18);
-    box(g,8,12,2,2,cream);box(g,14,14,2,2,'#ffa125');
-    box(g,11,9,1,2,cream);
+    box(g,8,12,2,2,'#d97623');box(g,15,12,2,2,'#d97623');
+    box(g,11,8,2,2,cream);
   },
   lettuce(g) {
-    for(const [x,y] of [[9,13],[16,10],[7,8],[14,16]]) {
-      oval(g,x,y+1,5,5,'#167855'); oval(g,x,y,5,4,'#6fbb39');
+    for(const [x,y] of [[8,13],[15,13],[7,9],[17,9],[12,6]]) {
+      oval(g,x,y+1,5,5,'#218155'); oval(g,x,y,5,4,'#7ac53f');
       stroke(g,'#b9ee53',2,x-3,y-2,x-1,y-3,x+3,y-1);
-      stroke(g,'#228449',1,x,y,x+1,y+2);
     }
-    stroke(g,'#d1ea69',2,6,6,11,12,10,20);
+    stroke(g,'#198442',2,6,10,11,17,17,10);
+    stroke(g,'#defb80',3,12,7,10,20);
   },
   mozz(g) {
-    for(let i=0;i<7;i++) {
-      const x=3+i*5%9,y=5+i*2;
-      stroke(g,'#e79d44',3,x,y,x+8,y-(i%3)*2);
-      stroke(g,'#fff0ac',2,x,y,x+8,y-(i%3)*2);
-    }
+    box(g,2,10,21,9,'#cb5a12');box(g,3,10,19,8,'#f39121');
+    for(let i=0;i<=7;i++) box(g,15-i*2,3+i,3+round(i*2.7),1,'#ffe458');
+    for(const [x,y] of [[8,14],[14,7],[18,12],[14,17]]) oval(g,x,y,2,1,'#a04c21');
   },
   tzatziki(g) {
-    oval(g,12,14,8,6,'#2d6b87');oval(g,12,12,10,5,'#65bece');
-    oval(g,12,11,9,4,'#f3eee1');
-    for(const x of [5,8,12,16,14]) box(g,x,9+x%4,2,1,'#247553');
+    oval(g,12,13,9,8,'#2662bd');oval(g,12,11,10,5,'#68c5ff');
+    oval(g,12,10,9,4,'#f3eee1');
+    for(const x of [5,8,12,16,14]) box(g,x,8+x%4,2,1,'#247553');
+    oval(g,17,7,4,4,'#238657'); oval(g,17,7,3,3,'#d8fd91');
+    box(g,16,6,2,2,'#67b146');
   }
 };
+
 const sprites=Object.fromEntries(Object.entries(art).map(([key,fn])=>[key,outlined(sheet(25,25,fn))]));
 const orders=new Map();
 
@@ -487,7 +495,7 @@ function splash(g,data) {
   g.textBaseline='middle';
   g.fillStyle='#ffc16d';
   g.font='bold '+round(Math.min(14,Math.max(11,W*.03)))+'px monospace';
-  g.fillText((practice?'PRACTICE':'ORDER '+String(served+1).padStart(2,'0'))+'  •  '+streak+'×',W*.03,th*.31,W*.39);
+  g.fillText(data.hint,W*.03,th*.31,W*.39);
   g.fillStyle='#fff3d5';
   g.font='bold '+round(Math.max(14,Math.min(22,W*.043)))+'px monospace';
   g.fillText(ingredient,W*.03,th*.65,W*.40);
@@ -564,12 +572,13 @@ function makePainter() {
         star(g,pop.x*sx+Math.cos(dir)*(10+pop.t*44),pop.y*sy+Math.sin(dir)*pop.t*56,2-round(pop.t*4),gold);
       }
     }
-    progress(g,ticket,step,w,header,practice?step/5:timeLeft/60);
+    progress(g,ticket,step,w,header,data.portion);
     ctx.save();
     ctx.imageSmoothingEnabled=false;
     if(shake>0&&!lessMotion) ctx.translate(round(Math.sin(shake*150)*shake*16),0);
     ctx.drawImage(buffer,0,0,W,H);
     if(flash>0){ctx.fillStyle='rgba(255,90,79,'+flash*.42+')';ctx.fillRect(0,0,W,H);}
+    data.drawCues(ctx,items.map(it=>({it,x:laneX(it.lane),y:fallingY(it,size,ty),size})));
     splash(ctx,data);
     ctx.restore();
   };
@@ -598,7 +607,10 @@ export async function openShop(poster,receipt) {
   document.body.prepend(wall);
   document.body.classList.add('pixels');
   window.addEventListener('resize',paintWall);
-  active={paint:makePainter(),close(){
+  active={paint:makePainter(),icon(g,key){
+    g.imageSmoothingEnabled=false;
+    g.drawImage(sprites[key],0,0,96,96);
+  },close(){
     window.removeEventListener('resize',paintWall);
     wall.remove();
     document.body.classList.remove('pixels');

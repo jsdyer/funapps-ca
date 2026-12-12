@@ -57,3 +57,18 @@
   .view-lab h1{font-size:clamp(45px,11.6vw,70px)}
   .view-launch .play-variant{padding:12px 16px}
 }
+
+.view-choice{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:0 0 16px;font-size:16px;font-weight:600}
+.view-choice span{margin-right:6px}
+.view-choice button{min-height:40px;padding:7px 14px;border:1px solid #84918b;border-radius:7px;background:#fffdf7;color:var(--ink);cursor:pointer;font:650 16px/1 Outfit,Arial,sans-serif}
+.view-choice button:hover{background:#ffedbf}
+.view-choice [aria-pressed=true],.view-choice [aria-pressed=true]:hover{background:var(--maple);border-color:var(--ink);box-shadow:0 2px var(--ink)}
+@media(max-width:1199px){
+  .view-launch:has(.play-variant + .play-variant){gap:14px 10px}
+  .view-launch:has(.play-variant + .play-variant) .play-variant{padding:12px;font-size:16px}
+  .view-launch:has(.play-variant + .play-variant) svg{display:none}
+}
+@media(max-width:400px){
+  .view-choice{font-size:14px}
+  .view-choice button{padding:6px 8px;font-size:14px}
+}

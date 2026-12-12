@@ -20,13 +20,21 @@ function setup(){
   vm.runInContext(src+`
     W=380; H=520; tray.w=.255*W; start();
     globalThis.game={
+      get lives(){return lives}, get misses(){return misses}, get mode(){return mode},
+      get streak(){return streak}, get wrong(){return wrong}, get progress(){return portion()},
+      get signals(){
+        const target=items.find(it=>it.key===ticket[step]);
+        return items.map(it=>signalFor(it,target));
+      },
+      get race(){return sprintTime()}, get trayLane(){return Math.round((tray.target/W-.12)/.19)},
+      shiftTray, challengeText, readMode,
       get ticket(){return [...ticket]}, get stack(){return [...stack]},
       get serving(){return [...serving.stack]}, get score(){return score},
       get time(){return timeLeft}, get state(){return state},
       get drops(){return items.map(it=>it.key)},
       get landing(){return items.map(it=>[it.key,it.lane,it.progress])},
       get best(){return best}, get served(){return served},
-      restart(day,training=false){ pinnedDay=day; start(training); },
+      restart(day,training=false,variant){ pinnedDay=day; start(training,variant); },
       move(lane){ tray.target=laneX(lane); },
       tick(dt=1/60){ if(state==='play') update(dt) },
       pixelFrame(){
@@ -169,4 +177,106 @@ test('the alternate view reads the live tray and ticket without changing the dai
   assert.equal(a.score,b.score);
   assert.equal(a.time,b.time);
   assert.deepEqual([...a.landing].map(x=>[...x]),[...b.landing].map(x=>[...x]));
+});
+
+test('the catch, wait and skip signals follow the ticket and never treat a real topping as an extra',()=>{
+  const g=setup();
+  g.spawn();g.spawn();g.spawn();
+  assert.deepEqual([...g.signals],['catch','later','skip']);
+  g.catch('pita');
+  assert.deepEqual([...g.signals],['later','catch','skip']);
+  g.catch('sauce');
+  assert.deepEqual([...g.stack],['pita']);
+  assert.equal(g.time,60);
+  assert.equal(g.streak,1);
+  assert.equal(g.wrong,0);
+  g.catch('mozz');
+  assert.equal(g.streak,0);
+  assert.equal(g.wrong,1);
+  assert.equal(g.time,58);
+});
+
+test('a single direction tap advances the tray by one lane and stays on the counter',()=>{
+  const g=setup();
+  for(const expected of [3,4,4]){g.shiftTray(1);assert.equal(g.trayLane,expected);}
+  for(const expected of [3,2,1,0,0]){g.shiftTray(-1);assert.equal(g.trayLane,expected);}
+});
+
+function sprint(g,early,fps=60){
+  g.restart('2026-12-12',false,'sprint');
+  for(let i=0;g.state==='play' && i<fps*48;i++){
+    const k=g.signals.indexOf('catch');
+    if(k!==-1 && (early || g.landing[k][2]>.85))g.move(g.landing[k][1]);
+    g.tick(1/fps);
+  }
+  assert.equal(g.served,3);
+  assert.equal(g.state,'over');
+  assert.equal(g.wrong,0);
+  return g.race;
+}
+
+test('sprint rewards early alignment, ends at three orders and keeps the fastest time apart from the daily score',()=>{
+  const g=setup(), slow=sprint(g,false), fast=sprint(g,true);
+  assert.ok(fast+30<slow);
+  assert.equal(g.best,fast);
+  assert.equal(sprint(g,false),slow);
+  assert.equal(g.best,fast);
+  assert.match(g.challengeText('counter'),/3 donairs in .*day=2026-12-12&mode=sprint&view=counter$/s);
+  for(const fps of [30,120])assert.ok(Math.abs(sprint(g,true,fps)-fast)<=1);
+  g.restart('2026-12-12');
+  assert.equal(g.best,0);
+  assert.equal(g.time,60);
+});
+
+test('sprint penalties add two seconds and pause freezes the clock',()=>{
+  const g=setup();g.restart('2026-12-12',false,'sprint');
+  g.catch('lettuce');assert.equal(g.race,20);
+  g.pause();g.tick(.5);assert.equal(g.race,20);
+  g.resume();g.tick(.1);assert.equal(g.race,21);
+  assert.equal(g.wrong,1);
+});
+
+test('Last Call charges a life for missing gold or catching red, never for a blue clock',()=>{
+  const g=setup();g.restart('2026-12-12',false,'last-call');
+  g.catch('tomato');
+  assert.equal(g.lives,3);
+  g.move(0);
+  for(let i=0;i<60*5 && g.misses===0;i++)g.tick();
+  assert.equal(g.lives,2);
+  assert.equal(g.misses,1);
+  g.catch('pita');g.catch('tzatziki');
+  assert.equal(g.lives,1);
+  assert.equal(g.state,'play');
+  g.catch('lettuce');
+  assert.equal(g.state,'over');
+  assert.equal(g.lives,0);
+  assert.equal(g.best,11);
+  assert.match(g.challengeText('pixels'),/mode=last-call&view=pixels$/);
+  g.restart('2026-12-12',false,'last-call');
+  assert.equal(g.lives,3);
+  assert.equal(g.misses,0);
+  assert.equal(g.best,11);
+});
+
+test('all shifts keep each lane free of hidden extras even when the tray stays in place',()=>{
+  const g=setup();
+  for(const mode of ['daily','last-call','sprint']){
+    for(const day of ['2026-01-01','2026-07-03','2026-12-12']){
+      g.restart(day,false,mode);
+      for(let i=0;i<42*30 && g.state==='play';i++){
+        const lanes=g.landing.map(it=>it[1]);
+        assert.equal(new Set(lanes).size,lanes.length);
+        assert.ok(g.signals.filter(s=>s==='catch').length<=1);
+        g.tick(1/30);
+      }
+    }
+  }
+});
+
+test('only known shifts and camera keys enter shared challenge links',()=>{
+  const g=setup();
+  for(const mode of ['toString','__proto__','unrecognised','',null])assert.equal(g.readMode(mode),'daily');
+  g.restart('2026-12-12',false,'other');
+  assert.equal(g.mode,'daily');
+  assert.match(g.challengeText('weird'),/funapps.ca\/play\/donair-dash\/\?day=2026-12-12$/);
 });

@@ -1,6 +1,15 @@
 """One set of view names and public URLs for the arcade, player and comparison page."""
 from dataclasses import dataclass
 from html import escape
+from typing import Optional
+
+
+@dataclass(frozen=True)
+class ExtraView:
+    key: str
+    label: str
+    play: str
+    image: str
 
 
 @dataclass(frozen=True)
@@ -15,6 +24,7 @@ class View:
     technology: str
     image: str
     size: tuple[int, int]
+    extra: Optional[ExtraView] = None
 
 
 GAMES = {
@@ -30,9 +40,11 @@ GAMES = {
         "The Cape Breton road and the red car seen from directly overhead.", (1000, 640)),
     "donair-dash": View(
         "pixels", "Classic", "16-bit", "Play in 16-bit", "Halifax", "Donair Drop",
-        "Catch the pita by the harbour. Switch to a late-night donair shop for the beef, diced onion, tomato and sweet sauce. Can you serve a whole order without missing the ring?",
-        "Pixel sprites replace smooth illustrations. Both counters get the same daily tickets and falling ingredients.",
-        "A pixel-art donair counter with a tray and falling ingredients.", (1180, 740)),
+        "Look down the wooden counter and line up your tray. Catch the gold check and let the red X pass. A blue clock means you’ll need that ingredient later.",
+        "Try the harbour, the 16-bit diner or the view from the end of the counter. Your order and streak carry over.",
+        "A pixel-art Halifax diner with a gold check marking the next ingredient to catch.", (1180, 740),
+        ExtraView("counter", "Counter", "Play at the counter",
+                  "Ingredients marked with a check, clock or X approach the tray along a wooden counter.")),
     "jellybean-row": View(
         "miniature", "Flat", "3D", "Play in 3D", "St. John’s", "Jellybean Row",
         "Try the untimed tour. Paint one house on Gower Street, then switch to the miniature and finish the row. Match the tins to the numbers above the roofs.",
@@ -41,17 +53,22 @@ GAMES = {
 }
 
 
-def destination(slug):
-    return f"/play/{slug}/?view={GAMES[slug].key}"
+def destination(slug, variant=None):
+    return f"/play/{slug}/?view={(variant or GAMES[slug]).key}"
 
 
 def switch(slug):
     if slug not in GAMES:
         return ""
     view = GAMES[slug]
-    return f"""<div class="fa-views" role="group" aria-label="Game view" aria-keyshortcuts="V" data-view-group="{view.key}" data-current="original" hidden>
+    buttons = "".join(
+        f'<button type="button" data-view-switch="{v.key}" aria-pressed="false" title="{v.play} · V">{v.label}</button>'
+        for v in (view, view.extra) if v
+    )
+    css = "fa-views fa-views-many" if view.extra else "fa-views"
+    return f"""<div class="{css}" role="group" aria-label="Game view" aria-keyshortcuts="V" data-view-group="{view.key}" data-current="original" hidden>
 <button type="button" data-view-switch="original" aria-pressed="true" title="Original view · V">{view.original}</button>
-<button type="button" data-view-switch="{view.key}" aria-pressed="false" title="{view.play} · V">{view.label}</button>
+{buttons}
 <span role="status"></span></div>"""
 
 
@@ -59,16 +76,19 @@ def help_text(slug):
     if slug not in GAMES:
         return ""
     view = GAMES[slug]
-    return f"""<h3>Switch views</h3><p>Choose {view.original} or {view.label} in the game bar, or press <kbd>V</kbd>.
+    names = f"{view.original} or {view.label}"
+    if view.extra:
+        names = f"{view.original}, {view.label} or {view.extra.label}"
+    return f"""<h3>Switch views</h3><p>Choose {names} in the game bar, or press <kbd>V</kbd> to cycle through the views.
 You’ll keep your place and score. <a href="/views/#{slug}" target="_top">Compare the views</a>.</p>"""
 
 
-def link(slug, source):
+def link(slug, source, variant=None):
     if slug not in GAMES:
         return ""
-    view = GAMES[slug]
-    return f"""<a class="play-variant" href="{destination(slug)}" data-umami-event="game-launch" data-umami-event-game="{slug}"
- data-umami-event-source="{source}" data-umami-event-view="{view.key}" aria-label="{view.title} · {view.play}">{view.play} <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M2 14 14 2M3 2H14V13"/></svg></a>"""
+    view = variant or GAMES[slug]
+    return f"""<a class="play-variant" href="{destination(slug, view)}" data-umami-event="game-launch" data-umami-event-game="{slug}"
+ data-umami-event-source="{source}" data-umami-event-view="{view.key}" aria-label="{GAMES[slug].title} · {view.play}">{view.play} <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M2 14 14 2M3 2H14V13"/></svg></a>"""
 
 
 def publish(folder, base, games, page_head, title, description, footer):
@@ -84,17 +104,29 @@ def publish(folder, base, games, page_head, title, description, footer):
                         "url":available[slug]["url"]})
         jumps.append(f'<a href="#{slug}"><img src="/icons/{slug}.png" alt="" width="30" height="30">{name}</a>')
         lazy = 'loading="lazy"' if number > 1 else ''
+        launches = link(slug, "views")
+        selector = extra_image = ""
+        if view.extra:
+            extra = view.extra
+            launches += link(slug, "views", extra)
+            selector = f"""<div class="view-choice" role="group" aria-label="Compare {name} {view.original} with" hidden>
+<span>Compare {view.original} with</span>
+<button type="button" data-compare="{view.key}" aria-pressed="true">{view.label}</button>
+<button type="button" data-compare="{extra.key}" aria-pressed="false">{extra.label}</button>
+</div>"""
+            extra_image = f'<img data-angle="{extra.key}" src="/art/views/{slug}-{extra.key}.jpg" width="{w}" height="{h}" alt="{escape(extra.image)}" {lazy} hidden>'
         sections.append(f"""<section class="view-pair" id="{slug}" aria-labelledby="{slug}-title">
 <div class="view-copy">
 <span class="view-location"><b>{number:02}</b> {view.region}</span>
 <h2 id="{slug}-title">{name}</h2>
 <p>{escape(view.prompt)}</p>
-<div class="view-launch">{link(slug, "views")}
+<div class="view-launch">{launches}
 <a href="/play/{slug}/" data-umami-event="game-launch" data-umami-event-game="{slug}" data-umami-event-view="original" data-umami-event-source="views">Play original</a></div>
 </div>
-<figure>
+<figure>{selector}
 <div class="view-frame" style="--ratio:{w}/{h}">
-<img src="/art/views/{slug}-new.jpg" width="{w}" height="{h}" alt="{view.image}" {lazy}>
+<img data-angle="{view.key}" src="/art/views/{slug}-new.jpg" width="{w}" height="{h}" alt="{escape(view.image)}" {lazy}>
+{extra_image}
 <img class="view-before" src="/art/views/{slug}-original.jpg" width="{w}" height="{h}" alt="{name} in the original {view.original.lower()} view" {lazy}>
 <div class="view-divider" aria-hidden="true"><span>↔</span></div>
 <input type="range" min="0" max="100" value="50" aria-label="Compare {name} gameplay images" hidden>
@@ -116,7 +148,7 @@ def publish(folder, base, games, page_head, title, description, footer):
     head = head.replace("</head>", '<link rel="stylesheet" href="/arcade/views.css"><script defer src="/arcade/compare.js"></script></head>')
     page = f"""<main class="view-lab" id="main">
 <header><div class="view-eyebrow"><img src="/arcade/flag.svg" width="38" height="19" alt=""> Harbour Arcade</div>
-<h1>One game. <em>Two views.</em></h1>
+<h1>Same game. <em>New angles.</em></h1>
 <p>Drag the divider to compare the same moment in each game. While playing, use the game bar or press <kbd>V</kbd> to switch without losing your place.</p>
 <nav aria-label="Choose a game">{''.join(jumps)}</nav></header>
 {''.join(sections)}

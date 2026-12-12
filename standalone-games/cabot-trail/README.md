@@ -2,7 +2,7 @@
 
 The 55-second arcade drive starts with **Drive!**, steering or a touch on the road. Catch a gold postcard at each of Ingonish, Neils Harbour, Pleasant Bay and Chéticamp to fill the album. Each catch is worth 100 points. A clean finish pays 400 more, reduced by 100 per bump to a minimum of zero. The first three cards appear in the middle, on the left and on the right, followed by a rock. A perfect run is 27 catches and 3,100 points.
 
-- Tap a steering button or press A/D or ←/→ to shift one track. Hold to move across both tracks. Drag the car or tap a spot on the road to steer. Tap a postcard directly to line up with it. Hold S, ↓ or Brake to slow down.
+- Tap a steering button or press A/D or ←/→ to shift one track. Hold to move across both tracks. If you press both directions, the latest press takes priority. Drag the car or tap a spot on the road for faster steering. Tap a postcard directly to line up with it. Hold S, ↓ or Brake to slow down.
 - P, Escape or Space toggles pause outside buttons. Blur and hidden tabs also pause. Reduced motion freezes the opening preview.
 - The scorecard shows the longest streak and offers Copy score. The device stores the best cruise locally. Drive again resets the album, clock and score.
 - The three tracks are all within the broad right-hand side of a fictional highway. Pickups and the car use the same projection on each bend.
@@ -12,7 +12,7 @@ The FunApps view switch loads an illustrated overhead map on demand. Open `/play
 
 ### Quick-play validation
 
-Run `npm test` to exercise both modes. The tests include a perfect arcade run at 15, 30, 60 and 120 fps, steering and pickup alignment, finish scoring, pause, resume and a clean reset. Run `npm run build` to syntax-check all six scripts.
+Run `npm test` to exercise both modes. The tests include a perfect arcade run at 15, 30, 60 and 120 fps, quick taps, held crossings, overlapping controls, reversals, drag steering and pickup alignment, finish scoring, pause, resume and a clean reset. Run `npm run build` to syntax-check all six scripts.
 
 For a browser check, start with Drive!, let the opening postcard come to the car, tap left, then tap right twice. Stay right to avoid the first rock. Pause and resume mid-drive. Try the brake and drag controls, finish the drive and check that Drive again clears the album.
 

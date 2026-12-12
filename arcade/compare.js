@@ -18,6 +18,22 @@ for (const figure of document.querySelectorAll('.view-pair figure')) {
       update();
     };
   }
+  const choice = figure.querySelector('.view-choice');
+  if (choice) {
+    const options = choice.querySelectorAll('[data-compare]');
+    const images = figure.querySelectorAll('[data-angle]');
+    for (const option of options) {
+      option.onclick = () => {
+        for (const item of options) item.setAttribute('aria-pressed', String(item === option));
+        for (const image of images) image.hidden = image.dataset.angle !== option.dataset.compare;
+        right.textContent = option.textContent;
+        // Show both sides again when the original filled the whole frame.
+        if (range.valueAsNumber === 100) range.value = '50';
+        update();
+      };
+    }
+    choice.hidden = false;
+  }
   update();
   presets.hidden = range.hidden = false;
 }

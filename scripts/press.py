@@ -12,8 +12,8 @@ PICKS = {
         "A green beacon glows above the shore as a strip records the length of each flash."),
     "donair-dash": (
         "Halifax · Arcade",
-        "The clock starts at a minute. Catch the pita, beef, diced onion and tomato, then land the sweet sauce. Everyone in Halifax gets the same daily shift.",
-        "A tray waits for the last ingredient under a full moon on Halifax Harbour."),
+        "Halifax voted 8–7 to make the donair its official food. Can you keep lettuce off it? Catch pita, shaved beef, diced white onion, tomato and sweet white sauce. Race to serve three, play a daily minute or survive Last Call.",
+        "Sweet white sauce approaches a nearly finished donair at the waterfront counter in Halifax."),
     "rideau-lockmaster": (
         "Ontario · Logic",
         "Three passages, 28 moves and a boat that can only travel on level water. The daily lock adds a wrinkle by changing how far the water moves with each valve.",
@@ -57,13 +57,22 @@ def publish(root, base, games):
                       "Poster · " + game["poster_alt"]]
             if slug in views.GAMES:
                 view = views.GAMES[slug]
-                for style, label in (("original", "original"), ("new", view.key)):
+                captures = [("original", "original"), ("new", view.key)]
+                if view.extra:
+                    captures.append((view.extra.key, view.extra.key))
+                for style, label in captures:
                     src = root.parent / "art" / "views" / f"{slug}-{style}.jpg"
                     archive.writestr(ZipInfo(f"comparisons/{slug}-{label}.jpg"), src.read_bytes())
                 notes += [f"Matched views · {view.original} and {view.label}", base + views.destination(slug),
                           view.image, base + "/views/#" + slug]
+                if view.extra:
+                    notes += [view.extra.label + " · " + base + views.destination(slug, view.extra), view.extra.image]
                 paired += 1
             nav.append(f'<a href="#{slug}">{name}</a>')
+            comparison = f'<a href="/views/#{slug}">Compare views</a>' if slug in views.GAMES else ""
+            if slug == "donair-dash":
+                notes += [base + "/articles/halifax-donair-history/", base + "/play/donair-dash/?mode=sprint&view=counter"]
+                comparison += '<a href="/articles/halifax-donair-history/">The 8–7 vote</a>'
             sections.append(f"""<section id="{slug}">
 <a href="{shot}" aria-label="View {name} screenshot at full size">
 <img width="1280" height="800" src="{shot}" alt="{escape(alt)}" {'loading="lazy"' if index else ''}></a>
@@ -72,7 +81,7 @@ def publish(root, base, games):
 <div class="press-links"><a class="button button-dark" href="/play/{slug}/" data-umami-event="game-launch" data-umami-event-game="{slug}" data-umami-event-source="press">Play now</a>
 <a href="/games/{slug}/">Guide</a>
 <a href="{shot}" download="{slug}-gameplay.jpg">Screenshot ↓</a>
-<a href="{art}" download="{slug}-poster.jpg">Poster ↓</a></div></div></section>""")
+<a href="{art}" download="{slug}-poster.jpg">Poster ↓</a>{comparison}</div></div></section>""")
         archive.writestr(ZipInfo("games.txt"), "\n".join(notes).encode("utf-8"))
     size = (root / filename).stat().st_size / 1000000
     return f"""<main id="main" class="detail-main press-kit">
@@ -81,7 +90,7 @@ def publish(root, base, games):
 <p>Jeffrey Dyer is a developer in Langley, British Columbia, with roots in Halifax. His travels across Canada inspire these short, free browser games. Play on a phone or a computer without an account.</p>
 <p>For interviews, credits or permissions, email <a href="mailto:jeffrey@funapps.ca">jeffrey@funapps.ca</a>.</p>
 <a class="button button-dark" href="/press/{filename}" download>Download the kit · ZIP · {size:.1f} MB</a>
-<p class="fine">{len(sections)} gameplay screenshots, {len(sections)} posters, captions and game links. The kit also includes <a href="/views/">{paired} pairs of matching gameplay views</a>.</p></header>
+<p class="fine">{len(sections)} gameplay screenshots, {len(sections)} posters, captions and game links. The kit also includes <a href="/views/">matched camera views for {paired} games</a>.</p></header>
 <nav aria-label="Jump to a game">{' '.join(nav)}</nav>
 {''.join(sections)}
 <p><a href="/articles/">Read the Canadian stories behind the games</a></p></main>"""

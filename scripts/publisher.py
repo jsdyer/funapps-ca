@@ -45,7 +45,7 @@ def article_placement(config):
 
 
 def privacy_body(template, analytics, config):
-    statistics = ("FunApps uses Umami to count page views, game links, view choices, use of game controls, share actions, "
+    statistics = ("FunApps uses Umami to count page views, game links, view choices, Donair Drop shift starts and finishes by mode, use of game controls, share actions, "
                   "saved activities and visits to deals. We count an additional interaction if you use the game "
                   "controls again after at least 30 seconds with the page visible. These events include game or item "
                   "names. We leave out typed text, scores, recipients and URL queries. Umami receives technical details "

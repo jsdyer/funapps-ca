@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Donair Drop — FunApps</title>
-<meta name="description" content="Donair Drop: one pita, sixty seconds. Catch the toppings in ticket order and build Halifax donairs.">
+<meta name="description" content="Build Halifax’s official food in a daily minute, a three-order sprint or Last Call. Catch the gold check and dodge the red crosses.">
 <style>
   :root{--bg:#141826;--panel:#1f2538;--ink:#fff7e6;--muted:#b9b3a6;--accent:#ffcc3d;--bad:#ff5a4f;--good:#6fdc8c}
   *{box-sizing:border-box}
@@ -89,6 +89,90 @@
     .links a{padding-block:4px}
     footer a{font-size:11px}
   }
+  /* The menu doubles as the recipe card. Keep the tray area clear while playing. */
+  #start{gap:clamp(8px,1.7vh,16px);padding:clamp(8px,1.6vh,15px) 12px}
+  body:has(#start:not(.hidden)) .hud{display:none}
+  body:has(#start:not(.hidden)) #pause{display:none}
+  #start #poster{max-height:38%;min-height:0;flex-shrink:1}
+  #start .halifax{font-size:clamp(16px,2.5vh,21px);font-weight:850;line-height:1.1;letter-spacing:-.4px;color:var(--ink);margin:0;text-decoration:none}
+  #start .halifax:hover{text-decoration:underline;text-underline-offset:3px}
+  #start .halifax span{color:var(--accent);white-space:nowrap}
+  .recipe{width:100%;display:grid;gap:5px}
+  .recipe-row{display:grid;grid-template-columns:1.02fr repeat(5,minmax(0,1fr));align-items:center;padding:5px 3px 6px;border-radius:9px;background:#111d2d;border:1px solid #415266;color:#ffeabd}
+  .recipe-row strong{font-size:clamp(10px,3.3vw,14px);text-transform:uppercase;line-height:1.15;letter-spacing:.04em;color:#ffcf50}
+  .recipe-row strong i{display:block!important;margin:0 auto 4px}
+  #extras strong{color:#ffaaa4}
+  .recipe-row span{display:flex;flex-direction:column;align-items:center;font-weight:650;font-size:clamp(11px,3.2vw,14px);line-height:1.1}
+  .recipe-row canvas{width:clamp(26px,5.2vh,46px);height:clamp(26px,5.2vh,46px);margin-bottom:3px;background:transparent;border-radius:0;touch-action:pan-y}
+  #extras{color:#f1dfe6}
+  #extras canvas{width:clamp(22px,4.4vh,40px);height:clamp(22px,4.4vh,40px)}
+  .signal{display:inline-block;width:18px;height:18px;flex:none;line-height:18px;font:900 15px/18px Arial,sans-serif;text-align:center;color:#172234;border-radius:50%;background:#ffcf49;vertical-align:middle}
+  .signal.skip{color:white;background:#b62f39;box-shadow:0 0 0 1px #ffb4a6;font-size:20px}
+  .signal.later{position:relative;background:#a5defd}
+  .signal.later:after{content:"";position:absolute;left:8px;top:3px;width:4px;height:5px;border-left:2px solid #172234;border-bottom:2px solid #172234}
+  #start .legend,#break .legend{display:flex;align-items:center;justify-content:center;gap:6px;font:600 clamp(12px,3.3vw,14px)/1.3 system-ui,sans-serif;color:#d6f1ff}
+  .shifts{display:grid;grid-template-columns:repeat(3,1fr);width:100%;gap:5px}
+  .shifts button{display:flex;justify-content:center;align-items:center;min-height:44px;background:#112334;border:1px solid #617c92;color:#fff5db;border-radius:8px;font-weight:750;font-size:clamp(13px,3.8vw,16px);padding:2px;cursor:pointer}
+  .shifts button[aria-pressed=true]{color:#102132;background:#8fe6d8;border-color:#bafff3;box-shadow:0 2px #316966}
+  .shifts button:hover{border-color:#ffe297}
+  #start .instructions{width:100%;display:flex;flex-direction:column;align-items:center;gap:8px}
+  #start #shiftInfo{max-width:470px;min-height:2.6em;text-wrap:balance;font-size:clamp(13px,3.6vw,16px);line-height:1.3}
+  body.pixels .recipe-row,body.pixels .shifts button{border-radius:0;background:#23112e;border-color:#824774}
+  body.pixels .shifts button[aria-pressed=true]{background:#95eee6;color:#201432}
+  body.pixels #start .halifax{font-family:"Courier New",monospace}
+  body.pixels .recipe-row{background:#21162e}
+  #start .actions{align-items:center}
+  #start .big{min-width:155px;padding-inline:22px}
+  #start #today{min-height:28px;font-size:12px;line-height:1;border:none;background:transparent;color:#ffdf92;text-decoration:underline}
+  #start .day{display:flex;gap:7px;align-items:center;justify-content:center;min-height:18px}
+  @media(min-width:345px) and (min-height:476px){
+    body:has(#start.hidden) #tag{display:inline-block;white-space:nowrap;font:700 12px system-ui;color:#f2ddc8}
+  }
+  .hud .compact{font-size:clamp(14px,3.9vw,19px)}
+  .pixels .hud .compact{font-size:clamp(10px,2.9vw,14px)}
+  #pause:focus-visible,#start a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  @media(max-height:650px){
+    #start,#start .instructions{gap:7px}
+    #start .recipe-row{padding-block:3px}
+    #start .day{min-height:15px}
+    #start .big,#start .small{min-height:41px}
+    #start #today{padding:1px;min-height:20px}
+    #start .help{font-size:12px}
+  }
+  @media(max-width:390px){
+    #start{padding-inline:7px}
+    #start .recipe-row{padding-inline:0;grid-template-columns:.9fr repeat(5,minmax(0,1fr))}
+    .recipe-row span{font-size:clamp(10px,2.8vw,11px)}
+    #start #extras span{font-family:Arial,sans-serif;letter-spacing:-.22px}
+    #start #extras{grid-template-columns:.9fr .95fr .96fr 1fr 1.23fr 1.02fr}
+    #start .big{min-width:126px;padding-inline:13px}
+  }
+  @media(max-height:475px){
+    #start{padding:6px;gap:6px}
+    #start #poster{display:none}
+    #start .day{display:none}
+    #start .shifts button{min-height:36px}
+    #start .recipe-row canvas{width:25px;height:25px}
+    #start .recipe-row span{font-size:11px}
+    #start .recipe-row strong{font-size:10px}
+    #start #shiftInfo{font-size:13px}
+    #start .legend{font-size:12px}
+    #start .help{display:none}
+    #start .instructions{gap:5px}
+    #start .big,#start .small{min-height:36px;padding-block:5px}
+  }
+  @media(max-height:340px) {
+    #start .halifax{font-size:14px}
+    #start .recipe-row strong i{margin-bottom:1px}
+    #start .recipe-row canvas{margin-bottom:0}
+    #start .recipe{gap:2px}
+    #start .recipe-row{padding-block:1px}
+    #start .shifts button{min-height:31px}
+    #start .actions{margin:0}
+    #start .instructions,#start{gap:4px}
+    #start #shiftInfo{min-height:0}
+    #start .legend{display:none}
+  }
 </style>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64">
 <link rel="icon" href="favicon.png" type="image/png" sizes="96x96">
@@ -101,30 +185,42 @@
   <button id="pause" type="button" disabled>Pause</button>
 </header>
 <div class="hud" aria-label="Shift totals">
-  <div><b id="score">0</b><small>Score</small></div>
-  <div><b id="time">60</b><small>Time</small></div>
+  <div><b id="score">0</b><small id="scoreLabel">Score</small></div>
+  <div><b id="time" class="compact">60</b><small id="timeLabel">Time</small></div>
   <div><b id="served">0</b><small>Served</small></div>
-  <div><b id="best">0</b><small>Best</small></div>
+  <div><b id="best" class="compact">0</b><small id="bestLabel">Best</small></div>
 </div>
 <div id="wrap">
   <canvas id="c" tabindex="-1" aria-label="Move the tray with the arrow keys or press 1 to 5 for a lane. Press P to pause."></canvas>
   <span id="order" role="status" style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden"></span>
   <div class="overlay" id="start">
+    <a class="halifax" href="/articles/halifax-donair-history/" target="_top">Build Halifax’s <span>official food</span></a>
     <canvas id="poster" width="832" height="468" role="img" aria-label="Halifax donair with shaved beef, diced tomato, diced white onion and sweet white sauce."></canvas>
-    <p id="shiftDate" class="caption">Halifax · Daily shift</p>
-    <h2>Halifax after dark</h2>
-    <p>Start with pita. Catch each ringed ingredient in order. A wrong catch costs two seconds.</p>
-    <div class="actions">
-      <button class="big" id="go">Play 60s</button>
-      <button class="small" id="practice">Practice</button>
+    <div class="recipe" aria-label="Halifax donair ingredients">
+      <div class="recipe-row" id="ingredients"><strong><i class="signal" aria-hidden="true">✓</i>Catch</strong></div>
+      <div class="recipe-row" id="extras"><strong><i class="signal skip" aria-hidden="true">×</i>Skip</strong></div>
     </div>
-    <p class="help">Tap or slide · ← → or A and D · Lanes 1–5</p>
-    <button id="today" class="small" hidden>Switch to today</button>
+    <p class="legend"><i class="signal later" aria-hidden="true"></i>Blue clock? Wait for the gold check.</p>
+    <div class="instructions">
+      <div class="shifts" role="group" aria-label="Choose a shift">
+        <button id="daily" aria-pressed="true">Daily</button>
+        <button id="sprint" aria-pressed="false">Sprint</button>
+        <button id="last-call" aria-pressed="false">Last Call</button>
+      </div>
+      <p id="shiftInfo" aria-live="polite"></p>
+      <div class="actions">
+        <button class="big" id="go">Play 60s</button>
+        <button class="small" id="practice">Practice</button>
+      </div>
+      <p class="help">Tap or slide · ← → or A and D · Lanes 1–5</p>
+      <div class="day"><span id="shiftDate" class="caption"></span><button id="today" class="small" hidden>Switch to today</button></div>
+    </div>
   </div>
   <div class="overlay hidden" id="break">
     <h2>On break</h2>
     <p id="reminder"></p>
     <p class="help" id="scoring"></p>
+    <p class="legend"><i class="signal">✓</i>Catch <i class="signal later"></i>Later <i class="signal skip">×</i>Skip</p>
     <p class="help">Tap or slide · ← → or A and D · Lanes 1–5</p>
     <div class="actions">
       <button class="big" id="resume">Resume</button>
@@ -165,18 +261,36 @@ const store = { get(k){ try{ return localStorage.getItem(k); }catch(e){ return n
 /* ---------- Ingredient art (all drawn centred at 0,0 in a box of size s) ---------- */
 function rng(seed){ return () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
 
+// The drop sprite uses a 100-unit square. It also appears as a small ticket icon.
 function drawPita(c, s){
-  const r = s * 0.46;
-  c.save(); c.scale(1, 0.92);
-  const g = c.createRadialGradient(-r*0.2, -r*0.25, r*0.1, 0, 0, r);
-  g.addColorStop(0, '#fbeccb'); g.addColorStop(0.75, '#efd39a'); g.addColorStop(1, '#d9b06a');
-  c.fillStyle = g; c.beginPath(); c.arc(0, 0, r, 0, Math.PI*2); c.fill();
-  c.strokeStyle = '#c4934f'; c.lineWidth = s*0.03; c.stroke();
-  const R = rng(7);
-  for (let i = 0; i < 9; i++){            // grill char spots
-    const a = R()*Math.PI*2, d = R()*r*0.75, w = s*(0.04+R()*0.05);
-    c.fillStyle = `rgba(${120+R()*40|0},${70+R()*20|0},30,${0.35+R()*0.35})`;
-    c.beginPath(); c.ellipse(Math.cos(a)*d, Math.sin(a)*d, w, w*0.6, a, 0, Math.PI*2); c.fill();
+  c.save(); c.scale(s/100,s/100);
+  c.fillStyle='#b4672f'; c.beginPath(); c.ellipse(0,3,46,42,0,0,Math.PI*2); c.fill();
+  const dough=c.createRadialGradient(-10,-14,5,0,0,44);
+  dough.addColorStop(0,'#fff4cd'); dough.addColorStop(.78,'#ffda92'); dough.addColorStop(1,'#ea9949');
+  c.beginPath(); c.ellipse(0,-2,45,41,0,0,Math.PI*2);
+  c.fillStyle=dough; c.fill(); c.strokeStyle='#ffcf80'; c.lineWidth=3; c.stroke();
+  for (const [x,y,w,a] of [[-27,2,5,-1],[-13,-26,6,-.5],[4,-8,5,-.65],[19,-17,7,.3],
+      [29,5,5,1.1],[-11,14,7,.55],[10,24,4,-.6],[-12,-5,3,-.3],[9,6,3,.75]]) {
+    c.fillStyle='#dc883a'; c.beginPath(); c.ellipse(x,y,w,w*.67,a,0,Math.PI*2); c.fill();
+    c.fillStyle='#a34c27'; c.beginPath(); c.ellipse(x-1,y-1,w*.78,w*.45,a,0,Math.PI*2); c.fill();
+  }
+  c.restore();
+}
+
+// Fewer, broader ribbons than the sliced meat in the assembled pita.
+function drawShavings(c,s){
+  c.save(); c.scale(s/100,s/100); c.lineJoin=c.lineCap='round';
+  for(const [x,y,a,len] of [[0,-20,-.10,.81],[-3,-6,.26,.94],[5,9,-.24,.91],[.5,24,.07,.78]]){
+    c.save(); c.translate(x,y); c.rotate(a); c.scale(len*.91,.92);
+    c.beginPath(); c.moveTo(-43,5);
+    c.bezierCurveTo(-38,-22,-5,-11,8,-10); c.quadraticCurveTo(28,-7,36,-16);
+    c.quadraticCurveTo(48,8,24,12); c.bezierCurveTo(-10,16,-17,-2,-36,14); c.closePath();
+    c.fillStyle='#b64f32'; c.fill(); c.strokeStyle='#562335'; c.lineWidth=4; c.stroke();
+    c.fillStyle='#84351f'; c.beginPath(); c.moveTo(-41,5);
+    c.bezierCurveTo(-21,-13,11,20,36,-1); c.bezierCurveTo(24,26,-11,-3,-36,12); c.fill();
+    c.strokeStyle='#ffb068'; c.lineWidth=4; c.beginPath(); c.moveTo(-37,-1);
+    c.bezierCurveTo(-25,-17,15,2,34,-11); c.stroke();
+    c.fillStyle='#713025'; c.fillRect(-24,-3,5,4); c.fillRect(16,0,6,4); c.restore();
   }
   c.restore();
 }
@@ -235,106 +349,105 @@ function dice(c, x, y, size, angle, tomato){
   c.restore();
 }
 function drawOnion(c, s){
-  for (const [x,y,a] of [[-.21,-.06,.22],[.02,-.23,-.24],[.225,-.015,.37],[-.04,.16,-.15],[.21,.235,-.3]]) {
-    dice(c,x*s,y*s,s*.232,a,false);
+  // A cross-section behind the dice distinguishes onion from the other white foods.
+  c.save(); c.scale(s/100,s/100);
+  c.translate(-9,-13); c.rotate(-.35);
+  c.beginPath(); c.arc(0,0,30,0,Math.PI*2); c.fillStyle='#fbfcff'; c.fill();
+  for(const r of [30,21,12]){
+    c.beginPath(); c.arc(0,0,r,0,Math.PI*2);
+    c.lineWidth=4; c.strokeStyle=r===30?'#8680ab':'#c8c3dd'; c.stroke();
+  }
+  c.restore();
+  for(const [x,y,a] of [[.22,-.11,.26],[-.24,.14,-.18],[.16,.205,.16],[-.036,.04,-.4]]){
+    dice(c,x*s,y*s,s*.275,a,false);
   }
 }
 function drawTomato(c, s){
   for (const [x,y,a] of [[-.19,-.16,-.06],[.14,-.14,.26],[-.16,.155,.42],[.144,.185,-.31]]) {
-    dice(c,x*s,y*s,s*.3,a,true);
+    dice(c,x*s,y*s,s*.32,a,true);
   }
 }
-
 function drawSauce(c, s){
-  // sweet donair sauce: glossy cream drizzle blob
-  const r = s/2;
-  c.fillStyle = '#fffefa';
-  c.beginPath();
-  c.moveTo(-r*0.7, r*0.05);
-  c.bezierCurveTo(-r*0.75, -r*0.55, r*0.7, -r*0.6, r*0.72, 0);
-  c.bezierCurveTo(r*0.74, r*0.3, r*0.4, r*0.3, r*0.35, r*0.62);   // drip
-  c.bezierCurveTo(r*0.3, r*0.82, r*0.12, r*0.82, r*0.12, r*0.55);
-  c.bezierCurveTo(r*0.1, r*0.3, -r*0.2, r*0.42, -r*0.35, r*0.38);
-  c.bezierCurveTo(-r*0.6, r*0.36, -r*0.68, r*0.25, -r*0.7, r*0.05);
-  c.fill();
-  c.strokeStyle = '#bdad9a'; c.lineWidth = s*0.025; c.stroke();
-  c.fillStyle = 'rgba(255,255,255,.9)';
-  c.beginPath(); c.ellipse(-r*0.22, -r*0.2, r*0.2, r*0.07, -0.3, 0, Math.PI*2); c.fill();
+  c.save(); c.scale(s/100,s/100);
+  c.translate(6,-10); c.rotate(.59); c.scale(.90,.90);
+  c.fillStyle='#c9bdcd'; c.strokeStyle='#79627d'; c.lineWidth=3;
+  roundRect(c,-20,-33,40,52,9); c.fill(); c.stroke();
+  c.fillStyle='#fffefa'; roundRect(c,-14,-33,34,49,8); c.fill();
+  c.fillStyle='#aa2440'; roundRect(c,-15,16,30,12,3); c.fill();
+  c.fillStyle='#fc4d38'; roundRect(c,-9,16,24,10,2); c.fill();
+  c.fillStyle='#f74a36'; c.beginPath(); c.moveTo(-6,26); c.lineTo(-3,41);
+  c.lineTo(3,41); c.lineTo(6,26); c.fill();
+  c.fillStyle='#fffefa'; c.beginPath(); c.moveTo(0,42);
+  c.bezierCurveTo(-19,55,-5,67,3,58); c.quadraticCurveTo(7,55,0,42); c.fill();
+  c.restore();
 }
-
 function drawMozz(c, s){
-  const r = s/2, R = rng(23);
-  c.lineCap = 'round';
-  for (let i = 0; i < 22; i++){
-    const x = (R()-0.5)*r*1.3, y = (R()-0.5)*r*0.9 + r*0.05, a = R()*Math.PI, l = r*(0.25+R()*0.25);
-    const x1 = x - Math.cos(a)*l/2, y1 = y - Math.sin(a)*l/2, x2 = x + Math.cos(a)*l/2, y2 = y + Math.sin(a)*l/2;
-    c.strokeStyle = '#d9bf62'; c.lineWidth = s*0.085; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
-    c.strokeStyle = i%3 ? '#fff6d2' : '#f7e8a6'; c.lineWidth = s*0.05; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+  c.save(); c.scale(s/100,s/100); c.lineJoin='round';
+  c.fillStyle='#ec8d29'; c.strokeStyle='#aa561a'; c.lineWidth=4;
+  c.beginPath(); c.moveTo(-41,-8); c.lineTo(13,-36); c.quadraticCurveTo(34,-32,41,-10);
+  c.lineTo(41,20); c.lineTo(-41,23); c.closePath(); c.fill(); c.stroke();
+  c.fillStyle='#ffeb77'; c.beginPath(); c.moveTo(-41,-8); c.lineTo(13,-36);
+  c.quadraticCurveTo(34,-32,41,-10); c.closePath(); c.fill();
+  for(const [x,y,r] of [[-19,5,7],[6,18,6],[26,2,7],[11,-23,6]]){
+    c.fillStyle='#bd5919'; c.beginPath(); c.ellipse(x,y,r,y<0?r*.7:r,0,0,Math.PI*2); c.fill();
   }
+  c.restore();
 }
-
-function drawLettuce(c, s){
-  const r = s/2, R = rng(5);
-  c.lineCap = 'round';
-  for (let i = 0; i < 16; i++){
-    const x = (R()-0.5)*r*1.35, y = (R()-0.5)*r*1.0, a = R()*Math.PI, l = r*(0.35+R()*0.3);
-    c.strokeStyle = i%2 ? '#5fbf4a' : '#8ad86a'; c.lineWidth = s*0.09;
-    c.beginPath(); c.moveTo(x - Math.cos(a)*l/2, y - Math.sin(a)*l/2);
-    c.quadraticCurveTo(x + R()*4, y - r*0.12, x + Math.cos(a)*l/2, y + Math.sin(a)*l/2); c.stroke();
+function drawLettuce(c,s){
+  c.save(); c.scale(s/100,s/100);
+  for(const [x,y,r] of [[-17,6,22],[3,6,28],[21,-5,21],[-23,-12,17],[1,-22,19]]){
+    c.fillStyle='#348e4c'; c.beginPath(); c.arc(x,y,r,0,Math.PI*2); c.fill();
+    c.fillStyle='#8bda53'; c.beginPath(); c.arc(x,y-5,r*.9,0,Math.PI*2); c.fill();
   }
-  c.strokeStyle = 'rgba(230,255,210,.7)'; c.lineWidth = s*0.025;
-  for (let i = 0; i < 6; i++){ const x=(R()-0.5)*r, y=(R()-0.5)*r*0.7; c.beginPath(); c.moveTo(x-r*0.12,y); c.lineTo(x+r*0.12,y+r*0.03); c.stroke(); }
+  c.strokeStyle='#428d36'; c.lineWidth=6; c.lineCap='round';
+  c.beginPath(); c.moveTo(0,30); c.lineTo(-21,-9); c.moveTo(0,30); c.lineTo(24,-11); c.stroke();
+  c.strokeStyle='#e4fda1'; c.lineWidth=9;
+  c.beginPath(); c.moveTo(-5,38); c.lineTo(3,-17); c.stroke(); c.restore();
 }
-
-function drawBanana(c, s){
-  const r = s/2;
-  [[-0.3,-0.15],[0.3,-0.1],[0,0.25]].forEach(([dx,dy]) => {
-    c.save(); c.translate(dx*r, dy*r);
-    c.fillStyle = '#f6eda0'; c.beginPath(); c.arc(0,0,r*0.27,0,Math.PI*2); c.fill();
-    c.strokeStyle = '#b9a62a'; c.lineWidth = s*0.11; c.beginPath(); c.arc(0,0,r*0.27,0,Math.PI*2); c.stroke();
-    c.strokeStyle = '#f2e45a'; c.lineWidth = s*0.06; c.beginPath(); c.arc(0,0,r*0.27,0,Math.PI*2); c.stroke();
-    c.fillStyle = '#e3d36a';
-    for (let k=0;k<3;k++){ c.beginPath(); c.arc(Math.cos(k*2.1)*r*0.08, Math.sin(k*2.1)*r*0.08, s*0.018, 0, Math.PI*2); c.fill(); }
-    c.restore();
-  });
+function drawBanana(c,s){
+  c.save(); c.scale(s/100,s/100);
+  for(const [x,y] of [[-16,-11],[17,-10],[1,16]]){
+    c.beginPath(); c.arc(x,y,15,0,Math.PI*2);
+    c.strokeStyle='#a45118'; c.lineWidth=15; c.stroke();
+    c.strokeStyle='#ffdf38'; c.lineWidth=10; c.stroke();
+    c.beginPath(); c.arc(x,y,15,3.7,4.9); c.strokeStyle='#ffffad'; c.lineWidth=5; c.stroke();
+  }
+  c.restore();
 }
-
 function drawTzatziki(c, s){
-  const r = s/2;
-  c.fillStyle = '#3a77c9';                                // little blue bowl
-  c.beginPath(); c.moveTo(-r*0.75,-r*0.02); c.lineTo(r*0.75,-r*0.02); c.quadraticCurveTo(r*0.6, r*0.7, 0, r*0.7); c.quadraticCurveTo(-r*0.6, r*0.7, -r*0.75, -r*0.02); c.fill();
-  c.fillStyle = '#f7fbf4';
-  c.beginPath(); c.ellipse(0, -r*0.05, r*0.72, r*0.3, 0, Math.PI, 0); c.ellipse(0, -r*0.02, r*0.75, r*0.12, 0, 0, Math.PI); c.fill();
-  const R = rng(31); c.fillStyle = '#4e9a3c';
-  for (let i=0;i<10;i++){ c.fillRect((R()-0.5)*r*1.1, -r*0.25 + R()*r*0.22, s*0.035, s*0.02); }
+  c.save(); c.scale(s/100,s/100);
+  c.fillStyle='#2261bf'; c.beginPath(); c.moveTo(-42,-6); c.lineTo(42,-6);
+  c.bezierCurveTo(39,46,-39,46,-42,-6); c.fill();
+  c.fillStyle='#6fc9ff'; c.beginPath(); c.ellipse(0,-6,42,18,0,0,Math.PI*2); c.fill();
+  c.fillStyle='#f3f7ea'; c.beginPath(); c.ellipse(0,-8,36,13,0,0,Math.PI*2); c.fill();
+  c.fillStyle='#4d9542'; for(const [x,y] of [[-18,-15],[-9,-8],[-25,-6],[4,-15],[11,-5]]) c.fillRect(x,y,6,5);
+  c.beginPath(); c.arc(19,-20,16,0,Math.PI*2);
+  c.fillStyle='#c7fc93'; c.fill(); c.lineWidth=6; c.strokeStyle='#338555'; c.stroke();
+  c.beginPath(); c.arc(19,-20,6,0,Math.PI*2); c.fillStyle='#74b345'; c.fill(); c.restore();
+}
+function drawPineapple(c,s){
+  c.save(); c.scale(s/100,s/100);
+  c.beginPath(); c.moveTo(0,-33); c.lineTo(43,16); c.quadraticCurveTo(0,46,-43,16); c.closePath();
+  c.fillStyle='#ffcd30'; c.fill(); c.strokeStyle='#ed9220'; c.lineWidth=4; c.stroke();
+  c.lineWidth=10; c.strokeStyle='#689c35'; c.beginPath(); c.moveTo(-41,17); c.quadraticCurveTo(0,46,41,17); c.stroke();
+  c.fillStyle='#fff7ac'; c.beginPath(); c.moveTo(0,-32); c.lineTo(-11,-19); c.quadraticCurveTo(0,-13,11,-19); c.fill();
+  c.fillStyle='#d48819'; c.fillRect(-19,6,7,7); c.fillRect(-4,12,7,7); c.fillRect(12,6,7,7); c.restore();
 }
 
-function drawPineapple(c, s){
-  const r = s/2;
-  [[-0.32,0.05,-0.3],[0.22,-0.15,0.4],[0.12,0.3,1.2]].forEach(([dx,dy,rot]) => {
-    c.save(); c.translate(dx*r, dy*r); c.rotate(rot);
-    c.fillStyle = '#f7c73b';
-    c.beginPath(); c.moveTo(-r*0.3,-r*0.18); c.lineTo(r*0.3,-r*0.18); c.lineTo(r*0.22,r*0.2); c.lineTo(-r*0.22,r*0.2); c.closePath(); c.fill();
-    c.strokeStyle = '#d99a1c'; c.lineWidth = s*0.022;
-    for (let k=-1;k<=1;k++){ c.beginPath(); c.moveTo(k*r*0.12, -r*0.16); c.lineTo(k*r*0.1, r*0.18); c.stroke(); }
-    c.fillStyle = '#fde58a'; c.fillRect(-r*0.3, -r*0.18, r*0.6, r*0.06);
-    c.restore();
-  });
-}
 
 function roundRect(c, x, y, w, h, r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
 
 const ING = {
   pita:      { name:'Pita',          draw:drawPita },
-  beef:      { name:'Beef',          draw:drawBeef },
-  mozz:      { name:'Mozza',         draw:drawMozz },
+  beef:      { name:'Shaved beef',          draw:drawShavings },
+  mozz:      { name:'Cheese',         draw:drawMozz },
   onion:     { name:'Diced white onion',         draw:drawOnion },
   tomato:    { name:'Diced tomato',        draw:drawTomato },
   lettuce:   { name:'Lettuce',       draw:drawLettuce },
   banana:    { name:'Banana peppers',draw:drawBanana },
   pineapple: { name:'Pineapple',     draw:drawPineapple },
   tzatziki:  { name:'Tzatziki',      draw:drawTzatziki },
-  sauce:     { name:'White sauce',         draw:drawSauce },
+  sauce:     { name:'Sweet white sauce',         draw:drawSauce },
 };
 const KEYS = Object.keys(ING);
 // Rasterize the detailed beef slices and other shapes once for the small
@@ -384,11 +497,77 @@ let state = 'menu', practice = false, day, pinnedDay = '', wrong, longest;
 let ticket, step, stack, items, pops, score, timeLeft, served, streak, spawnT, elapsed, shake, flash, serving;
 const tray = { x: 0, target: 0, w: 110 };
 const keys = new Set();
-let pointerId = null;
-let best = Math.max(0, parseInt(store.get('donairDashBest'),10)||0);
+let pointerId = null, heldTime = 0;
+const shifts = {
+  daily: {
+    name:'Daily', play:'Play 60s', key:'donairDashBest',
+    rules:'Serve as many donairs as you can in 60 seconds. Each red × costs two seconds.'
+  },
+  sprint: {
+    name:'Sprint', play:'Race the clock', key:'donairSprintTenths',
+    rules:'Serve three donairs. Line up early to speed up the drops. Red × adds two seconds.'
+  },
+  'last-call': {
+    name:'Last Call', play:'Play Last Call', key:'donairLastCallBest',
+    rules:'Three lives. Miss a gold check or catch a red × and you lose one. The rush gets faster.'
+  }
+};
+let mode='daily', selected='daily', misses=0, lives=3;
+const readMode=value=>Object.hasOwn(shifts,value) ? value : 'daily';
+const records=Object.fromEntries(Object.entries(shifts).map(([id,m])=>[id,Math.max(0,parseInt(store.get(m.key),10)||0)]));
+let best=records.daily;
+const sprintTime=()=>Math.round((elapsed+2*wrong)*10);
+const seconds=tenths=>(tenths/10).toFixed(1)+'s';
+const shortened={pita:'Pita',beef:'Beef',onion:'Onion',tomato:'Tomato',sauce:'Sauce',
+                  lettuce:'Lettuce',mozz:'Cheese',banana:'Peppers',pineapple:'Pineapple',tzatziki:'Tzatziki'};
+function updateMenu(){
+  for(const id of Object.keys(shifts)) $(id).setAttribute('aria-pressed',String(selected===id));
+  $('go').textContent=shifts[selected].play;
+  $('shiftInfo').textContent=shifts[selected].rules;
+  const archived=pinnedDay && pinnedDay!==halifaxDay();
+  $('shiftDate').textContent=archived ? 'Shared · '+pinnedDay : 'Halifax · '+dayLabel(halifaxDay());
+  $('today').hidden=!archived;
+  $('tag').textContent='Halifax · '+shifts[selected].name;
+}
+function selectMode(id){
+  selected=readMode(id);
+  updateMenu();
+  try{
+    const shell=parent.document.getElementById('fa-frame')?.contentWindow===window ? parent : window;
+    const u=new URL(shell.location.href);
+    if(selected==='daily') u.searchParams.delete('mode');
+    else u.searchParams.set('mode',selected);
+    if(!pinnedDay) u.searchParams.delete('day');
+    if(shell.location.href!==u.href) shell.history.replaceState(shell.history.state,'',u);
+  }catch{}
+}
+function reportShift(action){
+  if(typeof window==='undefined' || window===parent) return;
+  try{
+    parent.document.dispatchEvent(new parent.CustomEvent('donair-shift',{detail:{action,mode}}));
+  }catch{}
+}
+function renderRecipe(){
+  for(const [id,ingredients] of [['ingredients',classic],['extras',extras]]){
+    const row=$(id);
+    row.querySelectorAll('span').forEach(el=>el.remove());
+    for(const k of ingredients){
+      const el=document.createElement('span');
+      el.title=ING[k].name;
+      const c=document.createElement('canvas');
+      c.width=c.height=96;
+      c.setAttribute('aria-hidden','true');
+      const g=c.getContext('2d');
+      if(pixelShop) pixelShop.icon(g,k);
+      else {g.translate(48,48);ING[k].draw(g,91);}
+      el.append(c,shortened[k]);
+      row.append(el);
+    }
+  }
+}
 let lessMotion = store.get('donairDashLessMotion') === '1';
 let sound = store.get('donairDashSound') === '1', audio;
-let pixelShop;
+let pixelShop, counter;
 let backdrop, announced='', stackOffset=0;
 $('best').textContent = best;
 
@@ -432,15 +611,20 @@ function resize(){
   backdrop = buildHarbour();
 }
 function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
-const itemSize = () => Math.min(60, W*.139, H*.144);
+const itemSize = () => Math.min(62, W*.143, H*.144);
 const trayY = () => H - Math.min(50, H*.115);
 const ticketH = () => clamp(H*.166,44,87);
 function clearInput(){
-  keys.clear(); pointerId=null;
+  keys.clear(); pointerId=null; heldTime=0;
   tray.target=tray.x;
 }
-function start(training=false){
+function start(training=false, variant=selected){
   practice=training;
+  mode=practice?'practice':readMode(variant);
+  best=records[mode] || 0;
+  lives=3; misses=0;
+  $('timeLabel').textContent=mode==='last-call'?'Lives':mode==='sprint'?'Race':'Time';
+  $('bestLabel').textContent=mode==='sprint'?'Fastest':'Best';
   day=pinnedDay || halifaxDay();
   const seed=Number(day.replaceAll('-',''));
   orderRoll=rng(seed); laneRoll=rng(seed+5701);
@@ -454,19 +638,21 @@ function start(training=false){
   clearInput(); enableSound();
   $('pause').disabled=false;
   $('start').classList.add('hidden'); $('end').classList.add('hidden');
-  $('tag').textContent=practice ? 'Practice · One order' : 'Halifax · '+dayLabel(day);
+  $('tag').textContent=practice ? 'Practice · One order' : shifts[mode].name+' · '+dayLabel(day);
   cv.focus({preventScroll:true});
   updateHud();
+  reportShift('start');
 }
 
 function pause(){
   if(state!=='play') return;
   state='paused';
+  announceTarget();
   clearInput();
   $('pause').disabled=true;
   $('reminder').textContent='Next up · '+ING[ticket[step]].name;
   $('scoring').textContent=practice ? 'No timer. Finish one ticket to practise. Afterwards, try the daily shift.' :
-    'Each catch earns 10 points plus your streak, up to 20 extra. Finish an order for 75 more.';
+    shifts[mode].rules+' Each complete donair earns 75 bonus points.';
   $('break').classList.remove('hidden');
   $('resume').focus({preventScroll:true});
 }
@@ -476,7 +662,7 @@ function resume(){
   $('break').classList.add('hidden');
   $('pause').disabled=false;
   last=performance.now();
-  state='play'; requestFrame();
+  state='play'; requestFrame(); announceTarget();
   cv.focus({preventScroll:true});
 }
 
@@ -487,46 +673,64 @@ function showMenu(){
   $('start').classList.remove('hidden');
   $('score').textContent='0'; $('served').textContent='0'; $('time').textContent='60';
   $('time').removeAttribute('data-short');
-  $('tag').textContent='Halifax · 60 seconds';
   $('order').textContent=announced='';
-  const archived=pinnedDay && pinnedDay!==halifaxDay();
-  $('shiftDate').textContent=archived ? 'Shared shift · '+pinnedDay : dayLabel(halifaxDay())+' · Daily shift';
-  $('today').hidden=!archived;
+  updateMenu();
 }
 
 function titleForShift(){
+  if(mode==='sprint') return wrong ? 'Three orders up!' : 'Clean sprint!';
+  if(mode==='last-call') return served>=10 ? 'King of the rush' : served>=4 ? 'Midnight regular' : 'Last call!';
   if(!wrong && served>=8) return 'Clean rush';
   if(served>=9) return 'Corner legend';
   if(served>=6) return 'Rush hour pro';
   if(served>=3) return 'Counter regular';
   return served ? 'Orders up!' : 'Rookie shift';
 }
+function resultLine(){
+  if(mode==='sprint') return '3 donairs in '+seconds(sprintTime())+' · '+(wrong ? '+'+wrong*2+'s in penalties' : 'Clean run');
+  return served+' donair'+(served===1?'':'s')+' served · '+score+' points';
+}
 function end(){
-  state = 'over'; clearInput();
+  if(state!=='play') return;
+  state='over'; clearInput();
   $('pause').disabled=true;
-  const personal=score>best;
-  if (!practice && personal){ best = score; store.set('donairDashBest', best); }
+  const sprint=mode==='sprint';
+  const record=sprint ? sprintTime() : score;
+  const personal=!practice && (sprint ? !best || record<best : record>best);
+  if(personal){
+    best=records[mode]=record;
+    store.set(shifts[mode].key,best);
+  }
   $('finishArt').hidden=!served;
   $('rank').textContent=practice ? 'Order up!' : titleForShift();
-  $('resultDate').textContent=practice ? 'Practice complete' : 'Halifax · '+dayLabel(day)+(personal ? ' · New best!' : '');
+  $('resultDate').textContent=practice ? 'Practice complete' : shifts[mode].name+' · '+dayLabel(day)+(personal ? ' · New best!' : '');
   $('endText').textContent=practice ?
-    'Pita, beef, diced onion and tomato, sweet white sauce. Ready for the dinner rush?' :
-    served+' donair'+(served===1?'':'s')+' served  ·  '+score+' points\nBest streak '+longest+'  ·  '+(wrong ? 'Lost '+wrong*2+'s to errors' : 'No wrong catches');
-  $('coaching').textContent=practice ? 'On the clock, each wrong catch costs two seconds.' :
-    !served ? 'Follow the ring. A missed ingredient comes back for free.' :
-    wrong>2 ? 'Try a clean shift. Move into an empty lane between catches.' :
-    wrong ? 'Try it again without catching an extra.' :
+    'Pita, beef, diced white onion and tomato, sweet white sauce. Ready for the rush?' :
+    resultLine()+'\nBest streak '+longest+'  ·  '+(mode==='last-call' ? misses+' missed, '+wrong+' extras' :
+      sprint ? score+' points' : wrong ? 'Lost '+wrong*2+'s to extras' : 'No wrong catches');
+  $('coaching').textContent=practice ? shifts[selected].rules :
+    mode==='last-call' ? 'A blue clock is safe. Save your move for the gold check.' :
+    sprint ? (wrong ? 'Skip the red crosses to beat your time.' : 'Can a friend beat that time?') :
+    !served ? 'Line up with the gold check. A missed ingredient comes back.' :
+    wrong ? 'Try a clean shift. Move into an empty lane between catches.' :
     longest+' straight catches! Send the shift to a friend.';
-  $('again').textContent=practice ? 'Play 60s' : 'Replay';
+  $('again').textContent=practice ? shifts[selected].play : 'Replay';
   $('copyStatus').textContent='';
   $('copyScore').hidden=practice;
   $('copyText').hidden=true;
   $('end').classList.remove('hidden');
   updateHud();
+  reportShift('finish');
   $('again').focus({preventScroll:true});
 }
+function challengeText(view){
+  const link='https://funapps.ca/play/donair-dash/?day='+day+
+    (mode==='daily' ? '' : '&mode='+mode)+(['pixels','counter'].includes(view)?'&view='+view:'');
+  return 'Donair Drop · '+shifts[mode].name+' · Halifax · '+day+'\n'+resultLine()+
+    ' · best streak '+longest+'\nTry my shift at '+link;
+}
 async function copyScore(){
-  const text='Donair Drop · Halifax shift '+day+'\n'+titleForShift()+' · '+score+' points · '+served+' served · best streak '+longest+'\nTry my shift at https://funapps.ca/play/donair-dash/?day='+day+(window.funappsViews?.alternate ? '&view=pixels' : '');
+  const text=challengeText(window.funappsViews?.current);
   try {
     await navigator.clipboard.writeText(text);
     $('copyStatus').textContent='Score and shift link copied.';
@@ -537,13 +741,20 @@ async function copyScore(){
   }
 }
 
+function updateClock(){
+  const value=practice?'∞':mode==='sprint'?seconds(sprintTime()):mode==='last-call'?String(lives):String(Math.max(0,Math.ceil(timeLeft)));
+  if($('time').textContent!==value){
+    $('time').textContent=value;
+    $('time').toggleAttribute('data-short',mode==='daily' && timeLeft<=10 || mode==='last-call' && lives===1);
+  }
+}
 function updateHud(){
-  $('score').textContent = score;
-  $('time').textContent = practice ? '∞' : Math.max(0, Math.ceil(timeLeft));
-  $('time').toggleAttribute('data-short', !practice && timeLeft<=10);
-  $('served').textContent = served;
+  $('score').textContent=score;
+  $('scoreLabel').textContent=streak?'Score · '+streak+'×':'Score';
+  updateClock();
+  $('served').textContent=mode==='sprint'?served+'/3':served;
   announceTarget();
-  $('best').textContent = best;
+  $('best').textContent=practice ? '–' : mode==='sprint' ? (best ? seconds(best) : '–') : best;
 }
 
 function announceTarget(){
@@ -564,7 +775,11 @@ function spawn(){
   const choice=laneRoll(), extra=extras[Math.floor(laneRoll()*extras.length)];
   const roll=laneRoll();
   if(dropNumber>0){
-    const choices=[0,1,2,3,4].filter(i=>i!==lane && Math.abs(i-lane)<=3);
+    // Keep one item per lane. No off-menu drop can hide a target or hit
+    // the player on the way to a gold check in that same lane.
+    const possible=[0,1,2,3,4].filter(i=>i!==lane && Math.abs(i-lane)<=3);
+    const free=possible.filter(i=>!items.some(it=>it.lane===i));
+    const choices=free.length ? free : possible;
     lane=choices[Math.floor(roll*choices.length)];
   }
   const decoy=dropNumber>=2 && (dropNumber%3===2 || (elapsed>32 && choice<.17));
@@ -574,6 +789,17 @@ function spawn(){
 }
 
 function pop(text, x, y, color){ pops.push({ text, x, y, color, t: 0 }); }
+
+function loseLife(x,missed){
+  if(missed){misses++;streak=0;}
+  lives--;
+  pop((missed?'Missed':'Extra')+' · −1 life',x,trayY()-itemSize()*1.16,'#ffb7a8');
+  chime([196,147]);
+  flash=.35;
+  if(!lessMotion) shake=.18;
+  if(!lives) end();
+  else updateHud();
+}
 
 function catchItem(it){
   const need = ticket[step];
@@ -589,15 +815,19 @@ function catchItem(it){
       pop('Order up! +' + bonus, W/2, H*0.45, '#ffcc3d');
       serving = { stack: stack.slice(), x: tray.x, t: 0 };
       ticket = nextTicket; nextTicket=newTicket(); step = 0; stack = [];
-      if (practice) { end(); return; }
+      if (practice || (mode==='sprint' && served===3)) { end(); return; }
     }
+  } else if(classic.includes(it.key)){
+    // The blue clock can change to gold in flight. An early catch is harmless.
+    pop('Later · '+shortened[need]+' next',it.x,trayY()-itemSize()*1.16,'#b1deff');
   } else {
     streak = 0; wrong++;
-    if(!practice) timeLeft = Math.max(0,timeLeft-2);
+    if(mode==='last-call'){ loseLife(it.x,false); return; }
+    if(mode==='daily') timeLeft=Math.max(0,timeLeft-2);
     chime([196,147]);
-    const message=practice ? 'Catch '+ING[need].name.toLowerCase()+' next' : ING[it.key].name+' · −2s';
-    pop(message, it.x, trayY() - itemSize()*1.16, '#ffb7a8');
-    flash = 0.35; if (!lessMotion) shake = 0.18;
+    const message=practice ? 'Skip '+ING[it.key].name.toLowerCase() : ING[it.key].name+(mode==='sprint'?' · +2s':' · −2s');
+    pop(message,it.x,trayY()-itemSize()*1.16,'#ffb7a8');
+    flash=0.35; if(!lessMotion) shake=0.18;
     if(timeLeft<=0) { end(); return; }
   }
   updateHud();
@@ -625,24 +855,37 @@ function frame(now){
 
 function update(dt){
   elapsed += dt;
-  if(!practice) timeLeft -= dt;
+  if(mode==='daily') timeLeft -= dt;
   if(timeLeft<=0){ timeLeft=0; end(); return; }
-  const left=keys.has('arrowleft') || keys.has('a');
-  const right=keys.has('arrowright') || keys.has('d');
-  tray.target = clamp(tray.target + (Number(right)-Number(left))*W*1.85*dt, tray.w/2, W - tray.w/2);
-  tray.x += (tray.target - tray.x) * (1 - Math.exp(-dt * 24));
+  if(keys.size){
+    heldTime+=dt;
+    if(heldTime>.18){
+      const key=Array.from(keys).at(-1);
+      shiftTray(key==='a'||key==='arrowleft'?-1:1);
+      heldTime-=.11;
+    }
+  }
+  tray.x += (tray.target - tray.x) * (1 - Math.exp(-dt * 32));
 
   // Timed landing intervals independent of screen size or phone orientation.
   // Every drop advances at the same rate, so decoys never overtake a ring.
-  const gap = practice ? 1.16 : Math.max(.48,.86-elapsed*.0068);
-  spawnT -= dt;
+  const gap=practice?1.16:mode==='last-call'?Math.max(.44,.91-elapsed*.009):
+    mode==='sprint' ? .76 : Math.max(.48,.86-elapsed*.0068);
+  // Sprint rewards lining up before the ingredient reaches the tray. Speed
+  // up the conveyor as a whole, never a single item, to keep landing order.
+  const target=mode==='sprint' && items.find(it=>it.key===ticket[step]);
+  const travel=target && overTray(target.lane) ? dt*1.65 : dt;
+  spawnT -= travel;
   if (spawnT<=0){ spawn(); spawnT+=gap; }
-  for(const it of items) it.progress += dt / (gap*3.35);
+  for(const it of items) it.progress += travel / (gap*3.35);
   while(items.length && items[0].progress>=1){
     const it=items.shift();
     it.x=laneX(it.lane);
     if(overTray(it.lane)) catchItem(it);
-    else if(it.key===ticket[step]) announceTarget();
+    else if(it.key===ticket[step]){
+      if(mode==='last-call') loseLife(laneX(it.lane),true);
+      else announceTarget();
+    }
     if(state!=='play') return;
   }
   const height=stack.length ? Math.min(tray.w*.36,H*.112) : 0;
@@ -650,11 +893,11 @@ function update(dt){
   for(let i=pops.length-1;i>=0;i--){ pops[i].t+=dt; if(pops[i].t>.76) pops.splice(i,1); }
   if (serving){ serving.t += dt; if (serving.t > 0.6) serving = null; }
   shake = Math.max(0, shake - dt); flash = Math.max(0, flash - dt);
-  const remaining=String(Math.ceil(timeLeft));
-  if(!practice && $('time').textContent!==remaining){
-    $('time').textContent=remaining;
-    $('time').toggleAttribute('data-short',timeLeft<=10);
-  }
+  updateClock();
+}
+function shiftTray(direction){
+  const lane=Math.round((tray.target/W-.12)/.19);
+  tray.target=laneX(clamp(lane+direction,0,4));
 }
 function laneX(i){ return W*(.12+i*.19); }
 function overTray(lane){ return Math.abs(laneX(lane)-tray.x)<tray.w/2+W*.022; }
@@ -736,20 +979,93 @@ function buildHarbour(){
 function fallingY(it,size,ty) {
   return ticketH()-size*.43+(ty-ticketH()+size*.13-stackOffset)*it.progress;
 }
+// Use the same signals for all three projections. Blue means the ingredient
+// belongs in a donair, but the ticket still needs something else first.
+function signalFor(it,target){
+  return it===target ? 'catch' : classic.includes(it.key) ? 'later' : 'skip';
+}
+function drawCues(c,placements){
+  const target=items.find(it=>it.key===ticket[step]);
+  const compact=H<320;
+  c.save();
+  c.textBaseline='middle'; c.textAlign='left';
+  for(const p of placements){
+    const {it,x,y,size}=p;
+    const signal=signalFor(it,target);
+    const take=signal==='catch', skip=signal==='skip';
+    const fill=take?'#ffcf49':skip?'#a92333':'#a7deff';
+    const edge=take?'#30210a':skip?'#ffb4af':'#123657';
+    const ink=skip?'#fff':edge;
+    const scale=clamp(size*.28,10,15);
+    const r=size*(take ? .55 : .49);
+    if(y+r<ticketH()+2) continue;
+    c.strokeStyle=skip?'#ff6e73':fill;
+    c.lineWidth=take?3:1.6;
+    c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.stroke();
+    const text=shortened[it.key];
+    const font=Math.round(clamp(W*.031,11,14));
+    c.font='800 '+font+'px '+(pixelShop?'monospace':'system-ui,sans-serif');
+    const full=(!compact || take) && y-r>ticketH()+font+7;
+    const h=full?font+8:scale+5;
+    const w=full?Math.min(W*.202+6,Math.ceil(c.measureText(text).width)+h+7):h;
+    const bx=clamp(full?x-w/2:x+r*.7-w/2,2,W-w-2);
+    const by=full?y-r-h+2:Math.max(ticketH()+1,y-r*.78-h/2);
+    p.cueBox={bx,by,w,h};
+    c.fillStyle=fill;
+    roundRect(c,bx,by,w,h,pixelShop?1:full?5:h/2);
+    c.fill();c.strokeStyle=edge;c.lineWidth=1.5;c.stroke();
+    const cx=bx+h/2,cy=by+h/2,a=h*.205;
+    c.strokeStyle=ink;c.lineWidth=2;c.lineJoin='round';c.lineCap='round';
+    c.beginPath();
+    if(take){c.moveTo(cx-a,cy);c.lineTo(cx-a*.22,cy+a*.76);c.lineTo(cx+a*1.12,cy-a);}
+    else if(skip){
+      c.moveTo(cx-a,cy-a);c.lineTo(cx+a,cy+a);c.moveTo(cx+a,cy-a);c.lineTo(cx-a,cy+a);
+    } else {
+      c.arc(cx,cy,a*1.19,0,Math.PI*2);c.moveTo(cx,cy-a*.67);c.lineTo(cx,cy);c.lineTo(cx+a*.55,cy+a*.28);
+    }
+    c.stroke();
+    if(full){
+      c.fillStyle=ink;
+      c.fillText(text,bx+h-1,cy+.5,w-h-3);
+    }
+  }
+  c.restore();
+}
+function ticketHint(target){
+  if(!target) return 'UP NEXT';
+  return (mode==='sprint' && overTray(target.lane) ? 'FAST' : 'CATCH')+' · LANE '+(target.lane+1);
+}
+function portion(){
+  if(practice) return step/5;
+  if(mode==='sprint') return (served*5+step)/15;
+  if(mode==='last-call') return lives/3;
+  return Math.max(0,timeLeft)/60;
+}
+
 function render(){
   const target=items.find(it=>it.key===ticket[step]);
-  if(pixelShop) {
-    pixelShop.paint(ctx, {
-      W,H,size:itemSize(),ty:trayY(),th:ticketH(),tray,items,stack,serving,pops,
+  const size=itemSize(), ty=trayY();
+  if(pixelShop || counter) {
+    const data={
+      W,H,size,ty,th:ticketH(),tray,items,stack,serving,pops,
       ticket,step,streak,served,practice,elapsed,timeLeft,lessMotion,flash,shake,
-      target,laneX,overTray,fallingY,ingredient:ING[ticket[step]].name
-    });
+      target,laneX,overTray,fallingY,ingredient:ING[ticket[step]].name,
+      drawCues,drawIng,drawDonair,portion:portion(),hint:ticketHint(target)
+    };
+    if(pixelShop) pixelShop.paint(ctx,data);
+    else{
+      ctx.save();
+      counter.paint(ctx,data);
+      ctx.restore();
+      ctx.save();
+      drawMessages(target);
+      ctx.restore();
+    }
     return;
   }
   ctx.save();
   if (shake>0 && !lessMotion) ctx.translate(Math.sin(shake*150)*shake*16,0);
   ctx.drawImage(backdrop,0,0,W,H);
-  const size=itemSize(), ty=trayY();
   if(target){
     const x=laneX(target.lane), locked=overTray(target.lane);
     const y=ticketH()+(ty-ticketH()-stackOffset)*target.progress;
@@ -776,10 +1092,15 @@ function render(){
     ctx.restore();
   }
 
+  drawCues(ctx,items.map(it=>({it,x:laneX(it.lane),y:fallingY(it,size,ty),size})));
   if (serving){
     const p = serving.t / 0.6;
     drawStack(serving.stack, serving.x, ty - (lessMotion ? 0 : p*68), 1-p);
   }
+  drawMessages(target);
+  ctx.restore();
+}
+function drawMessages(target){
   for(const p of pops){
     ctx.globalAlpha=Math.min(1,(.76-p.t)*2);
     ctx.font='800 '+Math.round(Math.max(15, W*.036))+'px system-ui,sans-serif'; ctx.textAlign='center';
@@ -791,18 +1112,17 @@ function render(){
     ctx.globalAlpha=1;
   }
   if (flash>0){ctx.fillStyle='rgba(255,90,79,'+flash*.42+')'; ctx.fillRect(0,0,W,H);}
-  drawTicket();
-  ctx.restore();
+  drawTicket(target);
 }
 
-function drawTicket(){
+function drawTicket(target){
   const th=ticketH(), cell=Math.min(48,th*.71,W*.104);
   const tx=W-5*cell-10, cy=th*.47;
   ctx.fillStyle='#fff1d2'; ctx.fillRect(0,0,W,th);
   const margin=W<370?9:15;
   ctx.textAlign='left'; ctx.fillStyle='#96452e';
   ctx.font='800 '+Math.round(clamp(th*.2,10,13))+'px system-ui,sans-serif';
-  ctx.fillText((practice?'PRACTICE':'ORDER '+String(served+1).padStart(2,'0'))+'  ·  STREAK '+streak,margin,th*.36,tx-margin-6);
+  ctx.fillText(ticketHint(target),margin,th*.36,tx-margin-6);
   ctx.fillStyle='#162a39'; ctx.font='800 '+Math.round(clamp(W*.041,13,19))+'px system-ui,sans-serif';
   ctx.fillText(ING[ticket[step]].name,margin,th*.72,tx-margin-6);
   for(let i=0;i<5;i++){
@@ -817,7 +1137,7 @@ function drawTicket(){
     }
   }
   ctx.fillStyle='#b85c3c'; ctx.fillRect(0,th-4,W,4);
-  ctx.fillStyle='#eac766'; ctx.fillRect(0,th-4,W*(practice?step/5:timeLeft/60),4);
+  ctx.fillStyle='#eac766'; ctx.fillRect(0,th-4,W*portion(),4);
 }
 
 function drawTray(){
@@ -976,10 +1296,10 @@ window.addEventListener('keydown', e => {
   if(movement.includes(key)){
     e.preventDefault();
     if(!e.repeat){
-      keys.add(key);
+      keys.add(key); heldTime=0;
       // A quick tap between animation frames still moves the tray.
       const direction=key==='a'||key==='arrowleft' ? -1 : 1;
-      tray.target=clamp(tray.target+direction*W*.071,tray.w/2,W-tray.w/2);
+      shiftTray(direction);
     }
   }
 });
@@ -988,14 +1308,16 @@ window.addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
 function pointer(e){
   if (state !== 'play') return;
   const r = cv.getBoundingClientRect();
-  tray.target = clamp(e.clientX - r.left, tray.w/2, W - tray.w/2);
+  const local=e.clientX-r.left;
+  const x=counter && e.type==='pointerdown' ? counter.trayX(local,e.clientY-r.top) : local;
+  tray.target=clamp(x,tray.w/2,W-tray.w/2);
 }
 cv.addEventListener('pointerdown', e => {
   if (state!=='play' || pointerId!==null || e.button!==0) return;
   pointerId=e.pointerId; cv.setPointerCapture(pointerId); pointer(e);
 });
 cv.addEventListener('pointermove', e => {
-  if(e.pointerId===pointerId || (pointerId===null && e.pointerType==='mouse' && !e.buttons)) pointer(e);
+  if(e.pointerId===pointerId || (pointerId===null && e.pointerType==='mouse' && !e.buttons && !keys.size)) pointer(e);
 });
 for(const event of ['pointerup','pointercancel','lostpointercapture']){
   cv.addEventListener(event,e=>{ if(e.pointerId===pointerId) pointerId=null; });
@@ -1019,8 +1341,11 @@ $('sound').addEventListener('change', e => {
   sound=e.target.checked; enableSound(); chime([523,784]);
   store.set('donairDashSound',sound?'1':'0');
 });
-$('today').addEventListener('click',()=>{pinnedDay=''; showMenu(); $('go').focus();});
-pinnedDay=readChallenge(new URLSearchParams(location.search).get('day'));
+$('today').addEventListener('click',()=>{pinnedDay=''; selectMode(selected); showMenu(); $('go').focus();});
+const params=new URLSearchParams(location.search);
+pinnedDay=readChallenge(params.get('day'));
+selected=readMode(params.get('mode'));
+for(const id of Object.keys(shifts)) $(id).addEventListener('click',()=>selectMode(id));
 showMenu();
 window.addEventListener('resize', resize);
 new ResizeObserver(resize).observe(cv);
@@ -1030,16 +1355,25 @@ function classicArtwork(){
   finished.clearRect(0,0,448,222);
   drawFinishedOrder(finished);
 }
-classicArtwork();
-window.funappsViews?.register(async alternate=>{
-  if(alternate){
-    const {openShop}=await import('./pixel-shop.mjs');
-    pixelShop=await openShop($('poster'),$('finishArt'));
-  } else if(pixelShop){
-    pixelShop.close();
-    pixelShop=undefined;
+function refreshArt(){
+  if(!pixelShop){
     classicArtwork();
+    if(counter) counter.poster($('poster'),drawDonair,drawIng);
   }
+  renderRecipe();
+}
+refreshArt();
+window.funappsViews?.register(async (alternate,view)=>{
+  const requested=view || (alternate?'pixels':'original');
+  // Keep painting the current view while a new renderer downloads.
+  const nextCounter=requested==='counter' ? (await import('./counter.mjs')).makeCounter() : null;
+  const nextShop=requested==='pixels' ?
+    await (await import('./pixel-shop.mjs')).openShop($('poster'),$('finishArt')) : null;
+  if(pixelShop && !nextShop) pixelShop.close();
+  counter?.close?.();
+  pixelShop=nextShop;
+  counter=nextCounter;
+  refreshArt();
   if(state==='play') render();
 });
 resize();

@@ -26,10 +26,10 @@ PACKET_FILES = ("index.html", "app.js", "styles.css", "engine.js", "scene.js")
 LIGHTS_PATH = bulletin.path(bulletin.LIGHTS)
 # The homepage bulletin and the Freshly updated filter share one release list.
 ARCADE_NEWS = {
-    "donair-dash": ("Donair Drop", "Learn one ticket, then take on today’s Halifax shift."),
+    "donair-dash": ("Donair Drop", "Race to serve three donairs at the new waterfront counter."),
     "jellybean-row": ("Jellybean Row", "Paint ten streets at your own pace on the new tour."),
     "rideau-lockmaster": ("Rideau Lockmaster", "Two different valves, one daily puzzle. Can you match the water?"),
-    "cabot-trail": ("Cabot Trail", "Fill your album at four stops on the coast of Cape Breton."),
+    "cabot-trail": ("Cabot Trail", "Try the sharper steering on the bends above Ingonish."),
 }
 COLLECTIONS = {
     "updated": set(ARCADE_NEWS) | {"harbour-lights", "niagara-currents", "rockies-explorer",
@@ -316,6 +316,7 @@ def detail_page(config, game, games, apps=(), guide=None, stories=None):
 <div class="guide-actions" data-share-guide="{game['slug']}">
 <a data-umami-event="game-launch" data-umami-event-game="{game['slug']}" data-umami-event-source="guide" class="button button-dark detail-play" href="{esc(game['url'])}">Play {esc(game['name'])}</a>
 {views.link(slug, 'guide')}
+{views.link(slug, 'guide', views.GAMES[slug].extra) if slug in views.GAMES and views.GAMES[slug].extra else ''}
 <button type="button" data-share-trigger hidden>Share game</button>
 <a id="poster" href="/art/share/{slug}.jpg" class="poster-link">View game poster</a>
 <span role="status"></span><textarea readonly hidden rows="2" aria-label="Game link to copy"></textarea>
@@ -371,6 +372,7 @@ def publish_search(config, games, apps, stories):
     dates.update({path:lifestyle.modified(path) or lifestyle.CHECKED for path in lifestyle.routes(apps)})
     images = {"/press/": [f"/art/gameplay/{slug}.jpg" for slug in press.PICKS]}
     images["/views/"] = [f"/art/views/{slug}-new.jpg" for slug in views.GAMES]
+    images["/views/"].extend(f"/art/views/{slug}-{v.extra.key}.jpg" for slug,v in views.GAMES.items() if v.extra)
     for story in stories:
         key = bulletin.path(story)
         dates[key] = story.get("modified", story["date"])
