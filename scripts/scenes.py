@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ART = {
     'harbour': ('Lobster Run', 'A gull with a stolen fry flies over a lobster boat chasing maple coins past the lighthouse.'),
     'puffin': ('Puffin Point', 'A puffin in a red scarf leaps between Newfoundland sea cliffs towards an arc of maple coins.'),
-    'cabot': ('Cabot Trail Cruise', 'A red car with a canoe on the roof rounds a bend on Cape Breton’s Cabot Trail under autumn maples.'),
+    'cabot': ('Cabot Trail Cruise', 'A red wagon with a yellow canoe on its roof follows a trail of maple coins along Cape Breton’s Cabot Trail in autumn.'),
     'pinball': ('Lobster Pinball', 'A lobster guards three maple leaf bumpers on a pinball table shaped like an Atlantic harbour.'),
     'winter': ('Pond Hockey', 'A skater in a red maple leaf jersey shoots on goal on a frozen pond beside a coastal village.'),
     'christmas': ('Christmas on the Wharf', 'A lobster in a Santa hat brings a boatload of presents to a snowy wharf strung with Christmas lights.'),
