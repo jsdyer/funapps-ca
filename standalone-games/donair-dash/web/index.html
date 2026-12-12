@@ -9,24 +9,50 @@
   :root{--bg:#141826;--panel:#1f2538;--ink:#fff7e6;--muted:#b9b3a6;--accent:#ffcc3d;--bad:#ff5a4f;--good:#6fdc8c}
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-  body{display:flex;flex-direction:column;align-items:center}
-  header{width:100%;max-width:560px;padding:6px 12px;min-height:52px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  body{display:flex;flex-direction:column;align-items:center;background:radial-gradient(ellipse at top,#203949,#101726 80%);height:100dvh}
+  button,input{font:inherit}
+  button{touch-action:manipulation}
+  .actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+  .small{background:#183046;color:#fff4ce;border:1px solid #83a8bf;border-radius:26px;padding:6px 14px;cursor:pointer;min-height:44px;font-weight:700;font-size:14px}
+  .small:hover{background:#284d67}
+  .overlay{overflow-y:auto}
+  .overlay>*{flex-shrink:0}
+  .overlay .caption,.caption{font:800 12px/1.3 system-ui,sans-serif;letter-spacing:1px;text-transform:uppercase;color:#ffcf69}
+  .overlay .help{color:#d5e7ef;font-size:14px}
+  .overlay .receipt{border-block:1px dashed #8bb3bf;padding:10px 0;line-height:1.55;white-space:pre-line}
+  .hud #time[data-short]{color:#ffa595}
+  #history{font-size:14px;line-height:1.3;color:#ffda88;padding:6px;text-underline-offset:3px}
+  #history:focus-visible{outline:3px solid white}
+  #copyStatus:empty{display:none}
+  @media(max-height:370px){#history{padding:3px;font-size:13px}}
+  #copyText{width:100%;max-width:360px;padding:6px 12px;border-radius:6px}
+  footer input{accent-color:#ffcc3d;width:16px;height:16px}
+  #c{outline:0}
+  #wrap:has(.overlay:not(.hidden)) #c{visibility:hidden}
+  #finishArt{width:min(224px,80%);height:auto;max-height:31%;background:transparent;object-fit:contain;flex-shrink:1;min-height:0}
+  @media(max-height:580px){#finishArt{display:none}}
+  @media (max-width:500px) or (max-height:620px) {footer .links{display:none}body footer{justify-content:center;gap:22px}}
+  @media (max-height:630px){.overlay .receipt{padding:5px 0}body .overlay{gap:8px}body #poster{max-height:39%}}
+  @media (max-height:510px){body #poster{display:none}body .overlay p{font-size:13px}body .overlay .caption{font-size:11px}}
+  @media (max-height:370px){body header{min-height:30px}body #pause{min-height:34px} body .overlay{gap:5px;padding:6px}body .small{min-height:38px;padding:5px 9px}body .big{min-height:38px;padding:6px 16px;font-size:16px}}
+  @media (max-width:355px){body .big{padding:8px 14px;font-size:16px}body .small{padding:4px 10px}}
+  header{width:100%;max-width:610px;padding:6px 12px;min-height:52px;display:flex;justify-content:space-between;align-items:center;gap:8px}
   h1{margin:0;font:900 clamp(21px,5vw,28px)/1.12 Georgia,serif;letter-spacing:-.5px}
   h1 span{color:var(--accent)}
   .tag{color:var(--muted);font-size:.8rem}
-  .hud{width:100%;max-width:560px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:4px 12px}
+  .hud{width:100%;max-width:610px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:4px 12px}
   .hud div{background:var(--panel);border-radius:10px;padding:4px;text-align:center}
   .hud b{display:block;font-size:1.25rem;line-height:1.15;font-variant-numeric:tabular-nums}
   .hud small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.6px}
-  #wrap{position:relative;width:100%;max-width:560px;flex:1;min-height:320px;padding:6px 12px 0}
+  #wrap{position:relative;width:100%;max-width:610px;flex:1;min-height:250px;padding:6px 12px 0}
   canvas{display:block;width:100%;height:100%;border-radius:14px;touch-action:none;background:#20283f}
-  .overlay{position:absolute;inset:6px 12px 0;border-radius:14px;background:#1f3348;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:1px solid #405166;gap:clamp(7px,1.6vh,14px);padding:10px}
+  .overlay{position:absolute;inset:6px 12px 0;border-radius:14px;background:linear-gradient(#1b364d,#112535);display:flex;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;text-align:center;border:1px solid #405166;gap:clamp(7px,1.6vh,14px);padding:10px}
   .overlay h2{margin:0;font:900 clamp(27px,5.1vh,38px)/1 Georgia,serif;letter-spacing:-.8px;color:#ffe299}
   .overlay p{margin:0;max-width:340px;line-height:1.4;font-size:clamp(14px,2vh,17px);color:var(--ink)}
   .big{font-size:1.15rem;font-weight:700;background:var(--accent);color:#2a1d00;border:0;border-radius:999px;min-height:44px;padding:10px 36px;box-shadow:0 3px #bb6821;cursor:pointer}
   .big:hover{background:#ffe596}
-  .hidden{display:none}
-  footer{width:100%;max-width:560px;display:flex;align-items:center;color:var(--muted);flex-wrap:wrap;gap:6px;padding:6px 12px;justify-content:space-between;font-size:.8rem}
+  .hidden,[hidden]{display:none!important}
+  footer{width:100%;max-width:610px;display:flex;align-items:center;color:var(--muted);flex-wrap:wrap;gap:6px;padding:6px 12px;justify-content:space-between;font-size:.8rem}
   footer a{color:var(--accent)}
   label{cursor:pointer;user-select:none}
   #pause{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:1px solid #858ba1;border-radius:10px;background:#272f46;color:white;cursor:pointer;font-size:.85rem;font-weight:700}
@@ -45,17 +71,17 @@
     .hud small{font-size:10px}
     .hud b{font-size:16px}
     .overlay h2{font-size:24px}
-    #wrap{min-height:292px}
+    #wrap{min-height:230px}
     footer{padding-block:1px}
     #poster{max-height:36%}
   }
-  @media(max-height:440px) and (min-width:530px){
+  @media(max-height:470px) and (min-width:490px){
     body{display:grid;grid-template-columns:160px 1fr;grid-template-rows:auto 1fr auto;margin:auto;max-width:900px;align-items:stretch}
     header{flex-direction:column;justify-content:center;gap:5px;padding-inline:4px}
     h1{font-size:20px}
     .tag{display:none}
     .hud{align-self:center;grid-template-columns:repeat(2,1fr);padding-inline:6px}
-    #wrap{grid-area:1/2/4/3;max-width:none;padding:5px;min-height:240px}
+    #wrap{grid-area:1/2/4/3;max-width:none;padding:5px;min-height:210px}
     .overlay{inset:5px;gap:6px}
     #poster{display:none}
     footer,.links{justify-content:center;gap:0;padding:0}
@@ -71,7 +97,7 @@
 <body>
 <header>
   <h1>Donair <span>Drop</span></h1>
-  <div class="tag">Halifax · 60 seconds</div>
+  <div class="tag" id="tag">Halifax · 60 seconds</div>
   <button id="pause" type="button" disabled>Pause</button>
 </header>
 <div class="hud" aria-label="Shift totals">
@@ -81,28 +107,49 @@
   <div><b id="best">0</b><small>Best</small></div>
 </div>
 <div id="wrap">
-  <canvas id="c" aria-label="Donair Drop game area"></canvas>
+  <canvas id="c" tabindex="-1" aria-label="Move the tray with the arrow keys or press 1 to 5 for a lane. Press P to pause."></canvas>
   <span id="order" role="status" style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden"></span>
   <div class="overlay" id="start">
     <canvas id="poster" width="832" height="468" role="img" aria-label="Halifax donair with shaved beef, diced tomato, diced white onion and sweet white sauce."></canvas>
-    <h2>Halifax classic</h2>
-    <p>Catch the pita first. Follow the gold rings and skip the extras. A wrong catch costs two seconds.</p>
-    <button class="big" id="go">Play</button>
-    <p style="font-size:.8rem">Drag the tray or use ← → or A and D</p>
+    <p id="shiftDate" class="caption">Halifax · Daily shift</p>
+    <h2>Halifax after dark</h2>
+    <p>Start with pita. Catch each ringed ingredient in order. A wrong catch costs two seconds.</p>
+    <div class="actions">
+      <button class="big" id="go">Play 60s</button>
+      <button class="small" id="practice">Practice</button>
+    </div>
+    <p class="help">Tap or slide · ← → or A and D · Lanes 1–5</p>
+    <button id="today" class="small" hidden>Switch to today</button>
   </div>
   <div class="overlay hidden" id="break">
     <h2>On break</h2>
     <p id="reminder"></p>
-    <button class="big" id="resume">Resume</button>
+    <p class="help" id="scoring"></p>
+    <p class="help">Tap or slide · ← → or A and D · Lanes 1–5</p>
+    <div class="actions">
+      <button class="big" id="resume">Resume</button>
+      <button class="small" id="quit">End shift</button>
+    </div>
   </div>
   <div class="overlay hidden" id="end">
-    <h2>Closing time!</h2>
-    <p id="endText"></p>
-    <button class="big" id="again">Play again</button>
+    <canvas id="finishArt" width="448" height="222" aria-hidden="true"></canvas>
+    <p class="caption" id="resultDate"></p>
+    <h2 id="rank"></h2>
+    <p id="endText" class="receipt" aria-live="polite"></p>
+    <p class="help" id="coaching"></p>
+    <div class="actions">
+      <button class="big" id="again">Play again</button>
+      <button class="small" id="copyScore">Copy challenge</button>
+      <button class="small" id="menu">Menu</button>
+    </div>
+    <input id="copyText" type="text" readonly hidden aria-label="Copy this challenge">
+    <span id="copyStatus" role="status" class="help"></span>
+    <a id="history" href="/articles/halifax-donair-history/" target="_top">How the donair became a Halifax classic</a>
   </div>
 </div>
 <footer>
   <label><input type="checkbox" id="lessMotion"> Less motion</label>
+  <label><input type="checkbox" id="sound"> Sound</label>
   <span class="links"><a href="https://coolcode.ca/donairafterdark/">Donair After Dark</a><a href="/play/clams-and-chips/">Clams &amp; Chips</a></span>
 </footer>
 <noscript><p style="text-align:center">Donair Drop needs JavaScript.</p></noscript>
@@ -290,68 +337,135 @@ const ING = {
   sauce:     { name:'White sauce',         draw:drawSauce },
 };
 const KEYS = Object.keys(ING);
-function drawIng(key, x, y, s, alpha=1){ ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ING[key].draw(ctx, s); ctx.restore(); }
+// Rasterize the detailed beef slices and other shapes once for the small
+// falling pieces. The large title and receipt use their original vector art.
+const sprites=new Map();
+function drawIng(key,x,y,s,alpha=1){
+  if(!sprites.has(key)){
+    const image=document.createElement('canvas');
+    image.width=image.height=144;
+    const c=image.getContext('2d');
+    c.translate(72,72); ING[key].draw(c,120);
+    sprites.set(key,image);
+  }
+  ctx.save(); ctx.globalAlpha=alpha;
+  ctx.drawImage(sprites.get(key),x-.6*s,y-.6*s,s*1.2,s*1.2);
+  ctx.restore();
+}
 
 /* ---------- Tickets ---------- */
 const classic = Object.freeze(['pita','beef','onion','tomato','sauce']);
-let ticketCount = 0;
-function newTicket(){
-  // The two diced toppings can change order. All extras are decoys.
+const extras = KEYS.filter(k=>!classic.includes(k));
+let orderRoll, laneRoll, nextTicket, lane, dropNumber;
+function newTicket(first=false){
   const t = [...classic];
-  if (ticketCount++ > 0 && Math.random() < .5) [t[2], t[3]] = [t[3], t[2]];
+  if (!first && orderRoll() < .5) [t[2], t[3]] = [t[3], t[2]];
   return t;
+}
+function halifaxDay(now = new Date()){
+  const format = new Intl.DateTimeFormat('en-CA', {
+    timeZone:'America/Halifax',year:'numeric',month:'2-digit',day:'2-digit'
+  });
+  const parts = Object.fromEntries(format.formatToParts(now).map(({type,value})=>[type,value]));
+  return parts.year+'-'+parts.month+'-'+parts.day;
+}
+function dayLabel(day){
+  return new Date(day+'T12:00:00Z').toLocaleDateString('en-CA',{month:'short',day:'numeric',timeZone:'UTC'});
+}
+function readChallenge(value){
+  if (!/^\d{4}-\d\d-\d\d$/.test(value||'')) return '';
+  const date = new Date(value+'T12:00:00Z');
+  return Number.isFinite(+date) && date.toISOString().startsWith(value) && value <= halifaxDay() ? value : '';
 }
 
 /* ---------- Game state ---------- */
 let W = 0, H = 0, DPR = 1;
-let state = 'menu';
+let state = 'menu', practice = false, day, pinnedDay = '', wrong, longest;
 let ticket, step, stack, items, pops, score, timeLeft, served, streak, spawnT, elapsed, shake, flash, serving;
-let tray = { x: 0, target: 0, w: 110 };
-let keys = { left:false, right:false };
-let best = +(store.get('donairDashBest') || 0);
+const tray = { x: 0, target: 0, w: 110 };
+const keys = new Set();
+let pointerId = null;
+let best = Math.max(0, parseInt(store.get('donairDashBest'),10)||0);
 let lessMotion = store.get('donairDashLessMotion') === '1';
-$('lessMotion').checked = lessMotion;
+let sound = store.get('donairDashSound') === '1', audio;
+let backdrop, announced='', stackOffset=0;
 $('best').textContent = best;
+
+function enableSound(){
+  if (!sound) return;
+  try {
+    audio ||= new AudioContext();
+    if (audio.state==='suspended') audio.resume().catch(()=>{});
+  } catch { sound=false; $('sound').checked=false; }
+}
+function chime(notes){
+  if (!sound || !audio) return;
+  notes.forEach((frequency,i)=>{
+    const start=audio.currentTime+i*.085;
+    const tone=audio.createOscillator(), gain=audio.createGain();
+    tone.frequency.value=frequency;
+    tone.type='triangle';
+    gain.gain.setValueAtTime(.001,start);
+    gain.gain.exponentialRampToValueAtTime(.15,start+.012);
+    gain.gain.exponentialRampToValueAtTime(.001,start+.18);
+    tone.connect(gain).connect(audio.destination);
+    tone.start(start); tone.stop(start+.19);
+  });
+}
 
 function resize(){
   const r = cv.getBoundingClientRect();
+  if (!r.width || !r.height) return;
   DPR = Math.min(window.devicePixelRatio || 1, 2);
-  if (items && W && H) {
-    for(const it of items) {
-      it.x*=r.width/W; it.y*=r.height/H; it.vy*=r.height/H;
-    }
+  if (W) {
     tray.target*=r.width/W; tray.x*=r.width/W;
+    if(serving) serving.x*=r.width/W;
+    pops=[];
   }
   W = r.width; H = r.height;
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  tray.w = Math.max(90, Math.min(130, W * 0.26));
+  tray.w = Math.min(145, W * .255);
   if (!tray.x) tray.x = tray.target = W/2;
-  for(const it of items || []) it.s=itemSize();
   tray.x = clamp(tray.x, tray.w/2, W - tray.w/2); tray.target = clamp(tray.target, tray.w/2, W - tray.w/2);
+  backdrop = buildHarbour();
 }
 function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
-const itemSize = () => Math.max(40, Math.min(58, W * 0.12));
-const trayY = () => H - Math.min(54, H*.12);
-
-function start(){
-  ticketCount = 0; ticket = newTicket(); step = 0; stack = [];
+const itemSize = () => Math.min(60, W*.139, H*.144);
+const trayY = () => H - Math.min(50, H*.115);
+const ticketH = () => clamp(H*.166,44,87);
+function clearInput(){
+  keys.clear(); pointerId=null;
+  tray.target=tray.x;
+}
+function start(training=false){
+  practice=training;
+  day=pinnedDay || halifaxDay();
+  const seed=Number(day.replaceAll('-',''));
+  orderRoll=rng(seed); laneRoll=rng(seed+5701);
+  ticket = newTicket(true); nextTicket=newTicket(); step = 0; stack = [];
   items = []; pops = []; score = 0; timeLeft = 60; served = 0; streak = 0;
-  spawnT = 0.2; elapsed = 0; shake = 0; flash = 0; serving = null;
+  lane = 2; dropNumber = 0; longest=0; wrong=0; stackOffset=0;
+  spawnT = 0; elapsed = 0; shake = 0; flash = 0; serving = null;
   tray.x = tray.target = W/2;
-  state = 'play';
+  state = 'play'; last=performance.now();
+  requestFrame();
+  clearInput(); enableSound();
   $('pause').disabled=false;
-  keys.left=keys.right=false;
   $('start').classList.add('hidden'); $('end').classList.add('hidden');
+  $('tag').textContent=practice ? 'Practice · One order' : 'Halifax · '+dayLabel(day);
+  cv.focus({preventScroll:true});
   updateHud();
 }
 
 function pause(){
   if(state!=='play') return;
   state='paused';
-  keys.left=keys.right=false;
+  clearInput();
   $('pause').disabled=true;
   $('reminder').textContent='Next up · '+ING[ticket[step]].name;
+  $('scoring').textContent=practice ? 'No timer. Finish one ticket to practise. Afterwards, try the daily shift.' :
+    'Each catch earns 10 points plus your streak, up to 20 extra. Finish an order for 75 more.';
   $('break').classList.remove('hidden');
   $('resume').focus({preventScroll:true});
 }
@@ -361,43 +475,101 @@ function resume(){
   $('break').classList.add('hidden');
   $('pause').disabled=false;
   last=performance.now();
-  state='play';
+  state='play'; requestFrame();
+  cv.focus({preventScroll:true});
 }
 
-function end(){
-  state = 'over';
+function showMenu(){
+  state='menu'; clearInput();
   $('pause').disabled=true;
-  if (score > best){ best = score; store.set('donairDashBest', best); }
-  $('endText').innerHTML = `You served <b>${served}</b> donair${served===1?'':'s'} for <b>${score}</b> points.<br>Best: ${best}`;
+  $('break').classList.add('hidden'); $('end').classList.add('hidden');
+  $('start').classList.remove('hidden');
+  $('score').textContent='0'; $('served').textContent='0'; $('time').textContent='60';
+  $('time').removeAttribute('data-short');
+  $('tag').textContent='Halifax · 60 seconds';
+  $('order').textContent=announced='';
+  const archived=pinnedDay && pinnedDay!==halifaxDay();
+  $('shiftDate').textContent=archived ? 'Shared shift · '+pinnedDay : dayLabel(halifaxDay())+' · Daily shift';
+  $('today').hidden=!archived;
+}
+
+function titleForShift(){
+  if(!wrong && served>=8) return 'Clean rush';
+  if(served>=9) return 'Corner legend';
+  if(served>=6) return 'Rush hour pro';
+  if(served>=3) return 'Counter regular';
+  return served ? 'Orders up!' : 'Rookie shift';
+}
+function end(){
+  state = 'over'; clearInput();
+  $('pause').disabled=true;
+  const personal=score>best;
+  if (!practice && personal){ best = score; store.set('donairDashBest', best); }
+  $('finishArt').hidden=!served;
+  $('rank').textContent=practice ? 'Order up!' : titleForShift();
+  $('resultDate').textContent=practice ? 'Practice complete' : 'Halifax · '+dayLabel(day)+(personal ? ' · New best!' : '');
+  $('endText').textContent=practice ?
+    'Pita, beef, diced onion and tomato, sweet white sauce. Ready for the dinner rush?' :
+    served+' donair'+(served===1?'':'s')+' served  ·  '+score+' points\nBest streak '+longest+'  ·  '+(wrong ? 'Lost '+wrong*2+'s to errors' : 'No wrong catches');
+  $('coaching').textContent=practice ? 'On the clock, each wrong catch costs two seconds.' :
+    !served ? 'Follow the ring. A missed ingredient comes back for free.' :
+    wrong>2 ? 'Try a clean shift. Move into an empty lane between catches.' :
+    wrong ? 'Try it again without catching an extra.' :
+    longest+' straight catches! Send the shift to a friend.';
+  $('again').textContent=practice ? 'Play 60s' : 'Replay';
+  $('copyStatus').textContent='';
+  $('copyScore').hidden=practice;
+  $('copyText').hidden=true;
   $('end').classList.remove('hidden');
   updateHud();
-  setTimeout(() => $('again').focus(), 50);
+  $('again').focus({preventScroll:true});
+}
+async function copyScore(){
+  const text='Donair Drop · Halifax shift '+day+'\n'+titleForShift()+' · '+score+' points · '+served+' served · best streak '+longest+'\nTry my shift at https://funapps.ca/play/donair-dash/?day='+day;
+  try {
+    await navigator.clipboard.writeText(text);
+    $('copyStatus').textContent='Score and shift link copied.';
+  } catch {
+    const input=$('copyText');
+    input.hidden=false; input.value=text; input.focus(); input.select();
+    $('copyStatus').textContent='Select and copy the challenge above.';
+  }
 }
 
 function updateHud(){
   $('score').textContent = score;
-  $('time').textContent = Math.max(0, Math.ceil(timeLeft));
+  $('time').textContent = practice ? '∞' : Math.max(0, Math.ceil(timeLeft));
+  $('time').toggleAttribute('data-short', !practice && timeLeft<=10);
   $('served').textContent = served;
-  $('order').textContent = state==='play' ? 'Next ingredient is '+ING[ticket[step]].name : '';
+  announceTarget();
   $('best').textContent = best;
 }
 
+function announceTarget(){
+  const target=items.find(it=>it.key===ticket[step]);
+  const text=state!=='play' ? '' : target ?
+    'Lane '+(target.lane+1)+'. '+ING[target.key].name+'.' :
+    ING[ticket[step]].name+' next.';
+  if(text!==announced) $('order').textContent=announced=text;
+}
+
 function spawn(){
-  const need = ticket[step];
-  let key;
-  // Avoid a long queue of identical drops on the way down to the tray.
-  // Keep the required ingredient in play, then mix in the next one and decoys.
-  const inbound = k => items.some(it => it.key===k && it.y+it.s*.3 < trayY());
-  const after = ticket[step+1] || 'pita';
-  if (!inbound(need)) key = need;
-  else if (!inbound(after) && Math.random()<.6) key=after;
-  else {
-    const pool = KEYS.filter(k=>k!==need && k!==after);
-    key=pool[Math.floor(Math.random()*pool.length)];
+  // The same lane pattern and ticket list for everyone on a given Halifax date.
+  // Scan what is already falling in landing order. Queue the earliest missing
+  // part of the order so a missed ring gets another chance without a long wait.
+  const queue=ticket.slice(step).concat(nextTicket);
+  let ahead=0;
+  for(const item of items) if(item.key===queue[ahead]) ahead++;
+  const choice=laneRoll(), extra=extras[Math.floor(laneRoll()*extras.length)];
+  const roll=laneRoll();
+  if(dropNumber>0){
+    const choices=[0,1,2,3,4].filter(i=>i!==lane && Math.abs(i-lane)<=3);
+    lane=choices[Math.floor(roll*choices.length)];
   }
-  const s = itemSize();
-  const speed = (150 + Math.min(elapsed, 60) * 3.2) * (H / 640) * (0.85 + Math.random()*0.3);
-  items.push({ key, x: !items.length && !step && !served && elapsed<.5 ? W/2 : s/2 + Math.random()*(W - s), y: -s, vy: speed, s, phase: Math.random()*6, rot: (Math.random()-0.5)*0.6 });
+  const decoy=dropNumber>=2 && (dropNumber%3===2 || (elapsed>32 && choice<.17));
+  const key = decoy && ahead>0 ? extra : (queue[ahead] || extra);
+  items.push({key, lane, progress:0, phase:laneRoll()*6, rot:(laneRoll()-.5)*.6});
+  dropNumber++; announceTarget();
 }
 
 function pop(text, x, y, color){ pops.push({ text, x, y, color, t: 0 }); }
@@ -405,149 +577,244 @@ function pop(text, x, y, color){ pops.push({ text, x, y, color, t: 0 }); }
 function catchItem(it){
   const need = ticket[step];
   if (it.key === need){
-    streak++;
+    streak++; longest=Math.max(longest,streak);
     const pts = 10 + Math.min(streak, 20);
     score += pts; stack.push(it.key); step++;
-    pop('+' + pts, it.x, trayY() - 65, '#ffdc77');
+    chime(step===5 ? [659,784,988,1319] : [[392,494,587,784][step-1]]);
+    pop('+' + pts, it.x, trayY() - itemSize()*1.16, '#ffdc77');
     if (step >= ticket.length){
       const bonus = 50 + ticket.length * 5;
       score += bonus; served++;
-      pop('Donair! +' + bonus, W/2, H*0.45, '#ffcc3d');
+      pop('Order up! +' + bonus, W/2, H*0.45, '#ffcc3d');
       serving = { stack: stack.slice(), x: tray.x, t: 0 };
-      ticket = newTicket(); step = 0; stack = [];
+      ticket = nextTicket; nextTicket=newTicket(); step = 0; stack = [];
+      if (practice) { end(); return; }
     }
   } else {
-    streak = 0; timeLeft -= 2;
-    pop('Oops, ' + ING[it.key].name.toLowerCase() + '! −2s', it.x, trayY() - 65, '#ff9588');
-    flash = 0.35; if (!lessMotion) shake = 0.25;
+    streak = 0; wrong++;
+    if(!practice) timeLeft = Math.max(0,timeLeft-2);
+    chime([196,147]);
+    const message=practice ? 'Catch '+ING[need].name.toLowerCase()+' next' : ING[it.key].name+' · −2s';
+    pop(message, it.x, trayY() - itemSize()*1.16, '#ffb7a8');
+    flash = 0.35; if (!lessMotion) shake = 0.18;
+    if(timeLeft<=0) { end(); return; }
   }
   updateHud();
 }
 
 /* ---------- Loop ---------- */
-let last = performance.now();
-function frame(now){
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  if (state === 'play') { update(dt); render(); }
+let last = performance.now(), scheduled=false;
+function requestFrame(){
+  if(scheduled) return;
+  scheduled=true;
   requestAnimationFrame(frame);
+}
+function frame(now){
+  scheduled=false;
+  let dt = Math.max(0,(now-last)/1000); last=now;
+  if(state==='play'){
+    // Stop on a suspended page instead of losing an entire shift in one frame.
+    if(dt>1) pause();
+    while(dt>0 && state==='play'){
+      const stepTime=Math.min(dt,1/60); update(stepTime); dt-=stepTime;
+    }
+    if(state==='play') { render(); requestFrame(); }
+  }
 }
 
 function update(dt){
-  elapsed += dt; timeLeft -= dt;
-  if (timeLeft <= 0){ timeLeft = 0; end(); return; }
+  elapsed += dt;
+  if(!practice) timeLeft -= dt;
+  if(timeLeft<=0){ timeLeft=0; end(); return; }
+  const left=keys.has('arrowleft') || keys.has('a');
+  const right=keys.has('arrowright') || keys.has('d');
+  tray.target = clamp(tray.target + (Number(right)-Number(left))*W*1.85*dt, tray.w/2, W - tray.w/2);
+  tray.x += (tray.target - tray.x) * (1 - Math.exp(-dt * 24));
 
-  const kspeed = W * 1.5;
-  if (keys.left)  tray.target -= kspeed * dt;
-  if (keys.right) tray.target += kspeed * dt;
-  tray.target = clamp(tray.target, tray.w/2, W - tray.w/2);
-  tray.x += (tray.target - tray.x) * Math.min(1, dt * 18);
-
+  // Timed landing intervals independent of screen size or phone orientation.
+  // Every drop advances at the same rate, so decoys never overtake a ring.
+  const gap = practice ? 1.16 : Math.max(.48,.86-elapsed*.0068);
   spawnT -= dt;
-  if (spawnT <= 0){ spawn(); spawnT = Math.max(0.34, 0.55 - elapsed * 0.004); }
-
-  const ty = trayY();
-  for (let i = items.length - 1; i >= 0; i--){
-    const it = items[i];
-    const prevY = it.y;
-    it.y += it.vy * dt;
-    if (!lessMotion) it.phase += dt * 3;
-    const ix = it.x + (lessMotion ? 0 : Math.sin(it.phase) * 6);
-    if (prevY + it.s*0.3 < ty && it.y + it.s*0.3 >= ty && Math.abs(ix - tray.x) < tray.w/2 + it.s*0.2){
-      it.x = ix; catchItem(it); items.splice(i, 1); continue;
-    }
-    if (it.y > H + it.s) items.splice(i, 1);
+  if (spawnT<=0){ spawn(); spawnT+=gap; }
+  for(const it of items) it.progress += dt / (gap*3.35);
+  while(items.length && items[0].progress>=1){
+    const it=items.shift();
+    it.x=laneX(it.lane);
+    if(Math.abs(it.x-tray.x)<tray.w/2+W*.022) catchItem(it);
+    else if(it.key===ticket[step]) announceTarget();
+    if(state!=='play') return;
   }
-  for (let i = pops.length - 1; i >= 0; i--){ pops[i].t += dt; if (pops[i].t > 1) pops.splice(i, 1); }
+  const height=stack.length ? Math.min(tray.w*.36,H*.112) : 0;
+  stackOffset+= (height-stackOffset)*(1-Math.exp(-dt*14));
+  for(let i=pops.length-1;i>=0;i--){ pops[i].t+=dt; if(pops[i].t>.76) pops.splice(i,1); }
   if (serving){ serving.t += dt; if (serving.t > 0.6) serving = null; }
   shake = Math.max(0, shake - dt); flash = Math.max(0, flash - dt);
-  $('time').textContent = Math.max(0, Math.ceil(timeLeft));
+  const remaining=String(Math.ceil(timeLeft));
+  if(!practice && $('time').textContent!==remaining){
+    $('time').textContent=remaining;
+    $('time').toggleAttribute('data-short',timeLeft<=10);
+  }
+}
+function laneX(i){ return W*(.12+i*.19); }
+
+// Paint the Halifax skyline once per size. A two-tower suspension bridge,
+// lit ferry and shop windows stay subdued behind the moving ingredients.
+function buildHarbour(){
+  const canvas=document.createElement('canvas');
+  canvas.width=cv.width; canvas.height=cv.height;
+  const c=canvas.getContext('2d'), random=rng(1955);
+  c.scale(DPR,DPR);
+  const sea=H*.735, scale=Math.min(W/480,H/350);
+  const sky=c.createLinearGradient(0,0,0,sea);
+  sky.addColorStop(0,'#091e38'); sky.addColorStop(.56,'#1c4060'); sky.addColorStop(1,'#895463');
+  c.fillStyle=sky; c.fillRect(0,0,W,sea+1);
+  for(let i=0;i<66;i++){
+    c.fillStyle=i%5===0?'#fff5cc80':'#fff5cc35';
+    c.fillRect(random()*W,random()*sea,1.5,1.5);
+  }
+  const moonX=W*.816, moonY=sea*.47, radius=19*scale;
+  const glow=c.createRadialGradient(moonX,moonY,radius*.75,moonX,moonY,radius*3.6);
+  glow.addColorStop(0,'#ffdda14a'); glow.addColorStop(1,'#ffdda100');
+  c.fillStyle=glow; c.fillRect(0,0,W,sea);
+  c.fillStyle='#f3d8a5a6'; c.beginPath(); c.arc(moonX,moonY,radius,0,Math.PI*2); c.fill();
+  for(let x=0;x<W;){
+    const w=(13+random()*15)*scale;
+    const h=(x>W*.64 ? 12+random()*64 : 4+random()*18)*scale;
+    c.fillStyle='#26354a'; c.fillRect(x,sea-h,w-1,h);
+    for(let y=sea-h+4;y<sea-4;y+=7){
+      for(let a=x+3;a<x+w-4;a+=6){
+        c.fillStyle=random()>.64 ? '#f1bf7385':'#1a2b43';
+        c.fillRect(a,y,3,3);
+      }
+    }
+    x+=w;
+  }
+  const deck=sea-39*scale, tower=sea-102*scale, left=W*.13, right=W*.51;
+  c.fillStyle='#12273c'; c.fillRect(0,deck,right+W*.23,4*scale);
+  for (const x of [left,right]){
+    c.fillRect(x-4*scale,tower,8*scale,sea-tower);
+    c.fillRect(x-7*scale,sea-8*scale,14*scale,8*scale);
+    c.fillStyle='#fc9676'; c.fillRect(x-2,tower-3,4,3); c.fillStyle='#12273c';
+  }
+  c.strokeStyle='#102841'; c.lineWidth=1.4;
+  c.beginPath();
+  const span=right-left;
+  for(let i=-12;i<=36;i++){
+    const fraction=i/24, x=left+fraction*span;
+    const sag=fraction<0 ? -fraction*2 : fraction>1 ? (fraction-1)*2 : 4*fraction*(1-fraction);
+    const y=tower+4+sag*(deck-tower-7);
+    c.lineTo(x,y);
+    if(i%2===0) c.fillRect(x,y,1,deck-y);
+    if(i%3===0){
+      c.fillStyle='#ffe19b9c'; c.fillRect(x-1,y-1,2.5,2.5); c.fillStyle='#12273c';
+    }
+  }
+  c.stroke();
+  c.fillStyle='#103349'; c.fillRect(0,sea,W,H-sea);
+  for(let i=0;i<100;i++){
+    const x=random()*W;
+    c.fillStyle=x>W*.7 && i%3 ? '#f6b37259' : '#66bbd34c';
+    c.fillRect(x,sea+random()*(trayY()-sea),random()*18+3,1.5);
+  }
+  c.save(); c.translate(W*.32,sea+13*scale); c.scale(scale,scale);
+  c.fillStyle='#b9c8b8'; c.fillRect(-24,-13,48,9); c.fillRect(-18,-19,36,8);
+  c.fillStyle='#23475c'; c.fillRect(-20,-21,40,3); c.fillRect(-7,-26,4,6);
+  for(let i=-14;i<=14;i+=6){ c.fillRect(i,-16,4,3); c.fillRect(i,-11,4,3); }
+  c.fillStyle='#ba5744';
+  c.beginPath(); c.moveTo(-29,-6); c.lineTo(29,-6); c.lineTo(23,0); c.lineTo(-23,0); c.fill(); c.restore();
+  c.fillStyle='#091e382b'; c.fillRect(0,0,W,H);
+  c.fillStyle='#743d2e'; c.fillRect(0,trayY()+11,W,H);
+  c.fillStyle='#e69e54'; c.fillRect(0,trayY()+10,W,5);
+  c.fillStyle='#a55936'; c.fillRect(0,trayY()+15,W,4);
+  c.fillStyle='#432a27'; c.fillRect(0,trayY()+19,W,H);
+  return canvas;
 }
 
 function render(){
   ctx.save();
-  ctx.clearRect(0, 0, W, H);
-  if (shake > 0) ctx.translate((Math.random()-0.5)*8, (Math.random()-0.5)*6);
-
-  // shop backdrop
-  const g = ctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, '#11283f'); g.addColorStop(1, '#285569');
-  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = 'rgba(255,204,61,.05)';
-  for (let x = 0; x < W; x += 36) ctx.fillRect(x, 0, 18, H);
-  // A row of harbour lights beyond the storefront.
-  ctx.fillStyle='#17344b';
-  for(let x=0;x<W;x+=26){
-    const y=trayY()-8-(x*3%29);
-    ctx.fillRect(x,y,24,H-y);
-    for(let i=0;i<4;i++){
-      ctx.fillStyle=(x+i)%3?'#d7ae5f55':'#2b4958';
-      ctx.fillRect(x+5+8*(i%2),y+6+8*Math.floor(i/2),5,5);
-    }
-    ctx.fillStyle='#17344b';
+  if (shake>0 && !lessMotion) ctx.translate(Math.sin(shake*150)*shake*16,0);
+  ctx.drawImage(backdrop,0,0,W,H);
+  const size=itemSize(), ty=trayY();
+  const target=items.find(it=>it.key===ticket[step]);
+  if(target){
+    const x=laneX(target.lane), locked=Math.abs(x-tray.x)<tray.w/2+W*.022;
+    const y=ticketH()+(ty-ticketH()-stackOffset)*target.progress;
+    ctx.fillStyle=locked ? '#fff4ad21' : '#ffda630e';
+    ctx.fillRect(x-size*.6,y,size*1.2,ty-y);
+    ctx.strokeStyle=locked ? '#fff3a9' : '#e2b441'; ctx.lineWidth=2.5;
+    ctx.beginPath(); ctx.moveTo(x-8,ty-10); ctx.lineTo(x,ty-3); ctx.lineTo(x+8,ty-10); ctx.stroke();
   }
-  ctx.fillStyle = '#7e4934'; ctx.fillRect(0, trayY()+12, W, H);
-  ctx.fillStyle = '#d79451'; ctx.fillRect(0, trayY()+12, W, 5);
-
-  if (items) for (const it of items){
-    const ix = it.x + (lessMotion ? 0 : Math.sin(it.phase) * 6);
-    ctx.save(); ctx.translate(ix, it.y); ctx.rotate(lessMotion ? 0 : it.rot * Math.sin(it.phase*0.5));
-    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(0, it.s*0.42, it.s*0.35, it.s*0.08, 0, 0, Math.PI*2); ctx.fill();
-    if(it.key===ticket[step] && it.y+it.s*.3 < trayY()){
-      ctx.strokeStyle='#ffcf49'; ctx.lineWidth=2;
-      ctx.beginPath(); ctx.arc(0,0,it.s*.52,0,Math.PI*2); ctx.stroke();
+  drawTray();
+  // Ringed items land on top of the stack. Only the horizontal coordinate
+  // matters. The landing beat stays identical through a rotation or resize.
+  for(const it of items){
+    const x=laneX(it.lane);
+    const y=ticketH()-size*.43+(ty-ticketH()+size*.13-stackOffset)*it.progress;
+    ctx.save(); ctx.translate(x,y);
+    if(it===target){
+      ctx.fillStyle='#182d3b'; ctx.strokeStyle='#ffcf49'; ctx.lineWidth=3;
+      ctx.beginPath(); ctx.arc(0,0,size*.535,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    } else {
+      ctx.fillStyle='#071c3460'; ctx.beginPath(); ctx.arc(0,0,size*.48,0,Math.PI*2); ctx.fill();
     }
-    ING[it.key].draw(ctx, it.s);
+    if(!lessMotion) ctx.rotate(it.rot*Math.sin(it.phase+it.progress*4));
+    drawIng(it.key,0,0,size);
     ctx.restore();
   }
 
-  drawTray();
-  if (state !== 'menu' && ticket) drawTicket();
-
   if (serving){
     const p = serving.t / 0.6;
-    const dy = lessMotion ? 0 : -p * 80;
-    drawStack(serving.stack, serving.x, trayY() + dy, 1 - p);
+    drawStack(serving.stack, serving.x, ty - (lessMotion ? 0 : p*68), 1-p);
   }
-
-  if (pops) for (const p of pops){
-    ctx.globalAlpha = 1 - p.t;
-    ctx.fillStyle = p.color; ctx.font = `800 ${Math.round(Math.max(16, W*0.04))}px system-ui,sans-serif`; ctx.textAlign = 'center';
+  for(const p of pops){
+    ctx.globalAlpha=Math.min(1,(.76-p.t)*2);
+    ctx.font='800 '+Math.round(Math.max(15, W*.036))+'px system-ui,sans-serif'; ctx.textAlign='center';
     const edge=Math.min(W*.49,ctx.measureText(p.text).width/2+6);
-    ctx.fillText(p.text, clamp(p.x, edge, W-edge), p.y - (lessMotion ? 0 : p.t * 30), W-12);
-    ctx.globalAlpha = 1;
+    const x=clamp(p.x,edge,W-edge),y=p.y-(lessMotion?0:p.t*30);
+    ctx.lineJoin='round'; ctx.lineWidth=4; ctx.strokeStyle='#09182a';
+    ctx.strokeText(p.text,x,y,W-12);
+    ctx.fillStyle=p.color; ctx.fillText(p.text,x,y,W-12);
+    ctx.globalAlpha=1;
   }
-  if (flash > 0){ ctx.fillStyle = `rgba(255,90,79,${flash*0.5})`; ctx.fillRect(0, 0, W, H); }
+  if (flash>0){ctx.fillStyle='rgba(255,90,79,'+flash*.42+')'; ctx.fillRect(0,0,W,H);}
+  drawTicket();
   ctx.restore();
 }
 
 function drawTicket(){
-  const n = ticket.length;
-  const pad = 10, top = 10;
-  const cell = Math.min(46, Math.max(30,H*.115), (W - pad*2 - 16) / n);
-  const tw = cell * n + 16, th = cell + (H<340 ? 30 : 54);
-  const tx = (W - tw) / 2;
-  ctx.fillStyle = '#fffaf0'; roundRect(ctx, tx, top, tw, th, 10); ctx.fill();
-  ctx.fillStyle = '#2b2b2b'; ctx.textAlign = 'center';
-  ctx.font = `700 ${Math.round(Math.max(12, Math.min(15, W*0.032)))}px system-ui,sans-serif`;
-  const need = ticket[step];
-  ctx.fillText('Next: ' + (need ? ING[need].name : '—'), W/2, top + 18);
-  ctx.fillStyle = '#615342'; ctx.font = `600 ${Math.round(Math.max(10, Math.min(12, W*0.026)))}px system-ui,sans-serif`;
-  if (H>=340) ctx.fillText('Halifax classic · ' + (served + 1), W/2, top + th - 8);
-  for (let i = 0; i < n; i++){
-    const cx = tx + 8 + cell*i + cell/2, cy = top + 26 + cell/2;
-    if (i === step){
-      ctx.fillStyle = '#ffcc3d'; roundRect(ctx, cx - cell/2 + 1, cy - cell/2, cell - 2, cell, 8); ctx.fill();
-    }
-    drawIng(ticket[i], cx, cy, cell * 0.82, i < step ? 0.3 : 1);
-    if (i < step){
-      ctx.strokeStyle = '#2f9e50'; ctx.lineWidth = 3; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(cx - cell*0.18, cy); ctx.lineTo(cx - cell*0.04, cy + cell*0.14); ctx.lineTo(cx + cell*0.2, cy - cell*0.14); ctx.stroke();
+  const th=ticketH(), cell=Math.min(48,th*.71,W*.104);
+  const tx=W-5*cell-10, cy=th*.47;
+  ctx.fillStyle='#fff1d2'; ctx.fillRect(0,0,W,th);
+  const margin=W<370?9:15;
+  ctx.textAlign='left'; ctx.fillStyle='#96452e';
+  ctx.font='800 '+Math.round(clamp(th*.2,10,13))+'px system-ui,sans-serif';
+  ctx.fillText((practice?'PRACTICE':'ORDER '+String(served+1).padStart(2,'0'))+'  ·  STREAK '+streak,margin,th*.36,tx-margin-6);
+  ctx.fillStyle='#162a39'; ctx.font='800 '+Math.round(clamp(W*.041,13,19))+'px system-ui,sans-serif';
+  ctx.fillText(ING[ticket[step]].name,margin,th*.72,tx-margin-6);
+  for(let i=0;i<5;i++){
+    const cx=tx+cell*(i+.5);
+    ctx.fillStyle=i===step?'#ffc33d':i<step?'#c0e0c7':'#dfd1b7';
+    roundRect(ctx,cx-cell/2+1,cy-cell/2,cell-2,cell,6); ctx.fill();
+    if(i===step){ctx.strokeStyle='#6d440e'; ctx.lineWidth=1.5; ctx.stroke();}
+    drawIng(ticket[i],cx,cy,cell*.86,i<step ? .19 : 1);
+    if(i<step){
+      ctx.strokeStyle='#0d6040'; ctx.lineWidth=3; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(cx-cell*.18,cy); ctx.lineTo(cx-cell*.04,cy+cell*.14); ctx.lineTo(cx+cell*.2,cy-cell*.14); ctx.stroke();
     }
   }
+  ctx.fillStyle='#b85c3c'; ctx.fillRect(0,th-4,W,4);
+  ctx.fillStyle='#eac766'; ctx.fillRect(0,th-4,W*(practice?step/5:timeLeft/60),4);
 }
 
 function drawTray(){
   const y = trayY();
+  if(H>320){
+    ctx.textAlign='center'; ctx.font='800 12px system-ui,sans-serif';
+    for(let i=0;i<5;i++){
+      ctx.fillStyle=Math.abs(laneX(i)-tray.x)<tray.w/2 ? '#ffcf49' : '#f4d5bc';
+      ctx.fillText(String(i+1),laneX(i),y+Math.min(39,(H-y)*.84));
+    }
+  }
   // foil tray
   ctx.fillStyle = '#c9ced8';
   roundRect(ctx, tray.x - tray.w/2, y, tray.w, 14, 5); ctx.fill();
@@ -555,9 +822,20 @@ function drawTray(){
   if (stack) drawStack(stack, tray.x, y, 1);
 }
 
+const prepared=new Map();
 function drawStack(st, x, y, alpha){
   if (!st.length) return;
-  drawDonair(ctx,st,x,y,Math.min(tray.w*.98,125),alpha);
+  const key=st.join('-');
+  if(!prepared.has(key)){
+    const image=document.createElement('canvas');
+    image.width=300; image.height=162;
+    drawDonair(image.getContext('2d'),st,150,162,300);
+    prepared.set(key,image);
+  }
+  const width=Math.min(tray.w*.98,H*.286,133);
+  ctx.save(); ctx.globalAlpha=alpha;
+  ctx.drawImage(prepared.get(key),x-width/2,y-width*.54,width,width*.54);
+  ctx.restore();
 }
 
 function drawDonair(c, st, x, base, width, alpha=1){
@@ -644,47 +922,97 @@ function drawCounter(c,w,h){
   c.restore();
 }
 
+function drawFinishedOrder(c){
+  c.save();
+  c.fillStyle='#e3e9ef';
+  roundRect(c,47,183,354,17,8); c.fill();
+  c.fillStyle='#7898a5';
+  roundRect(c,58,197,332,8,4); c.fill();
+  drawDonair(c,classic,224,197,388);
+  for(const [x,y,r] of [[42,117,15],[70,62,9],[155,18,12],[360,36,13],[402,91,20]]){
+    c.save(); c.translate(x,y); c.fillStyle='#ffdc80'; c.beginPath();
+    c.moveTo(0,-r); c.lineTo(r*.24,-r*.24); c.lineTo(r,0); c.lineTo(r*.24,r*.24);
+    c.lineTo(0,r); c.lineTo(-r*.24,r*.24); c.lineTo(-r,0); c.lineTo(-r*.24,-r*.24);
+    c.fill(); c.restore();
+  }
+  c.restore();
+}
+
 /* ---------- Input ---------- */
+const movement=['arrowleft','a','arrowright','d'];
 window.addEventListener('keydown', e => {
   if(e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
-  if (e.key.toLowerCase()==='p' || e.key==='Escape'){
+  const key=e.key.toLowerCase();
+  if (key==='p' || key==='escape'){
     if (!e.repeat) state==='play' ? pause() : resume();
     return;
   }
   if (state!=='play'){
-    if ((e.key==='Enter' || e.key===' ') && !e.repeat && !e.target.closest('button,a,input')){
+    if ((key==='enter' || key===' ') && !e.repeat && !e.target.closest('button,a,input')){
       e.preventDefault();
       state==='paused' ? resume() : start();
     }
     return;
   }
-  if (['ArrowLeft','a','A'].includes(e.key)){ keys.left = true; e.preventDefault(); }
-  if (['ArrowRight','d','D'].includes(e.key)){ keys.right = true; e.preventDefault(); }
+  if(/^[1-5]$/.test(key)){
+    e.preventDefault();
+    tray.target=laneX(Number(key)-1);
+    return;
+  }
+  if(movement.includes(key)){
+    e.preventDefault();
+    if(!e.repeat){
+      keys.add(key);
+      // A quick tap between animation frames still moves the tray.
+      const direction=key==='a'||key==='arrowleft' ? -1 : 1;
+      tray.target=clamp(tray.target+direction*W*.071,tray.w/2,W-tray.w/2);
+    }
+  }
 });
-window.addEventListener('keyup', e => {
-  if (['ArrowLeft','a','A'].includes(e.key)) keys.left = false;
-  if (['ArrowRight','d','D'].includes(e.key)) keys.right = false;
-});
+window.addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
+
 function pointer(e){
   if (state !== 'play') return;
   const r = cv.getBoundingClientRect();
   tray.target = clamp(e.clientX - r.left, tray.w/2, W - tray.w/2);
 }
-cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); pointer(e); });
-cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) pointer(e); });
+cv.addEventListener('pointerdown', e => {
+  if (state!=='play' || pointerId!==null || e.button!==0) return;
+  pointerId=e.pointerId; cv.setPointerCapture(pointerId); pointer(e);
+});
+cv.addEventListener('pointermove', e => {
+  if(e.pointerId===pointerId || (pointerId===null && e.pointerType==='mouse' && !e.buttons)) pointer(e);
+});
+for(const event of ['pointerup','pointercancel','lostpointercapture']){
+  cv.addEventListener(event,e=>{ if(e.pointerId===pointerId) pointerId=null; });
+}
 $('pause').addEventListener('click', pause);
 $('resume').addEventListener('click', resume);
 window.addEventListener('blur',pause);
 document.addEventListener('visibilitychange',()=>{if(document.hidden) pause();});
-$('go').addEventListener('click', start);
-$('again').addEventListener('click', start);
+$('go').addEventListener('click', ()=>start());
+$('practice').addEventListener('click', ()=>start(true));
+$('again').addEventListener('click', ()=>start());
+$('copyScore').addEventListener('click',copyScore);
+for(const id of ['quit','menu']){
+  $(id).addEventListener('click',()=>{showMenu(); $('go').focus({preventScroll:true});});
+}
+if(store.get('donairDashLessMotion')===null) lessMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('lessMotion').checked=lessMotion;
 $('lessMotion').addEventListener('change', e => { lessMotion = e.target.checked; store.set('donairDashLessMotion', lessMotion ? '1' : '0'); });
+$('sound').checked=sound;
+$('sound').addEventListener('change', e => {
+  sound=e.target.checked; enableSound(); chime([523,784]);
+  store.set('donairDashSound',sound?'1':'0');
+});
+$('today').addEventListener('click',()=>{pinnedDay=''; showMenu(); $('go').focus();});
+pinnedDay=readChallenge(new URLSearchParams(location.search).get('day'));
+showMenu();
 window.addEventListener('resize', resize);
-
 new ResizeObserver(resize).observe(cv);
 drawCounter($('poster').getContext('2d'),832,468);
+drawFinishedOrder($('finishArt').getContext('2d'));
 resize();
-requestAnimationFrame(frame);
 })();
 </script>
 </body>

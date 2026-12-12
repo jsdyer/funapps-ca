@@ -1,17 +1,18 @@
-# Action-first Postcard Cruise
+# Cabot Trail — Postcard Cruise
 
-The default game is now a full-screen 55-second coastal arcade drive. Cruise control starts immediately: steer into glowing postcard tokens and dodge brown rocks. The landscape already moves behind the compact opening card. Click **Drive!**, touch the road, or start steering—no stopping, parking, camera button, or speed threshold is required.
+The 55-second arcade drive starts with **Drive!**, steering or a touch on the road. Catch a gold postcard at each of Ingonish, Neils Harbour, Pleasant Bay and Chéticamp to fill the album. Each catch is worth 100 points. A clean finish pays 400 more, reduced by 100 per bump to a minimum of zero. The first three cards appear in the middle, on the left and on the right, followed by a rock. A perfect run is 27 catches and 3,100 points.
 
-- **Controls:** A/D or left/right, drag on the road, or large left/right buttons. Down/S or the Brake button slows the cruise if desired. P/Escape pauses; Space starts/pauses when outside a button.
-- **Round:** postcards award 100 points. Bumps reduce the finish bonus but never abruptly end a casual drive. The 55-second round ends with score and replay; scenery labels progress through Ingonish, Neils Harbour, Pleasant Bay and Chéticamp.
-- **Input handling:** blur/visibility pauses, held keys/pointers clear, pointer cancellation is handled, and simulated movement is bounded and frame-rate independent. Reduced motion stops the attract demo.
-- **Original game:** `classic.html` retains the longer drive, photo stops, and existing tests. A small **Scenic tour** link opens it. Both routes use the original local Canvas 2D artwork.
+- Tap a steering button or press A/D or ←/→ to shift one track. Hold to move across both tracks. Drag the car or tap a spot on the road to steer. Tap a postcard directly to line up with it. Hold S, ↓ or Brake to slow down.
+- P, Escape or Space toggles pause outside buttons. Blur and hidden tabs also pause. Reduced motion freezes the opening preview.
+- The scorecard shows the longest streak and offers Copy score. The device stores the best cruise locally. Drive again resets the album, clock and score.
+- The three tracks are all within the broad right-hand side of a fictional highway. Pickups and the car use the same projection on each bend.
+- **Scenic tour** opens the longer four-lookoff adventure described below.
 
 ### Quick-play validation
 
-`npm test`: 15 tests (9 original tour tests and 6 arcade-rule tests). Covers autothrottle/braking, automatic directional pickup, nonfatal rocks, pause/resume, bounded elapsed time, frame-independent steering, one finish award and reset. `npm run build` syntax-checks both modes and engines.
+Run `npm test` to exercise both modes. The tests include a perfect arcade run at 15, 30, 60 and 120 fps, steering and pickup alignment, finish scoring, pause, resume and a clean reset. Run `npm run build` to syntax-check all five scripts.
 
-Browser QA: confirm the road moves before starting, click Drive!, steer into a glowing postcard, avoid or hit a rock, use the optional brake, pause/resume, and wait for the 55-second result. Replay starts with zero postcards/bumps and a fresh timer. Scenic tour retains the original four-lookoff adventure.
+For a browser check, start with Drive!, let the opening postcard come to the car, tap left, then tap right twice. Stay right to avoid the first rock. Pause and resume mid-drive. Try the brake and drag controls, finish the drive and check that Drive again clears the album.
 
 ---
 

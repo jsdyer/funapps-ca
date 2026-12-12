@@ -23,8 +23,8 @@
   <h2>1. Register the site</h2>
   <p>Open <a href="https://cloud.umami.is/" rel="noopener noreferrer" target="_blank">Umami Cloud</a>. Choose <b>Websites → Add website</b>. Enter <b>FunApps</b> for the name and <b>funapps.ca</b> for the domain. Save, then open <b>Edit → Tracking code</b> for FunApps. The free Hobby plan can collect visits and game events.</p>
   <h2>2. Check the public code</h2>
-  <p>Paste the public script or website ID below. This page reads the text locally. It never runs pasted code. Keep API keys and passwords out of this field.</p>
-  <label for="snippet">Public tracking code or website ID</label>
+  <p>Paste your public script, two-field JSON or website ID below. This page reads the text locally. It never runs pasted code. Keep API keys and passwords out of this field.</p>
+  <label for="snippet">Public tracking code, JSON or website ID</label>
   <textarea id="snippet" rows="3" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="1200"></textarea>
   <button class="primary" type="button" id="validate">Check code</button>
   <p role="status" id="result"></p>
@@ -35,6 +35,7 @@
     <textarea id="payload" readonly rows="4" spellcheck="false"></textarea>
     <div class="tools"><button id="copy" type="button" class="primary">Copy configuration</button><a href="https://github.com/jsdyer/funapps-ca/edit/main/umami.json" target="_blank" rel="noopener noreferrer">Edit on GitHub →</a></div>
     <p id="copied" role="status"></p>
+    <p>If GitHub says the file could not be edited, check <a href="https://github.com/jsdyer/funapps-ca/blob/main/umami.json">the current configuration</a> first. If it already matches, wait for the deployment and reload this page. Otherwise open a fresh editor on main and check for changes before saving.</p>
   </div>
 </section>
 <h2>Check your first visit</h2>

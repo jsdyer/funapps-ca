@@ -42,7 +42,7 @@
     if (window.umami?.track) pending.splice(0).forEach(record);
   });
   document.head.append(tracker);
-  if (!game || location.pathname !== '/play/' + game + '/') return;
+  if (!game || location.pathname !== (game === 'packet-trace' ? '/packet-trace/' : '/play/' + game + '/')) return;
 
   let elapsed = 0, since = null, engaged = false;
   // No timer or background heartbeat. A later real input is required.

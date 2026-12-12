@@ -51,3 +51,12 @@ export function scoreSignal(durations, pulses) {
   const score = Math.round(100 * credit / Math.max(expected.length, actual.length, 1));
   return {score, segments, actual};
 }
+
+// A shared watch can only refer to one known station in each difficulty group.
+// Keep IDs independent of the order of the source catalogue.
+export function sharedDeck(lights, code) {
+  const ids = code?.split(',');
+  if (ids?.length !== 3) return null;
+  const deck = ids.map(id => lights.find(station => station.id === id));
+  return deck.every((station, i) => station?.durations.length === 2 * (i + 1)) ? deck : null;
+}

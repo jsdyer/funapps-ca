@@ -1,47 +1,126 @@
-(() => {
-  'use strict';
-  const $=id=>document.getElementById(id),ctx=$('board').getContext('2d');
-  const passages=[
-    {name:'Morning at the lower reach',entry:1,exit:3,initial:1},
-    {name:'Down to the village wharf',entry:3,exit:0,initial:2},
-    {name:'The last evening passage',entry:0,exit:4,initial:3}
-  ];
-  let level=0,water,boat,gate,steps;
-  function draw(){
-    const p=passages[level],surface=n=>285-38*n;
-    ctx.fillStyle='#b8d8d7';ctx.fillRect(0,0,680,400);
-    ctx.fillStyle='#edcb83';ctx.beginPath();ctx.arc(565,70,34,0,7);ctx.fill();
-    ctx.fillStyle='#6b978b';ctx.beginPath();ctx.moveTo(0,165);[[110,90],[290,160],[465,92],[590,137],[680,104],[680,290],[0,290]].forEach(([x,y])=>ctx.lineTo(x,y));ctx.fill();
-    for(const [x,n,w] of [[0,p.entry,203],[203,water,274],[477,p.exit,203]]){
-      const y=surface(n);ctx.fillStyle='#528e91';ctx.fillRect(x,y,w,400-y);ctx.fillStyle='#bfe6d8';ctx.fillRect(x,y,w,5);
-      ctx.fillStyle='#81b4b2';for(let k=0;k<3;k++)ctx.fillRect(x+20+35*k,y+22+12*k,24,2);
+import {passages, dailyPassage, par, initialState, allowed, advance, target} from './locks.mjs';
+import {river} from './river.mjs';
+
+const $=id=>document.getElementById(id);
+const draw=river($('board'));
+const totalPar=passages.reduce((sum,p)=>sum+par(p),0);
+const modes={classic:{index:0,scores:[]},daily:{index:0,puzzle:dailyPassage()}};
+const actions=['fill','drain','gate','move'];
+let route=modes.classic;
+
+function bestScore(isDaily,p,score) {
+  const key='rideau-'+(isDaily?'daily':'three');
+  let best;
+  try {
+    const record=JSON.parse(localStorage.getItem(key)||'null');
+    if(record && record.date===(p.key||'') && Number.isSafeInteger(record.moves))best=record.moves;
+    if(score && (!best||score<best)){
+      best=score;
+      localStorage.setItem(key,JSON.stringify({date:p.key||'',moves:score}));
     }
-    [[201,'entry'],[476,'exit']].forEach(([x,name])=>{
-      const open=gate===name;ctx.fillStyle='#675741';ctx.fillRect(x-6,open?322:115,12,open?51:258);
-      ctx.fillStyle='#f1d9a5';ctx.fillRect(x-9,open?319:111,18,6);
-    });
-    const x=[95,335,566][boat],y=surface([p.entry,water,p.exit][boat]);
-    ctx.fillStyle='#934333';ctx.beginPath();ctx.moveTo(x-47,y-5);ctx.lineTo(x+49,y-5);ctx.lineTo(x+32,y+12);ctx.lineTo(x-32,y+12);ctx.fill();
-    ctx.fillStyle='#f9e7b7';ctx.fillRect(x-16,y-26,32,21);ctx.fillStyle='#244e57';ctx.fillRect(x-9,y-22,16,10);
-    ctx.fillStyle='#173f48';ctx.fillRect(0,365,680,35);ctx.fillStyle='#ffefcf';ctx.textAlign='center';ctx.font='bold 17px system-ui';
-    ['Entry','Chamber','Exit'].forEach((s,i)=>ctx.fillText(s,[95,335,566][i],389));
+  }catch{/* Saving is optional. */}
+  return best;
+}
+
+function render(reset=false) {
+  const keyboard=document.activeElement?.matches('.panel button:focus-visible');
+  const daily=route===modes.daily;
+  const {p,s,index,history}=route;
+  const {water,boat,gate,steps}=s,which=target(s);
+  const done=boat===2,match=water===p[which];
+  const targetMoves=par(p),final=daily||index===2;
+  const total=(daily?0:route.scores.slice(0,index).reduce((sum,x)=>sum+x,0))+steps;
+  const goal=daily?targetMoves:totalPar;
+  const best=bestScore(daily,p,final&&done?total:null);
+  $('best').textContent=best?'Best '+best+' moves':'Aim for '+goal+' moves';
+  $('route').textContent=daily?'Daily · '+p.key+' UTC':'Passage '+(index+1)+' of 3';
+  $('progress').textContent=daily?'Range 0–4 · No overflow':'Trip · '+total+' moves';
+  $('stage').textContent=p.name;
+  $('moves').textContent=steps+(steps===1?' move':' moves')+' · Target '+targetMoves+' · '+['At entry','Inside','At exit'][boat];
+  $('entry').textContent=p.entry;$('chamber').textContent=water;$('exit').textContent=p.exit;
+  for(const id of ['entry','exit'])$(id).parentElement.classList.toggle('goal',which===id);
+  $('fill').textContent='↑ Fill +'+p.fill;
+  $('drain').textContent='↓ Drain −'+p.drain;
+  $('gate').textContent=gate?'Close '+gate+' gate':'Open '+which+' gate';
+  for(const id of actions){
+    $(id).disabled=!allowed(p,s,id);
+    $(id).classList.toggle('ready', !done && (gate===which ? id==='move' : (gate||match) ? id==='gate' : id==='fill'||id==='drain'));
   }
-  function render(note){
-    const p=passages[level],done=boat===2,which=boat===0?'entry':'exit',match=water===p[which];
-    $('stage').textContent=(level+1)+'/3 · '+p.name;
-    $('moves').textContent=steps+' moves · Boat '+['at entry','in chamber','at exit'][boat];
-    $('levels').textContent='Entry '+p.entry+' · Chamber '+water+' · Exit '+p.exit;
-    $('gate').textContent=gate?'Close '+gate+' gate':'Open '+which+' gate';
-    $('fill').disabled=done||!!gate||water===4;$('drain').disabled=done||!!gate||water===0;
-    $('gate').disabled=done||(!gate&&!match);
-    $('move').disabled=done||gate!==which;
-    $('next').hidden=!done;$('next').textContent=level===2?'Play all passages again':'Next passage';
-    $('message').textContent=note||(gate?(gate===which?'Gate open. Move the boat through.':'Close the gate behind the boat.'):match?'The water is level. Open the '+which+' gate.':'Match the chamber to level '+p[which]+' to open the '+which+' gate.');
-    draw();
+  $('undo').disabled=!history.length;
+  $('next').hidden=!done;
+  const share=$('shareResult');
+  share.hidden=!done||!final;
+  if(!share.hidden){
+    const label=daily?'Daily lock '+p.key:'Three locks';
+    const result='Rideau Lockmaster · '+label+' in '+total+' moves. https://funapps.ca/play/rideau-lockmaster/'+(daily?'?mode=daily':'');
+    share.textContent='Copy score';
+    share.onclick=async()=>{
+      try{await navigator.clipboard.writeText(result);share.textContent='Copied!';}
+      catch{window.prompt('Copy your result',result);}
+    };
   }
-  function restart(){water=passages[level].initial;boat=0;gate=null;steps=0;render();}
-  $('fill').onclick=()=>{water++;steps++;render();};$('drain').onclick=()=>{water--;steps++;render();};
-  $('gate').onclick=()=>{gate=gate?null:(boat===0?'entry':'exit');steps++;render();};
-  $('move').onclick=()=>{boat++;steps++;const p=passages[level],best=5+Math.abs(p.initial-p.entry)+Math.abs(p.entry-p.exit);render(boat===2?'Passage complete in '+steps+' moves. Shortest route: '+best+'.':'');};
-  $('reset').onclick=restart;$('next').onclick=()=>{level=(level+1)%passages.length;restart();};restart();
-})();
+  $('next').textContent=daily?'Try again':final?'Replay all three':'Next passage →';
+  let note;
+  if(done){
+    note=final?(total===goal?'Perfect run! '+total+' moves.':'Trip complete in '+total+' moves. Target '+goal+'.')
+      :(steps===targetMoves?'Perfect passage! ':'Through the lock! ')+steps+' moves.';
+  }else if(gate){
+    note=gate===which?'Gate open. Move the boat '+(boat?'to the exit.':'inside.'):'Close the entry gate behind the boat.';
+  }else if(match){
+    note='Water level '+water+' matches. Open the '+which+' gate.';
+  }else{
+    note='Match the '+which+'. Get the chamber from '+water+' to '+p[which]+'.';
+  }
+  $('message').textContent=note;
+  draw(p,s,daily?1:index,reset);
+  if(keyboard){
+    const focus=done?$('next'):document.querySelector('.actions .ready:enabled');
+    if(focus)focus.focus({preventScroll:true});
+  }
+}
+
+function restart() {
+  route.p=route.puzzle||passages[route.index];
+  route.s=initialState(route.p);route.history=[];
+  render(true);
+}
+function select(mode){
+  if(mode==='daily'){
+    const p=dailyPassage();
+    if(modes.daily.puzzle.key!==p.key)modes.daily={index:0,puzzle:p};
+  }
+  route=modes[mode];
+  for(const key of Object.keys(modes))$(key).setAttribute('aria-pressed',String(key===mode));
+  if(route.s)render(true);else restart();
+}
+function act(id){
+  const next=advance(route.p,route.s,id);
+  if(next===route.s)return;
+  route.history.push(route.s);
+  route.s=next;render();
+}
+function undo(){
+  if(route.history.length){route.s=route.history.pop();render();}
+}
+
+$('classic').onclick=()=>select('classic');
+$('daily').onclick=()=>select('daily');
+$('undo').onclick=undo;$('reset').onclick=restart;
+$('next').onclick=()=>{
+  if(route===modes.daily){route.puzzle=dailyPassage();}
+  else{
+    route.scores[route.index]=route.s.steps;
+    route.index=(route.index+1)%passages.length;
+    if(!route.index)route.scores=[];
+  }
+  restart();
+};
+for(const id of actions)$(id).onclick=()=>act(id);
+window.addEventListener('keydown',event=>{
+  if(event.ctrlKey||event.metaKey||event.altKey||event.target.closest('summary,details,a'))return;
+  const id={arrowup:'fill',arrowdown:'drain',g:'gate',m:'move',z:'undo'}[event.key.toLowerCase()];
+  if(!id)return;
+  event.preventDefault();
+  if(!event.repeat){if(id==='undo')undo();else act(id);}
+});
+select(new URLSearchParams(location.search).get('mode')==='daily'?'daily':'classic');

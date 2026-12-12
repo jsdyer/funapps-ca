@@ -33,7 +33,7 @@
     <main id="hl-game" data-state="idle" data-lit="off" data-steady="false">
       <header class="game-intro">
         <h1>Harbour <em>Lights</em></h1>
-        <p>Echo a Canadian light or name the station.</p>
+        <p>Play the rhythms of eight Canadian lights.</p>
       </header>
 
       <div class="mode-strip">
@@ -48,6 +48,10 @@
         <figure class="watch">
           <div class="seascape" aria-hidden="true">
             <div class="lamp"></div>
+          </div>
+          <div class="dial" id="hl-dial" hidden>
+            <div class="trace" id="hl-pattern"></div>
+            <i id="hl-needle" aria-hidden="true"></i>
           </div>
           <figcaption class="watch-caption">
             <span class="light-state"><i class="state-dot" aria-hidden="true"></i><span id="hl-flash">Light off</span></span>
@@ -66,10 +70,18 @@
                 <span class="action-words">Hold to light</span><kbd aria-hidden="true">Space</kbd>
               </button>
               <button class="next-button" id="hl-next" type="button" hidden>Next signal</button>
+              <button class="watch-button" id="hl-retry" type="button" hidden>Replay these lights</button>
+              <button id="hl-share" type="button" hidden>Copy challenge</button>
+              <span role="status" id="hl-copied"></span>
+              <textarea id="hl-manual" aria-label="Copy this challenge" readonly hidden rows="3"></textarea>
             </div>
             <div id="hl-choices" class="choices" role="group" aria-label="Choose the station you saw" hidden></div>
           </div>
           <div class="preferences">
+          <label class="option" for="hl-guide" id="hl-guide-label">
+            <input id="hl-guide" type="checkbox" checked>
+            <span>Timing guide</span>
+          </label>
           <label class="option" for="hl-steady">
             <input id="hl-steady" type="checkbox">
             <span>Steady light</span>
@@ -116,7 +128,7 @@
         </details>
         <details>
           <summary>How to play</summary>
-          <p>Watch one signal cycle. When it’s your turn, hold the key down while the lamp would be lit and release it for the gaps. Use touch, a mouse or the space bar. Steady light keeps the lamp still while the text cues change. Cue tone plays a synthesized sound during each flash. Your final release ends the attempt. Each round reveals the source timings.</p><p>In Daily lookout, watch the colour, count the flashes and notice their spacing. Choose the station whose published signal matches. You can replay before choosing. Everyone gets the same three stations for each UTC date. Open the keeper’s log to practise individual lights.</p>
+          <p>Watch one signal cycle. The coloured bars show the flashes. Follow the white marker across the bars on your turn, or switch off Timing guide to play from memory. When it’s your turn, hold the key down while the lamp would be lit and release it for the gaps. Use touch, a mouse or the space bar. Steady light keeps the lamp still while the text cues change. Cue tone plays a synthesized sound during each flash. Your final release ends the attempt. Each round reveals the source timings. After three lights, copy your challenge to give a friend the same three stations.</p><p>In Daily lookout, watch the colour, count the flashes and notice their spacing. Choose the station whose published signal matches. You can replay before choosing. Everyone gets the same three stations for each UTC date. Open the keeper’s log to practise individual lights.</p>
         </details>
         </div>
       </footer>

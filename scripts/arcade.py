@@ -101,6 +101,10 @@ def bar(game=None, guide=None):
                  '<button type="button" data-focus-game aria-label="Hide game bar" title="Hide game bar" hidden>'
                  '<svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.5" aria-hidden="true">'
                  '<path d="M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15"/></svg></button>')
+        reading = ''.join(f'<p><a href="{escape(url)}" target="_top">{escape(title)}</a></p>'
+                          for url, title in guide.get("reading", []))
+        if reading:
+            reading = '<h3>Behind the game</h3>' + reading
         controls = ''.join(f'<li>{escape(line)}</li>' for line in game.get('controls', []))
         panel = f'''<dialog class="fa-modal" id="fa-tips" aria-labelledby="fa-tips-title">
 <div class="fa-top"><h2 id="fa-tips-title">{escape(game["name"])}</h2><button type="button" class="fa-close" aria-label="Close tips">×</button></div>
@@ -108,7 +112,7 @@ def bar(game=None, guide=None):
 <h3>How to play</h3><ul>{controls}</ul>
 <h3>{escape(guide["heading"])}</h3><p>{escape(guide["strategy"])}</p>
 <h3>Try this round</h3><p>{escape(guide["challenge"])}</p>
-<a href="/games/{slug}/" target="_top">Full guide &amp; related games</a></div></dialog>'''
+<a href="/games/{slug}/" target="_top">Full guide &amp; related games</a>{reading}</div></dialog>'''
     return f'''<div class="fa-bar" data-embed-hide>
 <nav aria-label="Arcade navigation"><a class="fa-home" href="/" target="_top" aria-label="FunApps home">
 <img src="/arcade/maple.svg" width="29" height="29" alt=""><span>funapps<b>.ca</b></span></a>

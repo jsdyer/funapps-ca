@@ -37,3 +37,6 @@ details{margin-top:20px;border-top:1px solid #b2bfbb;padding-top:16px}
 summary{cursor:pointer;font-weight:700}
 @media(max-width:920px){.work{grid-template-columns:1fr}main{margin-top:26px}section{padding:14px}section li{gap:6px}li button{min-width:36px}section li img{width:54px}}
 @media(max-width:530px){#lineup li{flex-wrap:wrap}section li span{width:100%;justify-content:flex-end}#lineup button{min-width:56px}header a:first-child{font-size:19px}header a{font-size:14px}}
+#bulletin {margin: 1.5rem 0; padding: 1rem 1.25rem; background: #fce8b8; border-left: 5px solid #a63824; border-radius: 6px}
+#bulletin summary {cursor: pointer; font-weight: 650}
+#bulletin p {max-width: 76ch}

@@ -257,3 +257,13 @@ The hub publishes [/privacy/](https://funapps.ca/privacy/) and [/contact/](https
 * Once the message and assigned unit are ready, set `ADSENSE_ARTICLE_SLOT` to the unit’s 10-digit slot and `ADSENSE_CMP` to `google-privacy-messaging`, then rebuild. Test grant, refusal, and reopening privacy choices against the real published account message. The Google library is loaded on that article to deliver the account's privacy message. Keep both settings unset for verification-only mode.
 
 [Google site verification](https://support.google.com/adsense/answer/7584263) · [Google Privacy & messaging](https://developers.google.com/funding-choices/fc-api-docs) · [Game page ad placements](https://support.google.com/adsense/answer/2768340)
+
+### The Harbour Bulletin release calendar
+
+The nightly job in `.github/workflows/bulletin.yml` runs at 04:17 UTC. It checks the current date in Halifax and advances `articles/released-through.txt` only when a dated entry in `articles/schedule.json` is due. GitHub commits the one-line marker after a successful build. Netlify publishes from main. A delayed run catches up on all due editions without republishing the same day. Once the calendar is empty, runs leave the repository alone.
+
+Add reviewed stories as JSON in `articles/queue/`. Match an existing game slug, choose a unique article slug, and give readers a factual account, source links, a question, its answer and a challenge they can play. Append each slug and its publication date to the calendar in order. The repository contains future copy, so keep private material out of it. Only released stories get public pages, links, RSS items and sitemap entries.
+
+Check the release count on /admin/#bulletin. If the job misses an edition, check the workflow log for write access to main and run the workflow manually. If the marker has advanced but a deploy failed, retry that Netlify deploy. Run `python3 -m unittest test_bulletin` to test releases in temporary output folders without changing production. The initial series starts December 12, 2026 and ends February 8, 2027.
+
+The selected games at /press/ have actual gameplay captures in `art/gameplay/`. Update the 1280 × 800 JPEGs after a visual overhaul. The build includes them and the corresponding posters as separate folders in the press kit.

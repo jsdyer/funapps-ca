@@ -19,8 +19,19 @@
   $('validate').onclick = () => {
     reset();
     const input = $('snippet').value.trim();
-    const source = input.match(/\ssrc\s*=\s*["']([^"']+)["']/i)?.[1];
-    const id = (uuid.test(input) ? input : input.match(/\sdata-website-id\s*=\s*["']([^"']+)["']/i)?.[1] || '').toLowerCase();
+    let config;
+    if (input.startsWith('{')) {
+      try {
+        config = JSON.parse(input);
+        if (Object.keys(config).sort().join(',') !== 'scriptUrl,websiteId' ||
+            typeof config.websiteId !== 'string' || config.scriptUrl !== cloud) throw Error();
+      } catch {
+        $('result').textContent = 'Use only scriptUrl and websiteId from the public Umami configuration.';
+        return;
+      }
+    }
+    const source = config?.scriptUrl || input.match(/\ssrc\s*=\s*["']([^"']+)["']/i)?.[1];
+    const id = config ? config.websiteId.toLowerCase() : (uuid.test(input) ? input : input.match(/\sdata-website-id\s*=\s*["']([^"']+)["']/i)?.[1] || '').toLowerCase();
     if ((!uuid.test(input) && source !== cloud) || !uuid.test(id) || !/[1-9a-f]/.test(id)) {
       $('result').textContent = 'Paste the Umami Cloud script for FunApps or just its public website ID, including the hyphens.';
       return;

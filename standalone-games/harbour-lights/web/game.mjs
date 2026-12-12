@@ -1,10 +1,12 @@
 import {lights} from './signals.mjs';
-import {chooseWatch, sampleCycle, scoreSignal} from './rhythm.mjs';
+import {chooseWatch, sampleCycle, scoreSignal, sharedDeck} from './rhythm.mjs';
 import {characteristic, dailyWatch, fieldNotes, keeperBook, keeperPrefix, lookoutChoices} from './keeper.mjs';
 
 const el = id => document.getElementById('hl-' + id);
 const game = el('game'), key = el('key'), watch = el('watch'), next = el('next');
-const steady = el('steady'), sound = el('sound');
+const steady = el('steady'), sound = el('sound'), guide = el('guide');
+const dial = el('dial'), needle = el('needle');
+const instrument = game.querySelector('.instrument');
 const colour = {Red: '#ff8e83', Green: '#9fe8ae', White: '#ffefc2', Yellow: '#ffcc72'};
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const seconds = value => Number(value.toFixed(2)) + ' s';
@@ -28,12 +30,32 @@ function phase(to, title, prompt) {
   setText('phase', title);
   setText('prompt', prompt);
   key.disabled = state !== 'ready' && state !== 'record';
-  key.hidden = mode === 'lookout';
+  key.hidden = mode === 'lookout' || state === 'result' || state === 'complete';
+  el('guide-label').hidden = mode === 'lookout';
+  el('retry').hidden = state !== 'complete' || mode === 'lookout';
+  el('share').hidden = state !== 'complete';
+  el('manual').hidden = true;
+  setText('copied', '');
+  showGuide();
   el('choices').hidden = state !== 'identify';
   watch.hidden = state === 'complete' || (mode === 'lookout' && state === 'result');
   next.hidden = state !== 'result' && state !== 'complete';
 }
 
+// On your turn, the cursor follows the same full cycle as the demonstration.
+// The station colour and pulse count remain hidden in the daily guessing mode.
+function showGuide() {
+  dial.hidden = !guide.checked || mode !== 'echo' || !['watch', 'ready', 'record'].includes(state);
+  if (!dial.hidden && state !== 'record') trackTime(0);
+}
+function trackTime(elapsed) {
+  if (!dial.hidden && !steady.checked)
+    needle.style.left = Math.max(0, Math.min(100, 100 * elapsed / light.period)) + '%';
+}
+function flashCount() {
+  const count = light.durations.length / 2;
+  return count === 1 ? 'one flash' : count + ' flashes';
+}
 function cue(lit) {
   if (!volume || !audio || audio.state !== 'running') return;
   const now = audio.currentTime;
@@ -91,24 +113,28 @@ function setRound(message) {
   setText('round', deck.length === 1 ? 'Station practice' : prefix + 'Round ' + (round + 1) + ' of ' + deck.length);
   setText('time', seconds(light.period) + ' cycle');
   setText('watch', 'Watch signal');
+  el('pattern').replaceChildren();
+  if (mode === 'echo') strip(el('pattern'), light.durations, light.period);
   if (mode === 'lookout') {
     buildChoices();
     phase('idle', 'Which station?', message || 'Watch the colour and flash spacing, then choose the matching station.');
   } else {
-    phase('idle', deck.length === 1 ? light.name : 'On watch', message || 'Watch one cycle, then hold the signal key to repeat each flash.');
+    phase('idle', deck.length === 1 ? light.name : 'On watch', message ||
+      'Watch ' + flashCount() + '. Then hold the key for each flash and let go for each gap.');
   }
 }
 
-function newWatch(selectedMode = 'echo', station = null) {
+function newWatch(selectedMode = 'echo', station = null, challenge = null) {
   mode = selectedMode;
   day = new Date().toISOString().slice(0, 10);
   el('echo').setAttribute('aria-pressed', String(mode === 'echo'));
   el('lookout').setAttribute('aria-pressed', String(mode === 'lookout'));
-  if (station) deck = [station];
+  if (challenge) deck = challenge;
+  else if (station) deck = [station];
   else deck = mode === 'lookout' ? dailyWatch(lights, day) : chooseWatch(lights);
   scores = [];
   round = 0;
-  setRound();
+  setRound(challenge ? 'Challenge watch · Echo the same three lights. Hold the key for each flash.' : undefined);
 }
 
 function ready() {
@@ -120,8 +146,8 @@ function ready() {
     if (document.activeElement === watch) el('choices').querySelector('button').focus({preventScroll:true});
     return;
   }
-  phase('ready', 'Your turn', 'Hold for each flash and release for the dark gaps. Finish on the last release.');
-  setText('time', 'First press starts your clock');
+  phase('ready', 'Your turn', 'Repeat ' + flashCount() + '. Hold for light and release for dark. The last release ends your turn.');
+  setText('time', 'Press to start');
   setText('watch', 'Watch again');
   if (document.activeElement === watch) key.focus({preventScroll: true});
 }
@@ -132,6 +158,7 @@ function playback(now) {
   if (elapsed >= 0) {
     const sample = sampleCycle(light.durations, elapsed);
     setText('phase', 'Watch the light');
+    trackTime(elapsed);
     setText('time', elapsed.toFixed(1) + ' / ' + seconds(light.period));
     showLamp(sample.lit);
   }
@@ -146,7 +173,13 @@ function watchSignal() {
   if (sound.checked) enableAudio();
   // A short lead-in lets the player get their eyes off the button.
   started = performance.now() + 650;
-  phase('watch', 'Stand by', 'Watch how long the light stays on and the dark gaps between flashes.');
+  phase('watch', 'Stand by', mode === 'lookout' ?
+    'Notice the colour, count the flashes and watch the timer.' :
+    'Watch ' + flashCount() + '. Remember how long the light stays on and the gaps in between.');
+  // A watch started from the log or a short viewport must include the lamp.
+  const bounds = instrument.getBoundingClientRect();
+  if (bounds.top < 0 || bounds.bottom > innerHeight)
+    instrument.scrollIntoView({block:'start', behavior:'instant'});
   setText('time', 'Starting…');
   setText('watch', 'Replay signal');
   frame = requestAnimationFrame(playback);
@@ -185,6 +218,7 @@ function timingFeedback(result) {
 
 function finish(timedOut = false) {
   const focusNext = document.activeElement === key;
+  const previous = keeper.read(light.id).best;
   clearTiming();
   roundResult = scoreSignal(light.durations, pulses);
   const actualLength = roundResult.actual.reduce((sum,v) => sum + v,0);
@@ -197,8 +231,11 @@ function finish(timedOut = false) {
   keeper.save(light.id, {score: roundResult.score});
   updateLog();
   showRecord();
-  phase('result', 'Signal returned', (timedOut ? 'Time expired. ' : '') +
-    light.name + ' · ' + roundResult.score + '% timing match. Scoring ends on your final release.');
+  const rating = roundResult.score === 100 ? 'Perfect echo!' :
+    previous !== null && roundResult.score > previous ? 'New best!' : 'Signal returned';
+  phase('result', rating, (timedOut ? 'Time expired. ' : '') +
+    light.name + ' · ' + roundResult.score + '% match. ' + (roundResult.score === 100 ?
+      'Every flash and gap was on time.' : timingFeedback(roundResult)));
   setText('time', seconds(light.period) + ' listed cycle');
   setText('watch', 'Try this signal again');
   if (focusNext) next.focus({preventScroll: true});
@@ -301,7 +338,8 @@ function recordClock(now) {
     finish(true);
     return;
   }
-  setText('time', elapsed.toFixed(1) + ' s on your clock');
+  trackTime(elapsed);
+  setText('time', 'Flash ' + (pulses.length + 1) + '/' + light.durations.length/2 + ' · ' + elapsed.toFixed(1) + ' s');
   frame = requestAnimationFrame(recordClock);
 }
 
@@ -311,7 +349,8 @@ function down(owner) {
   if (state === 'ready') {
     started = now;
     pulses = [];
-    phase('record','Sending your signal','Hold to light the lamp. Release for the gaps.');
+    phase('record','Your turn','Repeat ' + flashCount() + '. Hold for light and release for dark. The last release ends your turn.');
+    trackTime(0);
     frame = requestAnimationFrame(recordClock);
   }
   inputOwner = owner;
@@ -335,10 +374,21 @@ function interrupt() {
     setRound('Signal paused. Watch it again when you are ready.');
 }
 
+// A touch release can replace the signal key with Next before the browser
+// dispatches its synthetic click. Only activate Next on a fresh gesture.
+let holdingPointer = false;
+document.addEventListener('pointerdown', () => { holdingPointer = false; }, true);
+document.addEventListener('click', event => {
+  if (!holdingPointer || !event.detail) return;
+  holdingPointer = false;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+}, true);
 key.addEventListener('pointerdown',event => {
   if (event.button !== 0 || !event.isPrimary || inputOwner !== null) return;
   event.preventDefault();
   key.focus({preventScroll:true});
+  holdingPointer = true;
   key.setPointerCapture(event.pointerId);
   down(event.pointerId);
 });
@@ -348,7 +398,7 @@ for (const name of ['lostpointercapture','pointercancel'])
 
 function keyName(event) {
   if (event.code === 'Space' || event.key === ' ') return 'space';
-  if (event.key === 'Enter' && event.target === key) return 'enter';
+  if (event.key === 'Enter' && (event.target === key || inputOwner === 'enter')) return 'enter';
   return '';
 }
 document.addEventListener('keydown',event => {
@@ -365,7 +415,7 @@ document.addEventListener('keyup',event => {
 });
 // Voice/switch input can activate this button twice to begin and end a hold.
 key.addEventListener('click',event => {
-  if (event.detail !== 0) return;
+  if (event.detail !== 0 || inputOwner && inputOwner !== 'assist') return;
   if (inputOwner === 'assist') up('assist'); else down('assist');
 });
 watch.addEventListener('click',watchSignal);
@@ -383,14 +433,42 @@ next.addEventListener('click',() => {
       phase('complete', 'Lookout complete', sum + ' of ' + deck.length + ' identified for ' + day + ' UTC. A new watch arrives tomorrow.');
       setText('time', sum + '/' + deck.length + ' identified');
       setText('next', 'Replay daily lookout');
+      setText('share', 'Copy daily result');
     } else {
       const average = Math.round(sum / scores.length);
       phase('complete','Watch complete','Three-light average: ' + average + '%. Your rounds: ' + scores.map(s => s+'%').join(' · ') + '.');
       setText('time',deck.length + ' lights returned');
-      setText('next','Play again');
+      setText('next','New lights');
+      setText('share', 'Copy challenge');
     }
   }
 });
+el('retry').addEventListener('click', () => {
+  newWatch('echo', null, deck);
+  watch.focus({preventScroll:true});
+});
+el('share').addEventListener('click', async () => {
+  if (state !== 'complete') return;
+  const current = scores;
+  const total = scores.reduce((a,b) => a+b,0);
+  const link = 'https://funapps.ca/play/harbour-lights/';
+  const text = mode === 'lookout'
+    ? 'Harbour Lights · Daily lookout · ' + day + ' UTC · ' + total + '/3 stations identified. ' + link + '#lookout'
+    : 'Harbour Lights · I matched ' + Math.round(total / scores.length) + '% of the timing. Try my three Canadian lights! ' +
+      link + '#watch=' + deck.map(l => l.id).join(',');
+  try {
+    await navigator.clipboard.writeText(text);
+    if (scores === current) setText('copied', mode === 'lookout' ? 'Daily result copied.' : 'Challenge copied.');
+  } catch {
+    if (scores !== current) return;
+    const manual = el('manual');
+    manual.value = text;
+    manual.hidden = false;
+    manual.focus();
+    manual.select();
+  }
+});
+guide.addEventListener('change', showGuide);
 steady.checked = reducedMotion.matches;
 function updateSteady() { game.dataset.steady = String(steady.checked); }
 steady.addEventListener('change',updateSteady);
@@ -400,6 +478,10 @@ if (sound) {
   sound.addEventListener('change',enableAudio);
 }
 window.addEventListener('blur',interrupt);
+// A search/tips dialog can steal the key-up event while the lamp is on.
+document.addEventListener('focusin', event => {
+  if (event.target.closest('dialog[open]')) interrupt();
+});
 window.addEventListener('pagehide',interrupt);
 document.addEventListener('visibilitychange',() => { if (document.hidden) interrupt(); });
 
@@ -412,4 +494,5 @@ window.addEventListener('storage', event => {
 
 updateSteady();
 createLog();
-newWatch();
+const challenge = sharedDeck(lights, new URLSearchParams(location.hash.slice(1)).get('watch'));
+newWatch(location.hash === '#lookout' ? 'lookout' : 'echo', null, challenge);

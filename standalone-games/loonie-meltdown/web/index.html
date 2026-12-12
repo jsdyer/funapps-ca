@@ -67,6 +67,38 @@
   .perk .key{margin-left:auto;font-size:12px;color:#8f7f72;font-weight:900;border:2px solid #5a4a40;border-radius:7px;padding:1px 7px}
   @keyframes pop{from{opacity:0;transform:translateY(14px) scale(.96)}}
   .owned{font-size:22px;letter-spacing:4px;min-height:8px;margin:-2px 0 12px}
+  /* Short viewports still need a reachable daily shift, perk picker and retry. */
+  .overlay {overflow-y:auto;align-items:safe center}
+  .overlay.hidden {visibility:hidden}
+  @media (prefers-reduced-motion:reduce){.btn,.perk{animation:none}}
+  @media (max-height:610px) {
+    .overlay {padding:8px}
+    .card {padding:14px}
+    .kicker,.foot {display:none}
+    h1,h2 {font-size:38px}
+    .sub {margin:6px 0 10px;font-size:15px}
+    .how {gap:5px;margin-bottom:10px}
+    .how img {width:26px;height:26px}
+    .how li {font-size:14px;padding:4px 8px}
+    .btn,.btn.gold {font-size:20px;padding:8px 16px;min-height:44px;animation:none}
+    .stat b {font-size:20px}
+  }
+  @media (max-height:420px) and (min-width:505px) {
+    #title .card,#over .card {width:660px;display:grid;grid-template-columns:1fr 1.25fr;gap:6px 16px;align-items:center;padding:10px}
+    #title .how {grid-column:2;grid-row:1/4;margin:0}
+    #title h1,#title .sub,#playBtn {grid-column:1}
+    #title .row {margin:6px 0!important}
+    #title .dailyNote {grid-column:1/-1;margin:0}
+    #over .stats {grid-column:2;grid-row:1/4;margin:0}
+    #over .owned,#over .quote {display:none}
+    #over .best,#over .msg {font-size:14px;margin:0}
+    #over .btn.small {font-size:15px;padding:7px}
+    #over .row {margin:0!important}
+    #title .keys {margin:0;grid-column:2;grid-row:4;align-self:center}
+    #title .dailyNote {grid-row:5}
+    #title .btn.gold {font-size:16px;padding-inline:9px}
+    #title .sub {margin:0}
+  }
 </style>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64">
 <link rel="icon" href="favicon.png" type="image/png" sizes="96x96">
@@ -807,6 +839,10 @@ function toVirtual(cx){return cx/S-OX;}
 cvs.addEventListener('pointerdown',e=>{if(state==='play'){usingKeys=false;cart.tx=toVirtual(e.clientX);}});
 window.addEventListener('pointermove',e=>{if(state==='play'&&(e.pointerType==='mouse'||e.buttons||e.pointerType==='touch')){usingKeys=false;cart.tx=toVirtual(e.clientX);}});
 window.addEventListener('keydown',e=>{
+  // Let focused controls activate natively. The global start shortcut used
+  // to launch a regular shift even when the player selected Daily Shift.
+  if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey)return;
+  if((e.key===' '||e.key==='Enter')&&e.target.closest?.('button,a,input,select,textarea,[contenteditable]'))return;
   if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A'){keyL=true;usingKeys=true;e.preventDefault();}
   if(e.key==='ArrowRight'||e.key==='d'||e.key==='D'){keyR=true;usingKeys=true;e.preventDefault();}
   if((e.key===' '||e.key==='Enter')&&(state==='title'||state==='over')){e.preventDefault();startGame(state==='over'?daily:false);}

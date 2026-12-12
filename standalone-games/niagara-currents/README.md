@@ -8,7 +8,8 @@ The default page is now a **live water-gate arcade game**. The Niagara waterfall
 - The glow moves gently at first, then a little farther and faster. Each filled basin advances immediately. Fill all three to win; otherwise the timer produces a score and immediate replay.
 - The scene continues behind the start panel, with no compulsory tutorial, forms or codebook. Optional **Channel puzzles** opens the original six puzzles at `?mode=planner`.
 - Pause/Resume and Restart stay visible. Blur and tab hiding pause a running round; returning never resumes it silently. Large frame gaps are capped and motion uses elapsed time.
-- The attract demonstration respects reduced-motion preference. The action round retains essential motion. No audio is used. Storage is optional and limited to a local best score.
+- The attract demonstration respects reduced-motion preference. The action round retains essential motion. No audio is used. Storage is optional and limited to a local best score per course.
+- Choose the faster Rapids course from the results or open `?course=rapids`. Completion medals reflect the percentage of water caught, with silver starting at 75% and gold at 90%. **Copy** copies the score and a link to the matching course.
 
 Quick mode uses `src/Quick.tsx`, `src/quick-engine.ts` and `src/quick.css`. `src/main.tsx` selects and lazy-loads the appropriate mode; `src/Planner.tsx` retains the original game. All assets remain bundled locally.
 
@@ -21,7 +22,7 @@ Quick mode uses `src/Quick.tsx`, `src/quick-engine.ts` and `src/quick.css`. `src
 5. Pause or switch tabs. The clock and gate freeze; explicit resume retains progress. Restart resets all basins, time, score and movement.
 6. Open **Channel puzzles**, complete the classic first chart using the walkthrough below, and return with **Quick play**.
 
-The suite has **14 tests**: eight original puzzle tests and six arcade tests covering an entire three-stage win, demo/restart, water conservation, time expiry, pause/resume, input bounds and frame-gap protection. Type checking and production builds pass. Live browser QA is performed by the publishing agent.
+The suite has **22 tests** including eight original puzzle tests and 14 arcade tests covering keyboard wins on both courses at 20, 60 and 120 Hz, frame-accurate timeouts, an entire three-stage win, demo/restart, water conservation, time expiry, pause/resume, input bounds and frame-gap protection. Type checking and production builds pass. Live browser QA is performed by the publishing agent.
 
 ## Optional channel puzzles
 

@@ -108,3 +108,19 @@ body:has(#poster-dialog[open]){overflow:hidden}
 .story-print{display:block;width:100%;height:auto;border-radius:8px}
 .detail-footer a{text-underline-offset:3px}
 .detail-footer span{overflow-wrap:anywhere}
+
+.press-kit {font: 400 1.12rem/1.55 Outfit, Arial, sans-serif; color: #153549}
+.press-kit h1, .press-kit h2 {font: 740 clamp(2.6rem,5vw,4.6rem)/1.04 Fraunces,Georgia,serif; letter-spacing: -.045em; margin: .5rem 0 1rem; text-wrap: balance}
+.press-kit h2 {font-size: clamp(2rem,3vw,2.8rem)}
+.press-kit header {max-width: 70ch; margin: 1rem 0 2rem}
+.press-kit :is(nav,.press-links) {display: flex; align-items: center; flex-wrap: wrap; gap: .6rem 1.2rem; font-size: 1rem}
+.press-kit .fine {font-size: .96rem}
+.press-kit .eyebrow {font-weight: 750; color: #943f28; letter-spacing: .1em; text-transform: uppercase; font-size: .82rem}
+.press-kit nav {border-block: 3px double #71888a; padding-block: 1rem}
+.press-kit a:not(.button) {text-decoration: underline; text-underline-offset: 4px; font-weight: 600}
+.press-kit section {display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(1rem,4vw,3.4rem); align-items: center; padding: clamp(2rem,4vw,3rem) 0; border-bottom: 1px solid #849594; scroll-margin-top: 4rem}
+.press-kit img {display: block; width: 100%; height: auto; border-radius: .6rem; border: 1px solid #173944}
+.press-kit section p {margin: 0 0 1rem}
+.press-kit .button {font-size: 1rem; padding: .85rem 1.15rem}
+@media(max-width: 820px) {.press-kit section {grid-template-columns: 1fr}}
+.press-kit nav a {display: inline-flex; align-items: center; min-height: 40px; font-size: 1rem}

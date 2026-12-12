@@ -4,7 +4,7 @@
 import html
 import os
 from uuid import UUID
-from scripts import arcade, bulletin, lifestyle, publisher, scenes, search_inventory, three_shared
+from scripts import arcade, bulletin, lifestyle, press, publisher, scenes, search_inventory, three_shared
 from scripts.game_favicons import apply_favicons
 from datetime import date
 import json
@@ -26,13 +26,14 @@ PACKET_FILES = ("index.html", "app.js", "styles.css", "engine.js", "scene.js")
 LIGHTS_PATH = bulletin.path(bulletin.LIGHTS)
 # The homepage bulletin and the Freshly updated filter share one release list.
 ARCADE_NEWS = {
-    "donair-dash": ("Donair Drop", "Diced onion, tomato and white sauce. Let the lettuce fly by."),
-    "confederation-bridge": ("Hemmed In", "Take the daily crossing to PEI and see if you can collect all five stamps."),
-    "newfoundland-ferry": ("Newfoundland Ferry", "Board at midnight and watch for the lane signs to swap places."),
-    "sugar-shack-shift": ("Sugar Shack Shift", "Try a new wind forecast and syrup target each day."),
+    "donair-dash": ("Donair Drop", "Learn one ticket, then take on today’s Halifax shift."),
+    "jellybean-row": ("Jellybean Row", "Paint ten streets at your own pace on the new tour."),
+    "rideau-lockmaster": ("Rideau Lockmaster", "Two different valves, one daily puzzle. Can you match the water?"),
+    "cabot-trail": ("Cabot Trail", "Fill your album at four stops on the coast of Cape Breton."),
 }
 COLLECTIONS = {
-    "updated": set(ARCADE_NEWS),
+    "updated": set(ARCADE_NEWS) | {"harbour-lights", "niagara-currents", "rockies-explorer",
+                                   "confederation-bridge", "newfoundland-ferry", "sugar-shack-shift"},
     "maritime": {"harbour-lights", "boardwalk-bandit", "bring-em-in", "fundy-tidekeeper",
                  "cabot-trail", "confederation-bridge", "kouchibouguac-cycle", "pei-potato-harvest",
                  "donair-dash", "shell-shocked", "maritime-merchant", "bluenose", "black-rocks",
@@ -42,6 +43,7 @@ COLLECTIONS = {
     "table": {"crokinole-night", "last-rock-curling"},
 }
 INFO_PAGES = {
+    "press": ("Canadian browser games for the press", "Download gameplay screenshots, illustrated posters and descriptions for seven free Canadian games by Jeffrey Dyer, from Halifax Harbour to the Rockies."),
     "privacy": ("Privacy", "How FunApps handles browser saves, hosting, analytics and advertising."),
     "contact": ("About & contact", "Meet the developer behind FunApps and get in touch about a game, correction or collaboration."),
 }
@@ -358,8 +360,10 @@ def publish_search(config, games, apps, stories):
     dates = {"/":config.get("homepage_updated_at"), "/packet-trace/":"2026-12-12",
              "/contact/":"2026-12-12", "/privacy/":"2026-12-12",
              bulletin.INDEX:max(s.get("modified", s["date"]) for s in stories)}
+    dates["/press/"] = "2026-12-12"
+    dates["/"] = max(dates["/"] or "", dates[bulletin.INDEX])
     dates.update({path:lifestyle.modified(path) or lifestyle.CHECKED for path in lifestyle.routes(apps)})
-    images = {}
+    images = {"/press/": [f"/art/gameplay/{slug}.jpg" for slug in press.PICKS]}
     for story in stories:
         key = bulletin.path(story)
         dates[key] = story.get("modified", story["date"])
@@ -369,6 +373,10 @@ def publish_search(config, games, apps, stories):
         guide, play = detail_path(game), urlsplit(game["url"]).path
         dates[guide] = game.get("detail_updated_at", config.get("game_pages_updated_at"))
         dates[play] = game.get("play_updated_at")
+        for story in stories:
+            if story["game"] == slug:
+                for route in (play, guide):
+                    dates[route] = max(dates[route] or "", story["date"])
         images[guide] = [f"/art/{slug}.webp", f"/art/posters/{slug}.webp"]
         images[play] = [f"/art/share/{slug}.jpg"]
         if slug in arcade.MODES:
@@ -430,7 +438,8 @@ def build():
         {"@type":"Organization", "@id":base + "/#publisher", "name":"FunApps", "url":base + "/",
          "logo":base + "/apple-touch-icon.png", "email":"jeffrey@funapps.ca"},
         {**data, "isPartOf":{"@id":base + "/#site"}, "inLanguage":"en-CA"}]}
-    source = source.replace("<!-- RECENT_STORIES -->", bulletin.recent_links(stories))
+    source = source.replace("<!-- LEAD_STORY -->", bulletin.lead(stories[0]))
+    source = source.replace("<!-- RECENT_STORIES -->", bulletin.recent_links([s for s in stories[1:] if s != bulletin.LIGHTS]))
     source = source.replace("<!-- STRUCTURED_DATA -->", '<script type="application/ld+json">' + json_ld(data) + '</script>')
     descriptions = json.loads((ROOT / "poster-descriptions.json").read_text())
     for game in games:
@@ -468,6 +477,8 @@ def build():
     for slug, (title, description) in INFO_PAGES.items():
         destination = DIST / slug
         destination.mkdir()
+        if slug == "press":
+            continue
         body = (ROOT / "publisher" / (slug + ".html")).read_text(encoding="utf-8")
         if slug == "privacy":
             body = publisher.privacy_body(body, bool(analytics_tag()), ads)
@@ -483,6 +494,15 @@ def build():
     # Serve the same portable sharing module on guides and in the standalone curling release.
     shutil.copy2(ROOT / "standalone-games/last-rock-curling/web/share.mjs", DIST / "share.mjs")
     shutil.copytree(ROOT / "art", DIST / "art")
+    title, description = INFO_PAGES["press"]
+    press_url = base + "/press/"
+    press_schema = {"@context": "https://schema.org", "@type": "CollectionPage", "url": press_url,
+                    "name": title, "description": description, "inLanguage": "en-CA"}
+    press_head = page_head(title + " | FunApps", description, press_url, press_schema,
+                           preview_url=base + "/art/share/harbour-lights.jpg",
+                           preview_alt=descriptions["harbour-lights"], wide=True)
+    press_body = press.publish(DIST / "press", base, games)
+    (DIST / "press/index.html").write_text(press_head + press_body + bulletin.FOOTER + "</body></html>")
     icons = DIST / "icons"
     shutil.copytree(ROOT / "activity-icons", icons)
     for slug in [game["slug"] for game in games] + ["packet-trace"]:
@@ -498,6 +518,7 @@ def build():
                    "url":packet_url, "gamePlatform":"Web browser", "isAccessibleForFree":True,
                    "image":base+"/icons/packet-trace.png", "inLanguage":"en-CA"}
     packet = packet.replace("</head>", f'''<link rel="canonical" href="{packet_url}">
+{analytics_tag()}<meta name="funapps-game-id" content="packet-trace">
 <meta property="og:title" content="Packet Trace | FunApps">
 <meta property="og:type" content="website"><meta property="og:url" content="{packet_url}">
 <meta property="og:description" content="Solve three fictional network puzzles in Dartmouth, Langley and the Yukon.">
@@ -507,6 +528,7 @@ def build():
     previews = DIST / "previews"
     previews.mkdir()
     arcade.write_directory(DIST, games, arcade.picks(games))
+    bulletin.admin_status(DIST, stories)
     scenes.write_editor(DIST, scene_editor)
     scenes.write_press_kit(DIST, games)
     measurement = umami_settings()
@@ -521,7 +543,8 @@ def build():
         (destination / "index.html").write_text(detail_page(config, game, games, apps, guides[game["slug"]], stories))
         apply_favicons(game["slug"], destination)
         if game.get("local_bundle"):
-            arcade.build_play(DIST, game, guides[game["slug"]], rewrites, analytics_tag())
+            reading = [(bulletin.path(s), s["title"]) for s in stories if s["game"] == game["slug"]]
+            arcade.build_play(DIST, game, dict(guides[game["slug"]], reading=reading), rewrites, analytics_tag())
     three_shared.publish(DIST)
     bulletin.publish(DIST, base, games, stories, page_head, publisher.article_placement(ads))
     lifestyle.publish(DIST, base, page_head, apps)

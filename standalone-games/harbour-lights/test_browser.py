@@ -42,6 +42,8 @@ def watch(page, pattern):
     expect(page.locator(".lamp")).to_have_css("opacity", "0")
     page.clock.run_for(sum(pattern) - pattern[0] + 100)
     expect(game).to_have_attribute("data-state", "ready")
+    expect(page.locator("#hl-dial")).to_be_visible()
+    expect(page.locator("#hl-pattern span[data-lit=on]")).to_have_count(len(pattern) // 2)
 
 
 def send_pattern(page, pattern, input_method):
@@ -109,6 +111,10 @@ def play_session(browser, url, mobile, use_proxy):
     try:
         page = context.new_page()
         page.on("pageerror", lambda error: errors.append(str(error)))
+        page.route("https://cloud.umami.is/**", lambda route: route.abort())
+        page.add_init_script("""Object.defineProperty(navigator, 'clipboard', {
+          value: { writeText: async text => { window.challengeText = text; } }
+        })""")
         page.add_init_script("Math.random = () => 0;")
         page.clock.install(time="2026-12-01T12:00:00Z")
         page.clock.pause_at("2026-12-01T12:01:00Z")
@@ -138,11 +144,33 @@ def play_session(browser, url, mobile, use_proxy):
             activate(page, "#hl-next")
         expect(game).to_have_attribute("data-state", "complete")
         expect(page.locator("#hl-prompt")).to_contain_text("average: 100%")
-        activate(page, "#hl-next")
+        activate(page, "#hl-share")
+        challenge = page.evaluate("window.challengeText")
+        assert "100%" in challenge and challenge.endswith("#watch=atl-487,pac-294,atl-892")
+        expect(page.locator("#hl-copied")).to_have_text("Challenge copied.")
+        activate(page, "#hl-retry")
+        expect(page.locator("#hl-prompt")).to_contain_text("Challenge watch")
+        # A link opens on the same deck, even if the random choice changes.
+        page.add_init_script("Math.random = () => 0.99;")
+        page.goto(url + "#watch=atl-487,pac-294,atl-892")
+        page.reload()
+        expect(page.locator("#hl-prompt")).to_contain_text("Challenge watch")
+        expect(page.locator("#hl-time")).to_contain_text("5 s")
+        activate(page, "#hl-watch")
+        page.clock.run_for(5900)
+        page.locator("#hl-guide").uncheck()
+        expect(page.locator("#hl-dial")).to_be_hidden()
+        page.locator("#hl-key").focus()
+        page.keyboard.down("Space")
+        page.clock.run_for(700)
+        page.evaluate("window.dispatchEvent(new Event('blur'))")
+        page.keyboard.up("Space")
         expect(game).to_have_attribute("data-state", "idle")
+        expect(game).to_have_attribute("data-lit", "off")
+        expect(page.locator("#hl-key")).to_have_attribute("aria-pressed", "false")
+        assert not errors, errors
         expect(page.locator("#hl-round")).to_contain_text("1 of 3")
         expect(page.locator("#hl-result")).to_be_hidden()
-        assert not errors, errors
     finally:
         context.close()
 
@@ -154,6 +182,7 @@ def check_lookout_and_log(browser, url, use_proxy, storage_blocked=False):
         context.add_init_script("Object.defineProperty(window, 'localStorage', {get(){throw Error('blocked')}})")
     try:
         page = context.new_page()
+        page.route("https://cloud.umami.is/**", lambda route: route.abort())
         page.clock.install(time="2026-12-01T12:00:00Z")
         page.clock.pause_at("2026-12-01T12:01:00Z")
         page.goto(url)
@@ -168,6 +197,7 @@ def check_lookout_and_log(browser, url, use_proxy, storage_blocked=False):
         for i, light in enumerate(deck):
             activate(page, "#hl-watch")
             page.clock.run_for(690)
+            expect(page.locator("#hl-dial")).to_be_hidden()
             expect(page.locator("#hl-flash")).to_have_text(light["colour"] + " light")
             page.clock.run_for(light["period"] * 1000)
             options = page.locator("#hl-choices button")

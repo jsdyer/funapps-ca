@@ -269,3 +269,4 @@
  .bulletin-fresh a+a{border-top:1px solid #51707e}
  .bulletin-fresh img{width:40px;height:40px}
 }
+.home-page .bulletin-fresh a {display: flex}

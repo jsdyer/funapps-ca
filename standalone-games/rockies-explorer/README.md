@@ -12,11 +12,11 @@ The first screen is the game: an animated mountain scene with an automatic demon
 - Jump responds when the finger/mouse button first goes down, or on keyboard **keydown**, including Space/Enter while the trail or Jump button has focus. Releasing the press does not trigger another jump. Pause and menu buttons retain their ordinary keyboard behaviour; assistive click-only activation remains supported.
 - Three hearts, brief impact protection, and a progress bar make the outcome visible. Reach Jasper after 48 seconds to finish; three collisions end the run. Each postcard is worth 50 points, with five points per second travelled.
 - **Pause / P / Escape** freezes the run. Losing window focus or hiding the page pauses automatically; resuming requires an explicit action.
-- **Run again** resets the timer, hearts, objects and score. The personal best is saved locally where storage is available.
-- Reduced-motion preference removes decorative parallax while preserving necessary obstacle movement. No audio is required.
+- **Run again** resets the timer, hearts, objects and score. Best scores are stored locally for each course if available. Valley run has 20 postcards. Choose Ridge run from the results or open `?course=ridge` for a faster route with 24 postcards. **Copy score** copies a short challenge with the matching course link.
+- Reduced-motion preference removes decorative parallax while preserving necessary obstacle movement. Postcard and finish chimes start muted. Choose **Sound off** to enable them.
 - **Trail planner** opens `?mode=planner`, which preserves all four original route puzzles and links back to quick play.
 
-Quick-mode rules live in `src/quick-engine.ts`; the interface is `src/QuickPlay.svelte`; press-start jump handling is in `src/jump-input.ts`. Six quick-rule tests cover live attract motion, collisions versus jumping, one-time collection, impact grace, pause/reset, a complete successful run, loss, and bounded frame deltas. Four input tests verify pointer and focused-keyboard launch before release, movement on the next frame, no duplicate click/repeat jumps, assistive click activation, and ignored secondary inputs. Total: 19 tests, plus Svelte checks and production build.
+Quick-mode rules live in `src/quick-engine.ts`; the interface is `src/QuickPlay.svelte`; press-start jump handling is in `src/jump-input.ts`. Thirteen quick-rule tests cover perfect runs on both courses at 20, 60 and 120 Hz, jump buffering, live attract motion, collisions versus jumping, one-time collection, impact grace, pause/reset, a complete successful run, loss, and bounded frame deltas. Four input tests verify pointer and focused-keyboard launch before release, movement on the next frame, no duplicate click/repeat jumps, assistive click activation, and ignored secondary inputs. Total: 19 tests, plus Svelte checks and production build.
 
 ### Quick-play browser checks
 

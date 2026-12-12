@@ -15,7 +15,8 @@
         "For Echo watch, study one full signal. Hold the signal key on screen or use the space bar for each flash, releasing for the dark gaps.",
         "Play three lights, from a single flash to a group of three. Each reveal compares your timing with the published cycle and links to the source.",
         "For Daily lookout, watch the mystery signal and pick the matching station. Visit the keeper’s log to practise a particular light.",
-        "Choose Steady light for text cues or Cue tone to hear each flash."
+        "Choose Steady light for text cues or Cue tone to hear each flash.",
+        "Use the timing guide or switch it off to play from memory. Share a challenge to give a friend the same three stations."
       ],
       "local_bundle": true,
       "play_updated_at": "2026-12-12",
@@ -91,13 +92,15 @@
       "slug": "rideau-lockmaster",
       "name": "Rideau Lockmaster",
       "url": "https://funapps.ca/play/rideau-lockmaster/",
-      "description": "Guide a boat through three miniature canal locks. Match the water levels and work the gates in as few moves as possible.",
+      "description": "Pilot a boat through three miniature Rideau Canal locks in 28 moves, then try today’s puzzle with two mismatched valves.",
       "category": "Tabletop & puzzles",
       "icon": "🛥️",
       "color": "#a7c7bd",
       "controls": [
         "Match the chamber to the entry level, open the entry gate and move the boat inside.",
-        "Close the gate, match the exit level and move out. Try all three passages."
+        "Close the gate, match the exit level and move out. Try all three passages.",
+        "Use ↑ and ↓ for water, G for the gate, M to move and Z to undo. Aim for 28 moves across the trip.",
+        "Try the daily lock for a fresh puzzle with two different valve sizes. It changes at midnight UTC."
       ],
       "local_bundle": true,
       "play_updated_at": "2026-12-12",
@@ -178,19 +181,20 @@
       "slug": "rockies-explorer",
       "name": "Westward: Mountain Run",
       "url": "https://funapps.ca/play/rockies-explorer/",
-      "description": "Jump into a mountain run. Hop over rocks, collect postcards, and watch Banff-inspired peaks give way to Jasper.",
+      "description": "Run from Banff to Jasper in 48 seconds. Hop over boulders and collect postcards on the Valley route or try the faster Ridge course.",
       "category": "Road trips & exploration",
       "icon": "🏔️",
       "color": "#b8ccd3",
       "technology": "Svelte + TypeScript + SVG",
       "controls": [
-        "Press or tap to jump immediately; the hiker runs automatically.",
-        "Collect postcards and clear the rocks in a short mountain run.",
-        "Pause when needed, then replay after the run."
+        "Pick Valley for 20 postcards or Ridge for a faster run with 24. Both courses last 48 seconds.",
+        "Tap or press Space to jump. The hiker runs automatically. Collect postcards and clear the rocks.",
+        "Pause when needed, then replay to beat your best on that course."
       ],
       "local_bundle": true,
       "audited_at": "2026-11-23",
-      "play_updated_at": "2026-12-12"
+      "play_updated_at": "2026-12-12",
+      "detail_updated_at": "2026-12-12"
     },
     {
       "slug": "prairie-windrider",
@@ -268,19 +272,20 @@
       "slug": "niagara-currents",
       "name": "Niagara: Current Keeper",
       "url": "https://funapps.ca/play/niagara-currents/",
-      "description": "The water is already flowing. Slide the gate to guide Niagara’s current into the glowing basin and fill each stage.",
+      "description": "Steer a waterfall into three moving targets. See how much water you can catch, then put your timing to the test on the faster Rapids course.",
       "category": "Quick challenges",
       "icon": "💦",
       "color": "#a7d4d2",
       "technology": "React + TypeScript + SVG",
       "controls": [
-        "Drag the gate or use left and right controls.",
-        "Guide the falling water into the glowing target.",
-        "Fill three basins and replay for a better score."
+        "Start on Falls or try the faster Rapids course.",
+        "Drag the gate or use the left and right controls to guide the water towards the glowing target.",
+        "Fill three basins. Check your accuracy, then try to finish with more time in reserve."
       ],
       "local_bundle": true,
       "audited_at": "2026-11-23",
-      "play_updated_at": "2026-12-12"
+      "play_updated_at": "2026-12-12",
+      "detail_updated_at": "2026-12-12"
     },
     {
       "slug": "fundy-tidekeeper",
@@ -304,19 +309,19 @@
       "slug": "cabot-trail",
       "name": "Cabot Trail: Postcard Cruise",
       "url": "https://funapps.ca/play/cabot-trail/",
-      "description": "The car is rolling and Cape Breton’s curves are ahead. Steer through the scenery and collect photo pickups along the road.",
+      "description": "Steer through the bends of Cape Breton’s Cabot Trail, collect postcards from four coastal stops and bring home a full album.",
       "category": "Road trips & exploration",
       "icon": "🚙",
       "color": "#c3d3b5",
       "technology": "Canvas 2D",
       "controls": [
-        "Steer with left and right keys, the pointer, or on-screen controls.",
-        "The car accelerates automatically; brake when needed.",
-        "Collect photo pickups and complete the scenic drive."
+        "Steer with ← and →, A and D, the on-screen buttons, or by dragging. Hold ↓ to brake and press P to pause.",
+        "Catch a postcard at each of the four Cape Breton stops. A clean finish is worth 400 bonus points."
       ],
       "local_bundle": true,
       "audited_at": "2026-11-23",
-      "play_updated_at": "2026-12-12"
+      "play_updated_at": "2026-12-12",
+      "detail_updated_at": "2026-12-12"
     },
     {
       "slug": "confederation-bridge",
@@ -395,14 +400,14 @@
       "slug": "jellybean-row",
       "name": "Jellybean Row",
       "url": "https://funapps.ca/play/jellybean-row/",
-      "description": "The fog is rolling into St. John's. Paint each Jellybean Row house the colour on its jellybean so the boats can still find home.",
+      "description": "Paint the colourful row houses of St. John’s. Take a leisurely tour of ten streets or see how many you can finish before the fog rolls in.",
       "category": "Quick challenges",
       "icon": "🏠",
       "color": "#f0c7b0",
       "controls": [
         "Tap a paint colour, then tap the house with the matching jellybean.",
         "Keys 1–6 pick a colour. Q W E R T paint the five houses from left to right.",
-        "Clear a row without a wrong colour to earn four extra seconds. The shift ends when the fog wins."
+        "Try an untimed tour of ten streets or race the fog. In the timed shift a perfect row earns four seconds."
       ],
       "custom_domain": "jellybean.funapps.ca",
       "audited_at": "2026-11-24",
@@ -411,7 +416,8 @@
       "domain_configured": false,
       "legacy_url": "https://jellybean-row-funapps.netlify.app/",
       "local_bundle": true,
-      "play_updated_at": "2026-12-12"
+      "play_updated_at": "2026-12-12",
+      "detail_updated_at": "2026-12-12"
     },
     {
       "slug": "canada-roadtrip",
@@ -435,12 +441,13 @@
       "slug": "donair-dash",
       "name": "Donair Drop",
       "url": "https://funapps.ca/play/donair-dash/",
-      "description": "Catch shaved beef, diced white onion, tomato and sweet white sauce on a pita. How many Halifax donairs can you serve in 60 seconds?",
+      "description": "Catch shaved beef, diced white onion, tomato and sweet white sauce on a pita. Practise one order or play today’s 60-second Halifax shift.",
       "category": "Food & frenzy",
       "icon": "🥙",
       "color": "#efcb9c",
       "controls": [
-        "Drag the tray or use the arrow keys or A and D. A gold ring marks the next catch.",
+        "Practise one untimed order, or play a 60-second shift. The daily challenge changes at midnight in Halifax.",
+        "Drag the tray, use the arrow keys or A and D, or press 1–5 to choose a lane. A gold ring marks the next catch.",
         "Start with pita and shaved beef. Check whether diced white onion or tomato comes next. Finish with white sauce. Let everything else fall past your tray. Press P to pause."
       ],
       "custom_domain": "donair.funapps.ca",
@@ -450,7 +457,8 @@
       "domain_configured": true,
       "legacy_url": "https://donair.funapps.ca/",
       "local_bundle": true,
-      "play_updated_at": "2026-12-12"
+      "play_updated_at": "2026-12-12",
+      "detail_updated_at": "2026-12-12"
     },
     {
       "slug": "clams-and-chips",

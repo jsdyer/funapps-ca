@@ -415,6 +415,34 @@ svg.moose{width:clamp(140px,44vw,190px);display:block;margin:0 auto;filter:drop-
 .shortcut{display:none;position:absolute;top:0;right:0;z-index:20;background:#fff6df;color:#102331;border:1px solid currentColor;border-radius:4px;font:700 13px system-ui;padding:1px 4px;pointer-events:none}
 .keyboard-mode .shortcut{display:block}
 [role="button"]:focus-visible,#stage:focus-visible{outline:4px solid #fff;outline-offset:3px}
+/* Keep the title, controls and complete game stage visible on short screens. */
+@media (max-height:520px) {
+  #screen-title,#screen-over { min-height:0; overflow-y:auto; justify-content:safe center; padding:10px 14px; }
+  #screen-title > * { flex-shrink:0; }
+  .titleArt,.waves { display:none; }
+  h1.gametitle { font-size:clamp(26px,9vh,40px); }
+  .tagline { margin-top:8px; font-size:13px; padding:3px 8px; }
+  .howto { max-width:54ch; font-size:13px; line-height:1.25; margin:10px 0; }
+  .btn { padding:8px 18px; font-size:17px; min-height:44px; }
+  #screen-game { min-height:0; padding:6px 8px 10px; gap:5px; }
+  #hud { padding:4px 58px; }
+  #stageWrap { min-height:0; }
+  #prompt h2 { font-size:27px; }
+  #prompt p { font-size:15px; }
+  #stamp .big { font-size:30px; }
+  .overCard { padding:14px; }
+}
+/* The pause button occupies the left end of the score strip. */
+#hud { padding-left:80px; }
+@media (max-height:390px) {
+  #screen-over { padding:6px 12px 12px; }
+  .overCard { padding:8px 10px 12px; max-width:400px; }
+  .overCard h2 { font-size:24px; }
+  #finalScore { margin-top:2px; font-size:35px; }
+  #bestLine { margin-top:2px; font-size:13px; }
+  .rank { margin:5px auto; padding:4px 10px; font-size:13px; }
+  .saying { margin:4px auto 8px; font-size:13px; }
+}
 </style>
 <meta name="description" content="Take on rapid-fire tasks as the timers shrink. You have three lobster lives to see you through the East Coast mayhem.">
 <link rel="canonical" href="https://golden-blancmange-09bd5c.netlify.app/">

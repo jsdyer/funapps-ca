@@ -82,3 +82,20 @@
   .field-play svg {max-width: 300px; margin: auto}
   .field-note table {font-size: .98rem}
 }
+.dispatch .field-lead {margin-bottom: 2rem}
+.dispatch .eyebrow a {color: inherit}
+.dispatch .dispatch-copy p {margin: 0 0 1.1em}
+.dispatch .dispatch-copy p:first-child::first-letter {
+  float: left;
+  font: 720 3.65em/.86 Fraunces, Georgia, serif;
+  margin: .05em .1em 0 0;
+  color: #963c28;
+}
+.dispatch .dispatch-play {padding: clamp(1.1rem, 4vw, 2rem); background: #fde9b5; border-radius: .7rem; border-top: 5px solid #aa4231}
+.dispatch-play > div {display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem}
+.dispatch-play img {border-radius: 12px}
+.dispatch-play h2 {margin: 0}
+.dispatch-play .button {margin: 0 1rem .5rem 0}
+.dispatch a {overflow-wrap: anywhere}
+.dispatch details summary::marker {color: #853524}
+.dispatch details[open] summary {border-bottom: 1px solid #9ebcb2}

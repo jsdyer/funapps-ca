@@ -56,3 +56,13 @@ test('daily lookouts use reproducible ordered choices and cover the full station
   }
   assert.equal(seen.size, lights.length);
 });
+
+test('a watch challenge round trips through the URL and rejects bad station lists', async () => {
+  const {sharedDeck} = await import('./web/rhythm.mjs');
+  const deck = chooseWatch(lights);
+  const code = deck.map(station => station.id).join(',');
+  assert.deepEqual(sharedDeck([...lights].reverse(), code), deck);
+  for (const bad of [null, '', 'atl-487', code + ',extra', 'atl-487,atl-487,atl-487', 'atl-487,unknown,atl-336']) {
+    assert.equal(sharedDeck(lights, bad), null);
+  }
+});
