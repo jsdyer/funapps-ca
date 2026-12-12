@@ -44,7 +44,7 @@
 <a class="skip-link" href="#arcade">Skip to games</a>
 <header class="site-header">
   <a class="brand" href="#top" aria-label="funapps.ca home"><img alt="" width="36" height="36" src="/arcade/maple.svg"> funapps<span>.ca</span></a>
-  <nav aria-label="Main navigation"><a href="#arcade">Play</a><a href="#go-out">Go out</a><a href="#find-a-deal">Find a deal</a><a href="#games">Little breaks</a></nav>
+  <nav aria-label="Main navigation"><a href="#arcade">Play</a><a href="#canadian-stories">News &amp; stories</a><a href="#apps">Apps</a><a href="#games">Little breaks</a></nav>
   <!-- FIND_GAMES -->
 </header>
 <main id="top">
@@ -73,7 +73,7 @@
     </div>
   </section>
   <aside class="field-link" aria-label="From the lighthouse log">
-    <a href="/articles/reading-the-lights/"><span class="beacon" aria-hidden="true"></span><span><strong>Two lights at Peggy’s Cove.</strong> Compare their rhythms side by side <span aria-hidden="true">→</span></span></a>
+    <a href="/articles/reading-the-lights/" data-umami-event="story-open" data-umami-event-story="reading-the-lights" data-umami-event-source="hero"><span class="beacon" aria-hidden="true"></span><span><strong>Two lights at Peggy’s Cove.</strong> Compare their rhythms side by side <span aria-hidden="true">→</span></span></a>
   </aside>
   <section class="arcade-section" id="arcade" aria-labelledby="arcade-title">
     <div class="section-head"><div><div class="eyebrow"><span class="tiny-sun">✳</span> <!-- GAME_COUNT --> CANADIAN GAMES</div><h2 id="arcade-title">Pick a <em>game.</em></h2></div><div class="section-intro"><p>Start with our featured picks or find a game by place, theme or title.</p></div></div>
@@ -93,8 +93,46 @@
     <button class="expand-games" id="arcade-expand" type="button" aria-controls="arcade-grid" hidden>Show all games</button>
     <p id="arcade-empty" class="empty-filter" hidden>No games match that search. Try another word or reset the filters.</p>
   </section>
-  <!-- APP_SHELVES -->
-  <section class="next-section" id="canadian-stories" aria-labelledby="stories-title"><div><div class="eyebrow"><span class="tiny-sun">✳</span> A CANADIAN CURIOSITY</div><h2 id="stories-title">Canada’s other <em>Black Friday.</em></h2><p>Before Black Friday became a familiar shopping tradition, Canada’s Avro Arrow programme came to an abrupt end on February 20, 1959. Discover the history, the surprising coincidence and the origins of Cyber Monday.</p><p><a class="button button-dark" href="/articles/avro-arrow-black-friday/">Read the story</a></p></div><span class="next-mark" aria-hidden="true">✳</span></section>
+  <section id="canadian-stories" class="bulletin" aria-labelledby="stories-title">
+    <div class="coast-wrap">
+      <header class="bulletin-mast">
+        <div class="bulletin-title">
+          <span class="mast-flag" aria-hidden="true"></span>
+          <h2 id="stories-title">The Harbour Bulletin</h2>
+        </div>
+        <span class="bulletin-stamp">News &amp; stories</span>
+      </header>
+      <div class="bulletin-columns">
+        <article class="bulletin-story">
+          <a href="/articles/reading-the-lights/" data-umami-event="story-open" data-umami-event-story="reading-the-lights" data-umami-event-source="bulletin">
+            <img src="/art/harbour-lights.webp" loading="lazy" decoding="async" alt="" width="832" height="468">
+            <span class="story-beat">Nova Scotia · Interactive</span>
+            <h3>Two lights at Peggy’s Cove</h3>
+            <p>The tower on the rocks and the light at the wharf keep different time. Run them side by side and see if you can spot the difference.</p>
+            <span class="story-action">Compare the flashes <span aria-hidden="true">→</span></span>
+          </a>
+        </article>
+        <article class="bulletin-story">
+          <a href="/articles/avro-arrow-black-friday/" data-umami-event="story-open" data-umami-event-story="avro-arrow-black-friday" data-umami-event-source="bulletin">
+            <img src="/art/avro-arrow.webp" loading="lazy" decoding="async" alt="" width="832" height="468">
+            <span class="story-beat">Canadian history</span>
+            <h3>Canada’s other Black Friday</h3>
+            <p>On February 20, 1959, Canada cancelled the Avro Arrow. How did that day and the biggest sale of the year end up with the same name?</p>
+            <span class="story-action">Read the story <span aria-hidden="true">→</span></span>
+          </a>
+        </article>
+        <aside class="arcade-news" aria-labelledby="updates-title">
+          <header><h3 id="updates-title">Arcade news</h3><time datetime="2026-12-12">Dec 12, 2026</time></header>
+          <!-- ARCADE_NEWS -->
+        </aside>
+      </div>
+    </div>
+  </section>
+  <section id="apps" class="coast-wrap trip-desk" aria-labelledby="apps-heading">
+    <div class="fa-byline">FunApps beyond the arcade</div>
+    <h2 id="apps-heading">Plan your next <em>break.</em></h2>
+    <!-- APP_SHELVES -->
+  </section>
   <section class="games-section" id="games" aria-labelledby="games-heading">
     <div class="section-head"><div><div class="eyebrow"><span class="tiny-sun">✳</span> YOUR LITTLE FUN BREAK</div><h2 id="games-heading">Or take the <em>scenic route.</em></h2></div><div class="section-intro"><p>Quizzes, puzzles and creative escapes that open right here. Save a favourite or leave it to chance.</p><button class="text-button" id="surprise" type="button">Surprise me</button></div></div>
     <div class="game-tools">

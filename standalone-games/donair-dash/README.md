@@ -1,21 +1,9 @@
-# Donair Dash
+# Donair Drop
 
-A standalone, 60-second donair arcade game for https://donair.funapps.ca/.
+The game published at [funapps.ca/play/donair-dash/](https://funapps.ca/play/donair-dash/) lives in `web/index.html`. The hub build wraps this single-file game in the arcade navigation. Earlier Donair Dash files outside `web/` belong to the previous standalone project and are kept for reference.
 
-Slide the pita with arrow keys, A/D, touch-and-drag, or the on-screen buttons. Catch the next topping on the order ticket. Every correct topping scores 25; a complete donair scores an additional 150/300/450 as the order streak grows. A wrong topping costs two seconds and resets the streak, but preserves the partial order. P/Escape pauses. Leaving the tab automatically pauses the game.
+Slide the tray with arrow keys, A and D, a mouse or touch. Every order starts with pita and shaved beef. Follow the ticket for diced white onion and diced tomato, then finish with white sauce. Lettuce, mozzarella, banana peppers, tzatziki and pineapple always cost two seconds. They reset the streak and leave the player's current stack intact. A correct catch earns 10 points plus the streak (up to 20 extra points). Every five-part order earns another 75. Press P or Escape to take a break. The game pauses when the window loses focus.
 
-## Build and deploy
+The best score and reduced-motion choice use the existing `donairDashBest` and `donairDashLessMotion` keys. Run `node --test tests/*.test.mjs` from this directory for the game and legacy rule tests. The current game is covered by `tests/drop.test.mjs`.
 
-Run `node --test tests/*.test.mjs` and `python3 build.py`. Upload `donair-dash-netlify.zip` to the existing Netlify project `soft-khapse-6eba6b` (site ID `915357dd-2998-43a5-840f-13943efa386d`). The ZIP contains only the 7 public files. No build service, API keys, database or external runtime libraries are needed. The domain remains donair.funapps.ca.
-
-## Customize
-
-- `engine.mjs`: round length, recipe order, spawn balance, collision width, scoring.
-- `art.mjs`: original Canvas 2D ingredients, pita and night harbour scene.
-- `style.css`: arcade colours, layout and responsive sizes.
-- `index.html`: game instructions and links, including the real-world Donair After Dark tool.
-- `app.mjs`: keyboard/pointer controls, display, sound and local best score.
-
-Only the best score is stored locally, under `donair-dash-best`; no personal information is collected. Sound is off until requested. Reduced motion follows the operating-system setting, with a desktop toggle. A Canvas-capable browser and JavaScript are required. This is a visual arcade game.
-
-The previous Kitchen Party game has been replaced by this focused game. Its 3D dependency is no longer used. Future FunApps deployments can use the same standalone Netlify workflow.
+The catalogue cover is the title screen's `#poster` canvas, exported with `toDataURL('image/webp', .93)`. The player, cover and tab icon use the same folded pita drawn by `drawDonair`.

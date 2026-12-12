@@ -7,6 +7,24 @@ export const kmAt = distance => span * distance / 80;
 const weatherAt = km => km < 2.4 ? 'Clear' : km < 4.8 ? 'Wind' :
   km < 6.1 ? 'Fog' : km < 7.4 ? 'Clear' : km < 10.3 ? 'Snow' : km < 12 ? 'Ice' : 'Clear';
 
+export function dailyRoute(date = new Date()) {
+  const day = date.toISOString().slice(0,10);
+  return {day, seed: Number(day.replaceAll('-', ''))};
+}
+
+// Stop assisting once the wagon is settled. Gusts still need manual correction.
+export function laneSteer(s, lane) {
+  const error = lane * .5 - s.x;
+  if (Math.abs(error) < .02 && Math.abs(s.vx) < .12) return null;
+  return clamp(error * 5 - s.vx * (s.ice ? 1.2 : .14), -1, 1);
+}
+
+export function hazardAhead(s) {
+  const next = s.entities.find(e => e.active && e.at > s.distance);
+  if (!next || next.kind === 'stamp' || next.at - s.distance > 1.75) return null;
+  return next;
+}
+
 function randomSequence(seed) {
   let a = seed >>> 0;
   return () => {
@@ -107,7 +125,7 @@ export function advance(s, input, dt) {
   s.wind = s.gust <= 1 ? s.dir * Math.sin(Math.PI * s.gust) : 0;
 
   s.peek += ((input.peek ? 1 : 0) - s.peek) * (1 - Math.exp(-9 * dt));
-  const blocked = s.entities.some(e => e.kind === 'truck' && e.at - s.distance < 0.85 &&
+  const blocked = s.entities.some(e => e.active && e.kind === 'truck' && e.at - s.distance < 0.85 &&
     e.at > s.distance && Math.abs(e.x - s.x) < 0.46);
   const murky = s.weather === 'Fog' || s.weather === 'Snow';
   s.rate = (peak(s.km) ? 2 : 1) * (blocked ? 0.15 : murky ? 0.3 : 1);
@@ -170,15 +188,17 @@ export function advance(s, input, dt) {
 
 export function hint(s) {
   if (s.ice > 0) return 'Sliding! Ease off to regain control.';
-  if (s.gust > 1) return s.dir < 0 ? '← Gust coming · steer right' : 'Gust coming → · steer left';
-  if (s.gust > 0) return s.dir < 0 ? '← Crosswind' : 'Crosswind →';
+  // Don't tell the player to steer against a gust and into a truck.
+  const next = hazardAhead(s);
+  if (next && (s.gust > 0 || next.at - s.distance < 1.35)) {
+    const side = next.x < 0 ? ' left · keep right →' : ' right · keep left ←';
+    return (next.kind === 'truck' ? 'Truck' : 'Ice') + side;
+  }
+  if (s.gust > 1) return s.dir < 0 ? 'Gust coming · steer right' : 'Gust coming · steer left';
+  if (s.gust > 0) return 'Crosswind';
   if (peak(s.km)) return s.peek > .6 ? 'On the hump · ' + Math.round(s.rate * 60) + ' pts/s' : 'The hump! Sit up for double points.';
   if (s.elapsed < s.until) return s.message;
   if (s.peek > .6) return 'Strait view · +' + Math.round(s.rate * 60) + ' pts/s';
-  const next = s.entities.find(e => e.active && e.at > s.distance);
-  if (next && next.at - s.distance < 1.6 && next.kind !== 'stamp') {
-    return (next.kind === 'truck' ? 'Truck' : 'Ice') + (next.x < 0 ? ' left · go right →' : ' right · go left ←');
-  }
   if (s.km < 1.7) return 'Hold Sit up to score the view.';
   if (s.nerves > 70) return 'Find a stamp to calm your nerves.';
   if (s.km > 11.9) return 'Borden-Carleton ahead!';

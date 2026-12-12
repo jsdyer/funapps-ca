@@ -34,15 +34,23 @@ def routes(apps):
 
 
 def home_sections(apps):
+    short = {
+        "two-hour-escape": "Pick a walk in Halifax or Langley that fits the time you have.",
+        "rainy-saturday": "Try a Halifax or Langley museum or gallery, with a free backup.",
+        "game-night": "Filter Steam Canada picks by mood, player count or sale price.",
+        "canadian-finds": "Save gift ideas from Canadian shops in a shortlist on this device.",
+    }
     groups = []
     for title, anchor in (("Go out", "go-out"), ("Find a deal", "find-a-deal")):
         cards = []
         for app in (app for app in apps if app["section"] == title):
             slug = app["slug"]
-            cards.append(f'''<article class="app-teaser"><img src="/icons/{slug}.png" width="70" height="70" alt="">
-<div><h3><a href="/apps/{slug}/">{escape(app['name'])}</a></h3><p>{escape(app['description'])}</p></div></article>''')
-        groups.append(f'<section id="{anchor}" class="app-shelf"><h2>{title}</h2>{"".join(cards)}</section>')
-    return '<div class="app-shelves">' + ''.join(groups) + '</div>'
+            cards.append(f'''<a class="trip-link" href="/apps/{slug}/" data-umami-event="app-open" data-umami-event-app="{slug}">
+<img src="/icons/{slug}.png" loading="lazy" width="76" height="76" alt="">
+<div><h4>{escape(app["name"])}</h4><p>{escape(short.get(slug, app["description"]))}</p></div>
+<span aria-hidden="true">→</span></a>''')
+        groups.append(f'<section id="{anchor}" class="trip-group"><h3>{title}</h3>{"".join(cards)}</section>')
+    return '<div class="trip-groups">' + ''.join(groups) + '</div>'
 
 
 def options(app, rows, region):

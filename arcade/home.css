@@ -79,3 +79,74 @@
  .home-page a.brand{font-size:26px}
  .home-page .fa-find{width:44px}
 }
+
+/* News and stories between the games and the four planning apps */
+.coast-wrap{max-width:var(--harbour-width);margin-inline:auto;padding:clamp(44px,5vw,72px) var(--harbour-gutter)}
+.bulletin{background:#103446;color:#fff8e7;border-block:5px solid #113143;position:relative}
+.bulletin:before{content:"";position:absolute;inset:0 0 auto;height:7px;background:repeating-linear-gradient(115deg,#efb84f 0 16px,#123648 16px 22px,#d95139 22px 38px,#123648 38px 44px,#6eb6b4 44px 60px,#123648 60px 66px)}
+.bulletin-mast,.bulletin-title,.arcade-news header{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.bulletin-mast{padding-bottom:20px;border-bottom:3px double #80a3a8;margin-bottom:28px;flex-wrap:wrap}
+.mast-flag{height:40px;width:52px;flex:none;border-left:4px solid #ffce65;position:relative;align-self:center}
+.mast-flag:before{content:"";position:absolute;inset:0 0 10px;background:linear-gradient(to right,#f15a3b 32%,#fbe8bd 32% 55%,#f15a3b 55%);clip-path:polygon(0 0,100% 50%,0 100%)}
+.bulletin h2,.trip-desk h2{font:780 clamp(36px,4vw,60px)/1.06 Fraunces,Georgia,serif;letter-spacing:-.05em;margin:0;text-wrap:balance}
+.bulletin-stamp,.story-beat,.trip-group h3,.arcade-news time{font:700 13px/1.5 Outfit,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.bulletin-stamp{font:400 clamp(10px,1vw,13px)/1.6 Pixel,monospace;letter-spacing:0;color:#ffce65}
+.bulletin-columns{display:grid;grid-template-columns:1fr 1fr minmax(326px,.95fr);gap:clamp(22px,2.6vw,42px)}
+.bulletin a,.trip-link{color:inherit;text-decoration:none}
+.bulletin a:focus-visible,.trip-link:focus-visible{outline:3px solid #ffca68;outline-offset:5px}
+.bulletin-story a{display:flex;flex-direction:column;height:100%}
+.bulletin-story img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:7px;outline:1px solid #fff3;outline-offset:-1px}
+.bulletin-story .story-beat{color:#ffc767;margin:20px 0 8px}
+.bulletin h3,.trip-group h4{font:710 clamp(24px,2.15vw,32px)/1.13 Fraunces,Georgia,serif;letter-spacing:-.035em;margin:0}
+.bulletin-story p{font-size:17px;line-height:1.5;margin:12px 0 18px;color:#e0ecea}
+.story-action{color:#ffcf71;font-weight:650;margin-top:auto}
+.story-action span{padding-left:4px}
+.bulletin-story a:hover .story-action,.arcade-news a:hover strong,.trip-link:hover h4{text-decoration:underline;text-underline-offset:4px}
+.arcade-news{background:#fff5db;color:#123446;border-radius:8px;align-self:start;box-shadow:0 5px #082335;padding:18px clamp(15px,1.6vw,25px) 8px;border-top:5px solid #f7bb55}
+.arcade-news header{padding-bottom:14px;flex-wrap:wrap;gap:6px;border-bottom:2px solid #124455}
+.arcade-news h3{font-size:26px}
+.arcade-news time{font-size:12px;letter-spacing:.065em;color:#93402b}
+.arcade-news a{display:flex;align-items:flex-start;gap:14px;padding:15px 0;font:400 15px/1.42 Outfit,Arial,sans-serif;color:#354d54}
+.arcade-news a + a{border-top:1px dashed #a7a18d}
+.arcade-news a:focus-visible,.trip-link:focus-visible{outline-color:#b23e28}
+.arcade-news img{border-radius:9px;margin-top:4px}
+.arcade-news strong{display:block;font-size:17px;color:#123446;line-height:1.25;margin-bottom:4px}
+.arcade-news strong span{font-size:.9em;color:#a43d24}
+.trip-desk h2{margin-top:12px}
+.trip-desk h2 em{font-style:normal;color:var(--rust)}
+.trip-groups{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,3vw,44px);margin-top:32px}
+.trip-group h3{display:flex;align-items:center;color:#14374a;font-size:15px;gap:14px;margin:0 0 14px}
+.trip-group h3:after{content:"";height:2px;background:currentColor;flex:1}
+.trip-link{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:clamp(12px,1.55vw,25px);border:1.5px solid #87a19c;background:#fffdf6;border-radius:10px;min-height:146px;padding:clamp(14px,1.6vw,24px)}
+.trip-link + .trip-link{margin-top:14px}
+.trip-link img{width:clamp(58px,6vw,82px);height:auto;border-radius:8px}
+.trip-group h4{font-size:clamp(21px,1.8vw,27px);text-wrap:balance}
+.trip-link p{margin:6px 0 0;color:#415860;line-height:1.4;font-size:16px}
+.trip-link>span{font-size:23px;font-weight:650}
+.trip-link:hover{border-color:#113749;box-shadow:0 3px #113749}
+@media(max-width:1030px){
+ .bulletin-columns{grid-template-columns:1fr 1fr}
+ .arcade-news{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;column-gap:24px;margin-top:10px}
+ .arcade-news header{grid-column:1/-1}
+ .arcade-news a:nth-child(3){border-top:0}
+ .trip-groups{grid-template-columns:1fr}
+ .trip-link{min-height:110px}
+}
+@media(max-width:675px){
+ .bulletin-columns,.arcade-news{display:grid;grid-template-columns:1fr;gap:0}
+ .bulletin-story{margin-bottom:28px}
+ .bulletin-story h3{font-size:28px}
+ .arcade-news a:nth-child(3){border-top:1px dashed #a7a18d}
+ .bulletin-mast{display:block;margin-bottom:20px;padding-bottom:14px}
+ .bulletin-title{justify-content:start;gap:9px}
+ .bulletin h2{font-size:clamp(24px,6.65vw,40px)}
+ .mast-flag{width:28px;height:27px}
+ .bulletin-stamp{display:block;margin-top:10px;margin-left:37px}
+ .trip-group h4{font-size:22px}
+ .trip-link{grid-template-columns:auto 1fr;padding:14px;align-items:start}
+ .trip-link img{width:50px}
+ .trip-link>span{display:none}
+ .trip-link p{font-size:15px}
+ .trip-desk h2{font-size:clamp(34px,7.8vw,45px)}
+ .trip-desk .fa-byline{letter-spacing:1px;font-size:11px}
+}

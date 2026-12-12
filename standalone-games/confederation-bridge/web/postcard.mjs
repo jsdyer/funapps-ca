@@ -1,3 +1,5 @@
+import {hazardAhead} from './crossing.mjs';
+
 // All scenery, sprites and road marks are painted at the same native pixel size.
 // Depth uses the same seconds-to-contact coordinate as the collision model.
 export function postcard(canvas) {
@@ -270,6 +272,22 @@ export function postcard(canvas) {
     if(!reduce && s.shake) c.translate(round(Math.sin(time*82)*s.shake*8),0);
     coast(s,time,hy);
     highway(hy,s.distance/.55,peek,project);
+    // Project two mint chevrons onto the clear lane in the driver's sight line.
+    // Keep the cue in front of the wagon until the obstacle passes.
+    const threat = hazardAhead(s);
+    if (threat) {
+      const side = threat.x < 0 ? 1 : -1;
+      for (const z of [.44, .73]) {
+        const p = project(z);
+        const x = p.x + side * p.half * .5;
+        const dx = Math.min(p.half * .23, 28);
+        const dy = Math.min(dx * .4, h * .028);
+        for (const [offset,colour] of [[2,ink],[0,'#91ffe0']]) {
+          const y = p.y + offset;
+          poly(colour,x-dx,y,x,y-dy,x+dx,y,x+dx,y+dy*.65,x,y-dy*.35,x-dx,y+dy*.65);
+        }
+      }
+    }
     // Visible traffic and collectible markers come from the very same route.
     for(let i=s.entities.length-1;i>=0;--i){
       const e=s.entities[i], z=e.at-s.distance;

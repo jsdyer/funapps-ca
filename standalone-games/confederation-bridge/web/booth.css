@@ -25,8 +25,8 @@ h2{font-size:clamp(34px,6vw,46px)}
 .slip{margin-top:16px;border-top:1px dashed #918361;padding-top:11px;font-size:12px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px}
 .panel{align-items:center;justify-content:center;background:#0c273c91}
 .panel .ticket{margin:auto;width:min(480px,100%)}
-.album{display:flex;flex-wrap:wrap;gap:4px}
-.album span{border:1px solid #787059;color:#4e5349;padding:5px;font:700 12px ui-monospace,monospace}
+.album{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;text-align:center}
+.album span{border:1px solid #787059;color:#4e5349;padding:5px 0;font:700 12px ui-monospace,monospace}
 .album .got{background:#0c6656;color:#fff;border-color:#0c6656}
 .hud,.wheel{background:var(--deep);padding:8px max(9px,calc((100vw - 760px)/2));display:flex;align-items:center;gap:10px}
 .hud{position:relative;padding-bottom:12px}
@@ -79,3 +79,28 @@ meter::-webkit-meter-even-less-good-value{background:#fe7752}
 }
 
 [data-pause] span{display:block;width:14px;height:17px;margin:auto;border-inline:5px solid currentColor}
+
+#cover [data-daily]{background:var(--gold)}
+#cover [data-daily]:hover{background:#ffbd43}
+#cover [data-how]{min-width:44px;flex:0 0 44px;font-size:18px}
+#cover .actions{flex-wrap:nowrap;gap:6px}
+#cover .actions button{padding-inline:5px}
+@media(max-width:360px){
+ #cover .actions button{font-size:13px}
+}
+#today,#daily-result{margin-top:8px;color:#145954;font-weight:700;font-size:14px}
+button:disabled{opacity:.67;cursor:progress}
+#pause .album{margin:10px 0 0}
+#pause ul{margin-bottom:0}
+#weather{white-space:nowrap}
+@media(max-height:590px) {
+ #pause .ticket{padding:12px 16px}
+ #pause h2{margin:8px 0}
+ #pause .actions,#pause ul{margin-top:10px}
+ #pause li+li{margin-top:5px}
+ #pause li{line-height:1.3}
+}
+@media(max-width:370px) {
+ .album{gap:3px}
+ .album span{font-size:11px;padding:4px 0}
+}

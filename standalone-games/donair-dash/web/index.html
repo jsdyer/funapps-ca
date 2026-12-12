@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-CA">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -10,27 +10,59 @@
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
   body{display:flex;flex-direction:column;align-items:center}
-  header{width:100%;max-width:560px;padding:10px 12px 4px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-  h1{margin:0;font-size:1.3rem;letter-spacing:.5px}
+  header{width:100%;max-width:560px;padding:6px 12px;min-height:52px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  h1{margin:0;font:900 clamp(21px,5vw,28px)/1.12 Georgia,serif;letter-spacing:-.5px}
   h1 span{color:var(--accent)}
-  .tag{color:var(--muted);font-size:.85rem}
+  .tag{color:var(--muted);font-size:.8rem}
   .hud{width:100%;max-width:560px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:4px 12px}
-  .hud div{background:var(--panel);border-radius:10px;padding:6px 4px;text-align:center}
-  .hud b{display:block;font-size:1.25rem;font-variant-numeric:tabular-nums}
-  .hud small{color:var(--muted);font-size:.7rem;text-transform:uppercase;letter-spacing:.6px}
-  #wrap{position:relative;width:100%;max-width:560px;flex:1;min-height:420px;padding:6px 12px 0}
+  .hud div{background:var(--panel);border-radius:10px;padding:4px;text-align:center}
+  .hud b{display:block;font-size:1.25rem;line-height:1.15;font-variant-numeric:tabular-nums}
+  .hud small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.6px}
+  #wrap{position:relative;width:100%;max-width:560px;flex:1;min-height:320px;padding:6px 12px 0}
   canvas{display:block;width:100%;height:100%;border-radius:14px;touch-action:none;background:#20283f}
-  .overlay{position:absolute;inset:6px 12px 0;border-radius:14px;background:rgba(14,17,28,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;gap:12px}
-  .overlay h2{margin:0;font-size:2rem}
-  .overlay p{margin:0;color:var(--muted);max-width:340px;line-height:1.4}
-  .big{font-size:1.15rem;font-weight:700;background:var(--accent);color:#2a1d00;border:0;border-radius:999px;padding:14px 34px;cursor:pointer}
-  .big:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  .overlay{position:absolute;inset:6px 12px 0;border-radius:14px;background:#1f3348;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:1px solid #405166;gap:clamp(7px,1.6vh,14px);padding:10px}
+  .overlay h2{margin:0;font:900 clamp(27px,5.1vh,38px)/1 Georgia,serif;letter-spacing:-.8px;color:#ffe299}
+  .overlay p{margin:0;max-width:340px;line-height:1.4;font-size:clamp(14px,2vh,17px);color:var(--ink)}
+  .big{font-size:1.15rem;font-weight:700;background:var(--accent);color:#2a1d00;border:0;border-radius:999px;min-height:44px;padding:10px 36px;box-shadow:0 3px #bb6821;cursor:pointer}
+  .big:hover{background:#ffe596}
   .hidden{display:none}
-  footer{width:100%;max-width:560px;padding:8px 12px 14px;display:flex;justify-content:space-between;align-items:center;font-size:.85rem;color:var(--muted)}
+  footer{width:100%;max-width:560px;display:flex;align-items:center;color:var(--muted);flex-wrap:wrap;gap:6px;padding:6px 12px;justify-content:space-between;font-size:.8rem}
   footer a{color:var(--accent)}
-  footer{flex-wrap:wrap;gap:6px}
-  .links{text-align:right}
   label{cursor:pointer;user-select:none}
+  #pause{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:1px solid #858ba1;border-radius:10px;background:#272f46;color:white;cursor:pointer;font-size:.85rem;font-weight:700}
+  #pause::before{content:'';display:inline-block;height:11px;width:3px;border-inline:3px solid var(--accent)}
+  #pause:disabled{display:none}
+  button:focus-visible, input:focus-visible {outline:3px solid white;outline-offset:2px}
+  #poster{width:auto;max-width:100%;height:auto;max-height:42%;aspect-ratio:16/9;object-fit:contain;flex:0 1 auto;min-height:0;border-radius:10px}
+  footer label{min-height:32px;display:flex;align-items:center;gap:4px}
+  .links{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+  .links a{padding-block:6px}
+
+  @media(max-width:410px){.tag{display:none}.links{gap:8px}footer{font-size:12px}}
+  @media(max-height:540px){
+    .hud{padding-block:1px}
+    header{min-height:44px;padding-block:2px}
+    .hud small{font-size:10px}
+    .hud b{font-size:16px}
+    .overlay h2{font-size:24px}
+    #wrap{min-height:292px}
+    footer{padding-block:1px}
+    #poster{max-height:36%}
+  }
+  @media(max-height:440px) and (min-width:530px){
+    body{display:grid;grid-template-columns:160px 1fr;grid-template-rows:auto 1fr auto;margin:auto;max-width:900px;align-items:stretch}
+    header{flex-direction:column;justify-content:center;gap:5px;padding-inline:4px}
+    h1{font-size:20px}
+    .tag{display:none}
+    .hud{align-self:center;grid-template-columns:repeat(2,1fr);padding-inline:6px}
+    #wrap{grid-area:1/2/4/3;max-width:none;padding:5px;min-height:240px}
+    .overlay{inset:5px;gap:6px}
+    #poster{display:none}
+    footer,.links{justify-content:center;gap:0;padding:0}
+    footer label{min-height:28px}
+    .links a{padding-block:4px}
+    footer a{font-size:11px}
+  }
 </style>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64">
 <link rel="icon" href="favicon.png" type="image/png" sizes="96x96">
@@ -39,9 +71,10 @@
 <body>
 <header>
   <h1>Donair <span>Drop</span></h1>
-  <div class="tag">One pita. Sixty seconds.</div>
+  <div class="tag">Halifax · 60 seconds</div>
+  <button id="pause" type="button" disabled>Pause</button>
 </header>
-<div class="hud" aria-live="polite">
+<div class="hud" aria-label="Shift totals">
   <div><b id="score">0</b><small>Score</small></div>
   <div><b id="time">60</b><small>Time</small></div>
   <div><b id="served">0</b><small>Served</small></div>
@@ -49,11 +82,18 @@
 </div>
 <div id="wrap">
   <canvas id="c" aria-label="Donair Drop game area"></canvas>
+  <span id="order" role="status" style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden"></span>
   <div class="overlay" id="start">
-    <h2>Donair Drop</h2>
-    <p>Slide the tray. Catch what the ticket says, in order — pita first. Wrong catch costs 2 seconds.</p>
+    <canvas id="poster" width="832" height="468" role="img" aria-label="Halifax donair with shaved beef, diced tomato, diced white onion and sweet white sauce."></canvas>
+    <h2>Halifax classic</h2>
+    <p>Catch the pita first. Follow the gold rings and skip the extras. A wrong catch costs two seconds.</p>
     <button class="big" id="go">Play</button>
-    <p style="font-size:.8rem">← → or A / D · or drag</p>
+    <p style="font-size:.8rem">Drag the tray or use ← → or A and D</p>
+  </div>
+  <div class="overlay hidden" id="break">
+    <h2>On break</h2>
+    <p id="reminder"></p>
+    <button class="big" id="resume">Resume</button>
   </div>
   <div class="overlay hidden" id="end">
     <h2>Closing time!</h2>
@@ -63,7 +103,7 @@
 </div>
 <footer>
   <label><input type="checkbox" id="lessMotion"> Less motion</label>
-  <span class="links"><a href="https://coolcode.ca/donairafterdark/">Donair After Dark</a> · <a href="https://clams-funapps.netlify.app/">Play Clams &amp; Chips</a> · <a href="https://funapps.ca/">More FunApps</a></span>
+  <span class="links"><a href="https://coolcode.ca/donairafterdark/">Donair After Dark</a><a href="/play/clams-and-chips/">Clams &amp; Chips</a></span>
 </footer>
 <noscript><p style="text-align:center">Donair Drop needs JavaScript.</p></noscript>
 
@@ -130,32 +170,38 @@ function drawBeef(c, s){
   });
 }
 
-function drawOnion(c, s){
-  const r = s/2;
-  c.lineCap = 'round';
-  [[-0.18,0.05,0.55,-0.3],[0.15,-0.08,0.45,0.6],[0.02,0.2,0.4,2.4]].forEach(([dx,dy,rad,rot]) => {
-    c.save(); c.translate(dx*r, dy*r); c.rotate(rot);
-    c.strokeStyle = '#a99cb8'; c.lineWidth = s*0.14; c.beginPath(); c.arc(0,0,rad*r,Math.PI*1.05,Math.PI*1.95); c.stroke();
-    c.strokeStyle = '#fbf8ff'; c.lineWidth = s*0.08; c.beginPath(); c.arc(0,0,rad*r,Math.PI*1.05,Math.PI*1.95); c.stroke();
-    c.restore();
-  });
+// Reuse the little beveled cubes in the ticket, falling pieces and finished pita.
+function dice(c, x, y, size, angle, tomato){
+  c.save(); c.translate(x,y); c.rotate(angle);
+  const d = size;
+  c.fillStyle = tomato ? '#ac2920' : '#8a90a0';
+  roundRect(c,-d*.54,-d*.47,d*1.08,d*1.11,d*.18); c.fill();
+  c.fillStyle = tomato ? '#f64d39' : '#fefeff';
+  roundRect(c,-d*.45,-d*.47,d*.9,d*.87,d*.14); c.fill();
+  c.fillStyle = tomato ? '#ff8a62' : '#d7deeb';
+  roundRect(c,-d*.34,-d*.36,d*.66,d*.17,d*.08); c.fill();
+  if (tomato) {
+    c.fillStyle='#fff09a'; c.beginPath(); c.ellipse(d*.12,d*.08,d*.11,d*.06,-.6,0,Math.PI*2); c.fill();
+  } else {
+    c.fillRect(d*.2,-d*.15,d*.1,d*.43);
+  }
+  c.restore();
 }
-
+function drawOnion(c, s){
+  for (const [x,y,a] of [[-.21,-.06,.22],[.02,-.23,-.24],[.225,-.015,.37],[-.04,.16,-.15],[.21,.235,-.3]]) {
+    dice(c,x*s,y*s,s*.232,a,false);
+  }
+}
 function drawTomato(c, s){
-  const r = s/2, d = r*0.42;
-  [[-0.38,-0.3],[0.12,-0.36],[-0.2,0.18],[0.3,0.1]].forEach(([dx,dy],i) => {
-    c.save(); c.translate(dx*r, dy*r); c.rotate((i-1.5)*0.25);
-    c.fillStyle = '#d8322a'; roundRect(c, 0, 0, d, d, d*0.18); c.fill();
-    c.fillStyle = '#f25a45'; roundRect(c, d*0.12, d*0.12, d*0.76, d*0.76, d*0.14); c.fill();
-    c.fillStyle = '#ffd9a0'; c.beginPath(); c.ellipse(d*0.5, d*0.55, d*0.1, d*0.06, 0.5, 0, Math.PI*2); c.fill();
-    c.restore();
-  });
+  for (const [x,y,a] of [[-.19,-.16,-.06],[.14,-.14,.26],[-.16,.155,.42],[.144,.185,-.31]]) {
+    dice(c,x*s,y*s,s*.3,a,true);
+  }
 }
 
 function drawSauce(c, s){
   // sweet donair sauce: glossy cream drizzle blob
   const r = s/2;
-  c.fillStyle = '#fbf1d6';
+  c.fillStyle = '#fffefa';
   c.beginPath();
   c.moveTo(-r*0.7, r*0.05);
   c.bezierCurveTo(-r*0.75, -r*0.55, r*0.7, -r*0.6, r*0.72, 0);
@@ -164,7 +210,7 @@ function drawSauce(c, s){
   c.bezierCurveTo(r*0.1, r*0.3, -r*0.2, r*0.42, -r*0.35, r*0.38);
   c.bezierCurveTo(-r*0.6, r*0.36, -r*0.68, r*0.25, -r*0.7, r*0.05);
   c.fill();
-  c.strokeStyle = '#e6d3a6'; c.lineWidth = s*0.025; c.stroke();
+  c.strokeStyle = '#bdad9a'; c.lineWidth = s*0.025; c.stroke();
   c.fillStyle = 'rgba(255,255,255,.9)';
   c.beginPath(); c.ellipse(-r*0.22, -r*0.2, r*0.2, r*0.07, -0.3, 0, Math.PI*2); c.fill();
 }
@@ -235,36 +281,25 @@ const ING = {
   pita:      { name:'Pita',          draw:drawPita },
   beef:      { name:'Beef',          draw:drawBeef },
   mozz:      { name:'Mozza',         draw:drawMozz },
-  onion:     { name:'Onion',         draw:drawOnion },
-  tomato:    { name:'Tomato',        draw:drawTomato },
+  onion:     { name:'Diced white onion',         draw:drawOnion },
+  tomato:    { name:'Diced tomato',        draw:drawTomato },
   lettuce:   { name:'Lettuce',       draw:drawLettuce },
   banana:    { name:'Banana peppers',draw:drawBanana },
   pineapple: { name:'Pineapple',     draw:drawPineapple },
   tzatziki:  { name:'Tzatziki',      draw:drawTzatziki },
-  sauce:     { name:'Sauce',         draw:drawSauce },
+  sauce:     { name:'White sauce',         draw:drawSauce },
 };
 const KEYS = Object.keys(ING);
 function drawIng(key, x, y, s, alpha=1){ ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ING[key].draw(ctx, s); ctx.restore(); }
 
 /* ---------- Tickets ---------- */
+const classic = Object.freeze(['pita','beef','onion','tomato','sauce']);
 let ticketCount = 0;
 function newTicket(){
-  ticketCount++;
-  const t = ['pita', 'beef'];
-  if (ticketCount > 1 && Math.random() < 0.35) t.push('mozz');           // some like cheese, some don't
-  t.push('onion', 'tomato');
-  if (ticketCount > 1){
-    if (Math.random() < 0.45) t.push('lettuce');                          // lettuce is the common extra
-    if (Math.random() < 0.25) t.push(['banana','tzatziki','pineapple'][Math.random()*3|0]);
-  }
-  t.push('sauce');
+  // The two diced toppings can change order. All extras are decoys.
+  const t = [...classic];
+  if (ticketCount++ > 0 && Math.random() < .5) [t[2], t[3]] = [t[3], t[2]];
   return t;
-}
-function ticketLabel(t){
-  const fancy = t.some(k => ['lettuce','banana','tzatziki','pineapple'].includes(k));
-  if (fancy) return 'Come From Away special';
-  if (t.includes('mozz')) return 'Classic + mozza';
-  return 'Halifax classic';
 }
 
 /* ---------- Game state ---------- */
@@ -281,16 +316,23 @@ $('best').textContent = best;
 function resize(){
   const r = cv.getBoundingClientRect();
   DPR = Math.min(window.devicePixelRatio || 1, 2);
+  if (items && W && H) {
+    for(const it of items) {
+      it.x*=r.width/W; it.y*=r.height/H; it.vy*=r.height/H;
+    }
+    tray.target*=r.width/W; tray.x*=r.width/W;
+  }
   W = r.width; H = r.height;
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   tray.w = Math.max(90, Math.min(130, W * 0.26));
   if (!tray.x) tray.x = tray.target = W/2;
+  for(const it of items || []) it.s=itemSize();
   tray.x = clamp(tray.x, tray.w/2, W - tray.w/2); tray.target = clamp(tray.target, tray.w/2, W - tray.w/2);
 }
 function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
 const itemSize = () => Math.max(40, Math.min(58, W * 0.12));
-const trayY = () => H - 58;
+const trayY = () => H - Math.min(54, H*.12);
 
 function start(){
   ticketCount = 0; ticket = newTicket(); step = 0; stack = [];
@@ -298,12 +340,33 @@ function start(){
   spawnT = 0.2; elapsed = 0; shake = 0; flash = 0; serving = null;
   tray.x = tray.target = W/2;
   state = 'play';
+  $('pause').disabled=false;
+  keys.left=keys.right=false;
   $('start').classList.add('hidden'); $('end').classList.add('hidden');
   updateHud();
 }
 
+function pause(){
+  if(state!=='play') return;
+  state='paused';
+  keys.left=keys.right=false;
+  $('pause').disabled=true;
+  $('reminder').textContent='Next up · '+ING[ticket[step]].name;
+  $('break').classList.remove('hidden');
+  $('resume').focus({preventScroll:true});
+}
+
+function resume(){
+  if(state!=='paused') return;
+  $('break').classList.add('hidden');
+  $('pause').disabled=false;
+  last=performance.now();
+  state='play';
+}
+
 function end(){
   state = 'over';
+  $('pause').disabled=true;
   if (score > best){ best = score; store.set('donairDashBest', best); }
   $('endText').innerHTML = `You served <b>${served}</b> donair${served===1?'':'s'} for <b>${score}</b> points.<br>Best: ${best}`;
   $('end').classList.remove('hidden');
@@ -315,17 +378,26 @@ function updateHud(){
   $('score').textContent = score;
   $('time').textContent = Math.max(0, Math.ceil(timeLeft));
   $('served').textContent = served;
+  $('order').textContent = state==='play' ? 'Next ingredient is '+ING[ticket[step]].name : '';
   $('best').textContent = best;
 }
 
 function spawn(){
   const need = ticket[step];
   let key;
-  if (Math.random() < 0.5) key = need;
-  else { do { key = KEYS[Math.random()*KEYS.length|0]; } while (key === need && Math.random() < 0.5); }
+  // Avoid a long queue of identical drops on the way down to the tray.
+  // Keep the required ingredient in play, then mix in the next one and decoys.
+  const inbound = k => items.some(it => it.key===k && it.y+it.s*.3 < trayY());
+  const after = ticket[step+1] || 'pita';
+  if (!inbound(need)) key = need;
+  else if (!inbound(after) && Math.random()<.6) key=after;
+  else {
+    const pool = KEYS.filter(k=>k!==need && k!==after);
+    key=pool[Math.floor(Math.random()*pool.length)];
+  }
   const s = itemSize();
   const speed = (150 + Math.min(elapsed, 60) * 3.2) * (H / 640) * (0.85 + Math.random()*0.3);
-  items.push({ key, x: s/2 + Math.random()*(W - s), y: -s, vy: speed, s, phase: Math.random()*6, rot: (Math.random()-0.5)*0.6 });
+  items.push({ key, x: !items.length && !step && !served && elapsed<.5 ? W/2 : s/2 + Math.random()*(W - s), y: -s, vy: speed, s, phase: Math.random()*6, rot: (Math.random()-0.5)*0.6 });
 }
 
 function pop(text, x, y, color){ pops.push({ text, x, y, color, t: 0 }); }
@@ -336,7 +408,7 @@ function catchItem(it){
     streak++;
     const pts = 10 + Math.min(streak, 20);
     score += pts; stack.push(it.key); step++;
-    pop('+' + pts, it.x, trayY() - 40, '#6fdc8c');
+    pop('+' + pts, it.x, trayY() - 65, '#ffdc77');
     if (step >= ticket.length){
       const bonus = 50 + ticket.length * 5;
       score += bonus; served++;
@@ -346,7 +418,7 @@ function catchItem(it){
     }
   } else {
     streak = 0; timeLeft -= 2;
-    pop('Oops, ' + ING[it.key].name.toLowerCase() + '! −2s', it.x, trayY() - 40, '#ff5a4f');
+    pop('Oops, ' + ING[it.key].name.toLowerCase() + '! −2s', it.x, trayY() - 65, '#ff9588');
     flash = 0.35; if (!lessMotion) shake = 0.25;
   }
   updateHud();
@@ -356,8 +428,7 @@ function catchItem(it){
 let last = performance.now();
 function frame(now){
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  if (state === 'play') update(dt);
-  render();
+  if (state === 'play') { update(dt); render(); }
   requestAnimationFrame(frame);
 }
 
@@ -399,18 +470,32 @@ function render(){
 
   // shop backdrop
   const g = ctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, '#1b2236'); g.addColorStop(1, '#2a2f45');
+  g.addColorStop(0, '#11283f'); g.addColorStop(1, '#285569');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = 'rgba(255,204,61,.05)';
   for (let x = 0; x < W; x += 36) ctx.fillRect(x, 0, 18, H);
-  // counter
-  ctx.fillStyle = '#5b3a24'; ctx.fillRect(0, H - 30, W, 30);
-  ctx.fillStyle = '#7a5032'; ctx.fillRect(0, H - 30, W, 5);
+  // A row of harbour lights beyond the storefront.
+  ctx.fillStyle='#17344b';
+  for(let x=0;x<W;x+=26){
+    const y=trayY()-8-(x*3%29);
+    ctx.fillRect(x,y,24,H-y);
+    for(let i=0;i<4;i++){
+      ctx.fillStyle=(x+i)%3?'#d7ae5f55':'#2b4958';
+      ctx.fillRect(x+5+8*(i%2),y+6+8*Math.floor(i/2),5,5);
+    }
+    ctx.fillStyle='#17344b';
+  }
+  ctx.fillStyle = '#7e4934'; ctx.fillRect(0, trayY()+12, W, H);
+  ctx.fillStyle = '#d79451'; ctx.fillRect(0, trayY()+12, W, 5);
 
   if (items) for (const it of items){
     const ix = it.x + (lessMotion ? 0 : Math.sin(it.phase) * 6);
     ctx.save(); ctx.translate(ix, it.y); ctx.rotate(lessMotion ? 0 : it.rot * Math.sin(it.phase*0.5));
     ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(0, it.s*0.42, it.s*0.35, it.s*0.08, 0, 0, Math.PI*2); ctx.fill();
+    if(it.key===ticket[step] && it.y+it.s*.3 < trayY()){
+      ctx.strokeStyle='#ffcf49'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.arc(0,0,it.s*.52,0,Math.PI*2); ctx.stroke();
+    }
     ING[it.key].draw(ctx, it.s);
     ctx.restore();
   }
@@ -427,7 +512,8 @@ function render(){
   if (pops) for (const p of pops){
     ctx.globalAlpha = 1 - p.t;
     ctx.fillStyle = p.color; ctx.font = `800 ${Math.round(Math.max(16, W*0.04))}px system-ui,sans-serif`; ctx.textAlign = 'center';
-    ctx.fillText(p.text, clamp(p.x, 80, W - 80), p.y - (lessMotion ? 0 : p.t * 30));
+    const edge=Math.min(W*.49,ctx.measureText(p.text).width/2+6);
+    ctx.fillText(p.text, clamp(p.x, edge, W-edge), p.y - (lessMotion ? 0 : p.t * 30), W-12);
     ctx.globalAlpha = 1;
   }
   if (flash > 0){ ctx.fillStyle = `rgba(255,90,79,${flash*0.5})`; ctx.fillRect(0, 0, W, H); }
@@ -437,16 +523,16 @@ function render(){
 function drawTicket(){
   const n = ticket.length;
   const pad = 10, top = 10;
-  const cell = Math.min(46, (W - pad*2 - 16) / n);
-  const tw = cell * n + 16, th = cell + 54;
+  const cell = Math.min(46, Math.max(30,H*.115), (W - pad*2 - 16) / n);
+  const tw = cell * n + 16, th = cell + (H<340 ? 30 : 54);
   const tx = (W - tw) / 2;
   ctx.fillStyle = '#fffaf0'; roundRect(ctx, tx, top, tw, th, 10); ctx.fill();
   ctx.fillStyle = '#2b2b2b'; ctx.textAlign = 'center';
   ctx.font = `700 ${Math.round(Math.max(12, Math.min(15, W*0.032)))}px system-ui,sans-serif`;
   const need = ticket[step];
   ctx.fillText('Next: ' + (need ? ING[need].name : '—'), W/2, top + 18);
-  ctx.fillStyle = '#8a7f6a'; ctx.font = `600 ${Math.round(Math.max(10, Math.min(12, W*0.026)))}px system-ui,sans-serif`;
-  ctx.fillText(ticketLabel(ticket), W/2, top + th - 8);
+  ctx.fillStyle = '#615342'; ctx.font = `600 ${Math.round(Math.max(10, Math.min(12, W*0.026)))}px system-ui,sans-serif`;
+  if (H>=340) ctx.fillText('Halifax classic · ' + (served + 1), W/2, top + th - 8);
   for (let i = 0; i < n; i++){
     const cx = tx + 8 + cell*i + cell/2, cy = top + 26 + cell/2;
     if (i === step){
@@ -466,33 +552,114 @@ function drawTray(){
   ctx.fillStyle = '#c9ced8';
   roundRect(ctx, tray.x - tray.w/2, y, tray.w, 14, 5); ctx.fill();
   ctx.fillStyle = '#eef1f6'; ctx.fillRect(tray.x - tray.w/2 + 6, y + 2, tray.w - 12, 3);
-  if (state === 'play' && stack) drawStack(stack, tray.x, y, 1);
+  if (stack) drawStack(stack, tray.x, y, 1);
 }
 
 function drawStack(st, x, y, alpha){
-  // build the donair on the tray: pita base, then layers piled on top
-  const s = Math.min(tray.w * 0.95, 120);
-  ctx.save(); ctx.globalAlpha = alpha;
-  let h = 0;
-  st.forEach((k, i) => {
-    if (k === 'pita'){
-      ctx.save(); ctx.translate(x, y - 6); ctx.scale(1, 0.32); drawPita(ctx, s); ctx.restore();
-      h = 10;
-    } else {
-      const sz = s * 0.55;
-      const off = ((i % 3) - 1) * s * 0.14;
-      ctx.save(); ctx.translate(x + off, y - h - sz*0.15); ctx.scale(1, 0.6); ING[k].draw(ctx, sz); ctx.restore();
-      h += sz * 0.17;
+  if (!st.length) return;
+  drawDonair(ctx,st,x,y,Math.min(tray.w*.98,125),alpha);
+}
+
+function drawDonair(c, st, x, base, width, alpha=1){
+  c.save(); c.translate(x,base); c.scale(width/100,width/100); c.globalAlpha=alpha;
+  c.lineJoin='round'; c.lineCap='round';
+  // Folded pita, charred edges and a shallow well for the shaved beef.
+  const toast=c.createLinearGradient(0,-42,0,0);
+  toast.addColorStop(0,'#f0b25f'); toast.addColorStop(.66,'#ffe0a0'); toast.addColorStop(1,'#d79b4d');
+  c.fillStyle=toast; c.strokeStyle='#a46634'; c.lineWidth=1.4;
+  c.beginPath(); c.ellipse(0,-14,48,13,0,0,Math.PI*2); c.fill(); c.stroke();
+  c.fillStyle='#cd8542'; c.beginPath(); c.ellipse(0,-14,42,10,0,0,Math.PI*2); c.fill();
+  if (st.includes('beef')) {
+    c.save(); c.translate(0,-24); c.scale(1,.77); drawBeef(c,89); c.restore();
+  }
+  if (st.includes('onion')) {
+    for (const [u,v,a] of [[-32,-27,-.2],[-19,-34,.55],[-24,-22,-.3],[2,-39,.2],[1,-24,.1],[21,-35,-.12],[33,-22,.52],[18,-20,-.18],[-12,-16,.31]]) {
+      dice(c,u,v,5.7,a,false);
     }
-  });
-  ctx.restore();
+  }
+  if (st.includes('tomato')) {
+    for (const [u,v,a] of [[-35,-20,.21],[-26,-33,-.14],[-15,-27,.31],[-8,-39,-.31],[9,-36,.43],[12,-24,-.12],[28,-30,.28],[25,-18,.41]]) {
+      dice(c,u,v,7.3,a,true);
+    }
+  }
+  if (st.includes('sauce')) {
+    c.beginPath(); c.moveTo(-30,-24);
+    c.bezierCurveTo(-23,-30,-18,-31,-9,-35);
+    c.bezierCurveTo(2,-41,-23,-14,-12,-19);
+    c.lineTo(13,-31); c.bezierCurveTo(22,-35,-2,-10,9,-16); c.lineTo(28,-25);
+    c.strokeStyle='#82534075'; c.lineWidth=6.5; c.stroke();
+    c.strokeStyle='#fffefa'; c.lineWidth=4.7; c.stroke();
+  }
+  for(const mirror of [1,-1]){
+    c.save(); c.scale(mirror,1);
+    c.fillStyle=toast; c.strokeStyle='#ad703c'; c.lineWidth=1.4;
+    c.beginPath(); c.moveTo(-40,-40); c.quadraticCurveTo(-68,-9,0,-7);
+    c.lineTo(3,-12); c.quadraticCurveTo(-35,-17,-40,-40); c.fill(); c.stroke();
+    c.fillStyle='#b87b3d';
+    for (const [u,v,a] of [[-43,-23,.55],[-37,-17,.83],[-28,-14,.2]]) {
+      c.beginPath(); c.ellipse(u,v,2.4,1.1,a,0,Math.PI*2); c.fill();
+    }
+    c.restore();
+  }
+  c.restore();
+}
+
+// A wide version of the same scene for the title screen and catalogue.
+function drawCounter(c,w,h){
+  c.save(); c.scale(w/832,h/468);
+  const glow=c.createLinearGradient(0,0,0,468);
+  glow.addColorStop(0,'#11283f'); glow.addColorStop(1,'#285569');
+  c.fillStyle=glow; c.fillRect(0,0,832,468);
+  for(let i=0;i<18;i++){
+    c.fillStyle='#f7cb7910'; c.fillRect(48*i,0,24,400);
+  }
+  // Waterfront windows behind the counter.
+  const lights=rng(42);
+  for(let x=0;x<832;x+=37) {
+    const top=345-lights()*48;
+    c.fillStyle='#193647'; c.fillRect(x,top,36,379-top);
+    for(let k=0;k<8;k++){
+      c.fillStyle=lights()>.48?'#f0ae5466':'#294858';
+      c.fillRect(x+7+(k%2)*13,top+6+11*Math.floor(k/2),8,6);
+    }
+  }
+  for (let i=0;i<12;i++){
+    c.fillStyle=i%2?'#ffedc1':'#e26041';
+    roundRect(c,i*76-39,-45,76,112,38); c.fill();
+  }
+  c.fillStyle='#d79451'; c.fillRect(0,387,832,81);
+  c.fillStyle='#7e4934'; c.fillRect(0,409,832,59);
+  c.fillStyle='#573629'; c.beginPath(); c.ellipse(416,412,234,17,0,0,Math.PI*2);c.fill();
+  c.fillStyle='#7b91a4'; roundRect(c,208,379,416,33,16); c.fill();
+  c.fillStyle='#e6f1f7'; roundRect(c,203,372,426,17,8); c.fill();
+  drawDonair(c,classic,416,383,412);
+  for(const [key,x,y,size,a] of [['onion',108,163,146,-.21],['banana',146,295,101,.17],['tomato',712,148,126,.16],['lettuce',694,276,115,.15],['sauce',405,128,125,-.04]]){
+    c.save(); c.translate(x,y); c.rotate(a);
+    c.lineWidth=5; c.lineCap='round'; c.strokeStyle='#ffecbd78';
+    if(key!=='sauce') for(let i=-1;i<=1;i+=2){
+      c.beginPath(); c.moveTo(i*13,-size*.49); c.lineTo(i*13,-size*.49-11-i*4); c.stroke();
+    }
+    ING[key].draw(c,size); c.restore();
+  }
+  c.restore();
 }
 
 /* ---------- Input ---------- */
 window.addEventListener('keydown', e => {
+  if(e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
+  if (e.key.toLowerCase()==='p' || e.key==='Escape'){
+    if (!e.repeat) state==='play' ? pause() : resume();
+    return;
+  }
+  if (state!=='play'){
+    if ((e.key==='Enter' || e.key===' ') && !e.repeat && !e.target.closest('button,a,input')){
+      e.preventDefault();
+      state==='paused' ? resume() : start();
+    }
+    return;
+  }
   if (['ArrowLeft','a','A'].includes(e.key)){ keys.left = true; e.preventDefault(); }
   if (['ArrowRight','d','D'].includes(e.key)){ keys.right = true; e.preventDefault(); }
-  if ((e.key === 'Enter' || e.key === ' ') && state !== 'play'){ e.preventDefault(); start(); }
 });
 window.addEventListener('keyup', e => {
   if (['ArrowLeft','a','A'].includes(e.key)) keys.left = false;
@@ -505,14 +672,19 @@ function pointer(e){
 }
 cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); pointer(e); });
 cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) pointer(e); });
+$('pause').addEventListener('click', pause);
+$('resume').addEventListener('click', resume);
+window.addEventListener('blur',pause);
+document.addEventListener('visibilitychange',()=>{if(document.hidden) pause();});
 $('go').addEventListener('click', start);
 $('again').addEventListener('click', start);
 $('lessMotion').addEventListener('change', e => { lessMotion = e.target.checked; store.set('donairDashLessMotion', lessMotion ? '1' : '0'); });
 window.addEventListener('resize', resize);
 
+new ResizeObserver(resize).observe(cv);
+drawCounter($('poster').getContext('2d'),832,468);
 resize();
 requestAnimationFrame(frame);
-setTimeout(() => $('go').focus(), 50);
 })();
 </script>
 </body>

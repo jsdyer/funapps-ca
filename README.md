@@ -187,7 +187,11 @@ The nine inline activities use 96 px card images from `activity-icons/<activity-
 
 Regenerate the sizes from the committed source images with `python scripts/render_game_icons.py` (Pillow is needed only for this artwork step; production builds still use Python's standard library). Keep the filenames stable. Google selects one favicon per hostname, so games under the same `funapps.ca` hostname retain the hub icon in Google Search even though browser tabs can show their own game icons.
 
-See [the current production inventory and audit](docs/FUNAPPS-AUDIT-2026-11-26.md), [the November 2026 domain setup guide](docs/FUNAPPS-AUDIT-2026-11-23.md) and [DNS mapping](docs/funapps-dns.csv). The hub keeps working Netlify launch URLs while new domains await setup. Once DNS and HTTPS are ready, `python scripts/activate_domains.py --apply` verifies each game identity, changes ready links and rebuilds the sitemap; commit and push afterward.
+See [the current production inventory and audit](docs/FUNAPPS-AUDIT-2026-11-26.md), [the November 2026 domain setup guide](docs/FUNAPPS-AUDIT-2026-11-23.md) and [DNS mapping](docs/funapps-dns.csv). Those are historical references. The public catalogue now launches all games on funapps.ca.
+
+## The Harbour Bulletin
+
+Update the dated issue in `index.html` and the `ARCADE_NEWS` entries in `build.py` together. These four short notes link straight to their games. The same list powers Freshly updated. Keep the two stories in the bulletin linked to the corresponding articles. Outings and deals are grouped separately by `scripts/lifestyle.py`.
 
 ## Lifestyle apps and analytics
 
@@ -195,19 +199,29 @@ The hub builds the four apps under `/apps/` from `lifestyle/`. Outdoor plans inc
 
 Game Night requests Canadian prices for the titles in `lifestyle/store-games.json` through the Netlify function `game-prices`. The response is cached at the edge for 30 minutes. The app can use its committed snapshot for up to 24 hours if the store is unavailable. After that, it labels suggestions as unpriced. Both the store request and the four apps work without private API keys. Run `netlify dev` to exercise the function locally or serve `dist/` to check the static fallback.
 
-Umami is optional. With `UMAMI_SCRIPT_URL` and `UMAMI_WEBSITE_ID` unset, the build leaves out the tracker and sends no Umami events. The site's public tracking snippet supplies both settings if the publisher chooses to enable it. Configured pages respect Do Not Track. Standalone Netlify projects keep their own deployment settings.
+### Connect Umami Cloud
+
+1. Create a website named FunApps for `funapps.ca` in Umami Cloud. In the website editor, copy the public tracking code.
+2. Open <https://funapps.ca/admin/setup/>, validate the code, and commit the two public fields to `umami.json` using the link in the setup page. No credentials belong in the JSON. Netlify rebuilds from main. A pair of explicit `UMAMI_SCRIPT_URL` and `UMAMI_WEBSITE_ID` build variables takes precedence when provided.
+3. Visit a play page in a normal browser and use a game control. Look for that path and the first interaction in Umami. Filter Pages to `/play/` and compare game slugs in the custom event properties. A testing browser can opt out at <https://funapps.ca/privacy/#statistics-choice>.
+4. Use <https://funapps.ca/admin/stats/> to compare games. Hobby users can copy page counts or use a local CSV. An optional live report needs an API-enabled plan. The browser makes requests directly to Umami and discards the key after the report. Never put a reporting key in the tracking tag, repository or settings.
+
+The public tracker is off until a website is configured. Only top-level production pages on funapps.ca and www.funapps.ca can load it. Preview builds, admin pages, embedded games and contact and privacy pages skip it. The report omits URL queries and fragments. External referrers are trimmed to their origin. The opt-out uses the browser's `umami.disabled` preference. Do Not Track, Global Privacy Control and blocked local storage also skip measurement. Failed analytics must never prevent play.
 
 With Umami enabled, page views, activity opens and saves, and outbound deal clicks supplement these game events:
 
 | Event | When it fires | Event fields |
 | --- | --- | --- |
-| `game-launch` | A visitor follows a Play link on the hub or a guide. | Game slug and button location (`hero`, `arcade`, `guide`, or `related`). |
+| `game-launch` | A visitor follows a Play link on the hub or a guide. | Game slug and button location (`hero`, `arcade`, `search`, `guide`, `related`, or `bulletin`). |
+| `game-interaction` | First real control input on a play page, including game menu buttons. Toolbar and guide interactions do not count. | Game slug. |
+| `game-engaged` | A later control input after 30 visible seconds since first input. At most once per page. Paused time can count. | Game slug. |
+| `story-open` / `app-open` | Open a story from the homepage or select a planning app. | Story slug and source, or app slug. |
 | `game-share` | A guide or curling share action opens native sharing, copies to the clipboard or displays a manual copy field. Dismissing native sharing records no event. | Game slug, source (`guide`, `play`, or `result`), method (`native`, `clipboard`, or `manual`), and mode for curling. A manual event counts the field being offered. No method confirms a recipient opened the link. |
 | `curling-start` / `curling-finish` | First delivery and final measurement of a daily or practice draw or a two-player match. Each replay is a new round. | Mode (`daily`, `practice`, or `duo`). |
 
 Sharing also works with analytics off. Shared daily links retain the ice date in UTC. Practice and two-player links open a fresh game in the selected mode. The share and curling events omit result text, scores, clipboard contents, recipients and player identifiers.
 
-Game guides publish Open Graph and Twitter Card previews. The build uses a game's 1200 × 630 `og.jpg` or `og.png` in its `web/` or `project/public/` directory when available, and its 256 × 256 source icon for a square card otherwise. The direct curling page and its guide use the same preview of the sheet.
+Game guides and play pages use the full `art/<slug>.webp` cover for social previews.
 
 ## Publisher and advertising settings
 

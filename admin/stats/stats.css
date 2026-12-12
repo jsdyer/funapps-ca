@@ -1,0 +1,77 @@
+main{width:min(92%,1080px)}
+section{margin-top:20px}
+section p{margin:.6em 0 1.1em}
+#feedback:empty{display:none}
+#setup{display:flex;gap:20px;align-items:flex-start;background:#12374b;color:#fff8e7;padding:clamp(20px,4vw,42px)}
+#setup img{background:#1c4c60;border-radius:12px;padding:6px}
+#setup h2{font-size:clamp(27px,3.2vw,36px);margin-top:0}
+#setup .action{display:inline-block;background:#fbd27a;color:#15384a;padding:11px 18px;text-decoration:none;border-radius:8px;font-weight:700}
+#setup .action:hover{text-decoration:underline}
+#destination{overflow-wrap:anywhere}
+.controls{display:grid;grid-template-columns:1fr 2fr auto;gap:16px;align-items:end}
+label{display:grid;gap:5px;min-width:0;font-size:15px;font-weight:600}
+input,select{font:400 16px Outfit,Arial,sans-serif;color:inherit;background:white;min-height:46px;border:1px solid #8ca39e;border-radius:8px;padding:8px 12px;margin:0;width:100%}
+button{min-height:46px}
+section .tools{margin-top:0}
+.sort{display:flex;gap:10px;align-items:center;white-space:nowrap}
+.fine,#notes{font-size:15px;color:#3e6065;margin-top:-8px}
+#warning{font-weight:600;color:#903721}
+#totals{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+#totals div{display:flex;flex-direction:column-reverse;align-items:start;background:#15384a;color:#fff8e7;border-radius:12px;padding:14px 16px}
+#totals dt{font-size:15px}
+#totals dd{margin:0;color:#fbd27a;font:700 clamp(21px,2.7vw,34px)/1.35 Outfit,Arial,sans-serif;overflow-wrap:anywhere}
+#results li{gap:14px;padding:15px 0}
+#results .title{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+#results .title b{font-weight:500;min-width:2ch;color:#49646b;text-align:center}
+#results .title em{color:#974026;font-style:normal}
+#results li img{width:84px}
+#results dl{margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:53%}
+#results dl div{text-align:center;padding:6px 2px;border-radius:8px;min-width:0}
+#results dt{font-size:14px}
+#results dd{font-variant-numeric:tabular-nums;font-size:19px;font-weight:700;margin:0;overflow-wrap:anywhere}
+#results .ranked{background:#f8e5ae}
+@media(max-width:840px){
+  #results li{display:block}
+  #results dl{width:100%;margin-top:10px}
+  #totals{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .controls{grid-template-columns:1fr 2fr}
+  .controls button{grid-column:1/-1}
+}
+@media(max-width:585px){
+  #setup{display:block}
+  #setup img{width:40px;height:40px;margin-bottom:10px}
+  #results .title{gap:7px}
+  #results li img{width:60px}
+  #results dt{font-size:12px;line-height:1.25}
+  #results dl{gap:2px}
+  #results dl div{display:flex;flex-direction:column;justify-content:space-between}
+  #results dd{font-size:16px}
+  #totals{gap:5px}
+  #totals div{padding:10px 6px}
+  #totals dt{font-size:13px}
+  .controls{grid-template-columns:1fr}
+}
+#dashboard{display:flex;align-items:center;justify-content:space-between;gap:20px;background:#12374b;color:#fff8e7;padding:clamp(18px,3vw,32px)}
+#dashboard h2{margin-top:0}
+#dashboard p{margin-bottom:0}
+#dashboard code{color:#ffdc95;font-size:.9em;overflow-wrap:anywhere}
+#dashboard .action{flex:none;background:#fbd27a;color:#15384a;padding:13px 20px;border-radius:8px;text-decoration:none;font-weight:700}
+#dashboard .action:hover{text-decoration:underline}
+.import-grid{display:grid;grid-template-columns:3fr 2fr;gap:20px}
+.import-grid>*{min-width:0}
+#file{padding:8px;margin:0;font-size:14px}
+#pages{font:400 15px/1.6 monospace;resize:vertical;margin:0}
+#rank{width:100%;margin-top:9px}
+#problem{margin:12px 0 0;color:#903721;font-weight:600}
+#problem:empty{display:none}
+#advanced{padding:0;margin:0;border:0}
+#advanced summary{font-size:18px}
+#paid-plan{font-weight:400}
+#report.local #totals{display:block}
+#report.local #totals div{flex-direction:row;align-items:center;justify-content:space-between}
+#report.local #results li{display:flex}
+#report.local #results dl{width:26%;grid-template-columns:1fr;margin:0}
+@media(max-width:805px){
+  #dashboard{align-items:start;flex-direction:column}
+  .import-grid{grid-template-columns:1fr;gap:12px}
+}

@@ -1,0 +1,10 @@
+main{max-width:800px}
+#state{font-weight:600;color:#944324}
+section{padding:clamp(16px,3vw,36px);margin:24px 0 36px}
+h2{line-height:1.25}
+section h2:not(:first-child){margin-top:1.5em}
+label{font-weight:700}
+textarea{font:15px/1.5 monospace;margin:8px 0 18px;resize:vertical}
+#result,#copied{color:#8b351f;font-weight:650}
+p{overflow-wrap:anywhere}
+#result:empty,#copied:empty{margin:0}

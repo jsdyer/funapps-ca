@@ -1,4 +1,4 @@
-import {advance, hint, newRun, score, span, stamps} from './crossing.mjs';
+import {advance, dailyRoute, hint, laneSteer, newRun, score, span, stamps} from './crossing.mjs';
 import {postcard} from './postcard.mjs';
 
 function createMixer() {
@@ -72,7 +72,7 @@ function createMixer() {
     update(wind, speed, weather, playing) {
       if (!ctx || !windGain || !engineGain) return;
       if (ctx.state === "suspended") return;
-      const storm = weather === "fog" || weather === "snow" || weather === "ice" ? 0.09 : 0.04;
+      const storm = weather === "Fog" || weather === "Snow" || weather === "Ice" ? 0.09 : 0.04;
       const targetWind = playing ? storm + Math.min(0.18, Math.abs(wind) * 0.08) : 0.02;
       windGain.gain.setTargetAtTime(muted ? 0 : targetWind, ctx.currentTime, 0.08);
       const eng = playing ? 0.018 + speed * 0.02 : 0;
@@ -101,7 +101,18 @@ const scene = postcard(canvas);
 const mixer = createMixer();
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const bestKey = 'funapps-hemmed-in-best';
-let best = 0;
+const dailyKey = 'funapps-hemmed-in-daily-v1';
+let best = 0, day = null, record = null;
+try { record = JSON.parse(localStorage.getItem(dailyKey)); } catch {}
+function dailyBest(date) {
+  return record?.day === date && Number.isFinite(record.best) ? record.best : 0;
+}
+function printDaily() {
+  const date = dailyRoute().day, today = dailyBest(date);
+  pick('#today').hidden = record?.day !== date;
+  pick('#today').textContent = 'Daily best · ' + today;
+}
+printDaily();
 try { best = Number(localStorage.getItem(bestKey)) || 0; } catch {}
 function printBest() {
   app.querySelectorAll('[data-best]').forEach(node => node.textContent = best ? 'Best ' + best : '');
@@ -112,13 +123,14 @@ const held = new Set();
 const tapUntil = new Map();
 const buttons = [...app.querySelectorAll('[data-hold]')];
 let muted = false, drag = null, pointer = null;
+let pressX = 0, pressTime = 0, lane = null;
 let sim = newRun(222), phase = 'title';
 sim.entities = [{kind:'truck', at:.86, x:-.48, paint:0, active:true}];
 function clearInput(){
   keys.clear();
   held.clear();
   tapUntil.clear();
-  drag = null;
+  drag = lane = null;
   pointer = null;
 }
 // Even a short tap should give a predictable, visible nudge.
@@ -132,7 +144,10 @@ function input(){
   const brake = down('brake') || keys.has('KeyS') || keys.has('ArrowDown');
   const peek = down('peek') || keys.has('Space') || keys.has('ShiftLeft') || keys.has('ShiftRight');
   const boost = keys.has('KeyW') || keys.has('ArrowUp');
-  const steer = (Number(right)-Number(left)) || (drag===null ? 0 : (drag-sim.x)*5);
+  if(left || right || drag!==null) lane=null;
+  const aim = lane===null ? null : laneSteer(sim,lane);
+  if(aim===null) lane=null;
+  const steer = (Number(right)-Number(left)) || (drag===null ? aim || 0 : (drag-sim.x)*5);
   const active = {left,right,brake,peek};
   for(const btn of buttons) btn.classList.toggle('active',active[btn.dataset.hold]);
   return {steer,brake,peek,boost};
@@ -145,27 +160,32 @@ function album(selector){
   stamps.forEach((name,i)=>{
     const chip=document.createElement('span');
     const got=sim.album.has(i);
-    chip.textContent=(got?'✓ ':'· ')+name;
+    chip.textContent=(got?'✓':'·')+name;
+    chip.setAttribute('aria-label', name + (got?' collected':' missing'));
     if (got) chip.className='got';
     row.append(chip);
   });
 }
+const hud={
+  distance:pick('[data-km]'), album:pick('[data-count]'), score:pick('[data-points]'),
+  weather:pick('#weather'), advice:pick('#radio'), nerves:pick('#nerves'), progress:pick('#progress')
+};
+function display(node,value){
+  if(node.textContent!==value) node.textContent=value;
+}
 function paint(){
   scene.draw(sim,phase==='title'||phase==='help',reduced.matches);
   if(phase!=='play') return;
-  const values={
-    '[data-km]':(span-sim.km).toFixed(1)+' km',
-    '[data-count]':sim.album.size+' / 5',
-    '[data-points]':String(score(sim)),
-    '#weather':sim.weather,
-    '#radio':hint(sim)
-  };
-  for (const [selector, value] of Object.entries(values)){
-    const node=pick(selector);
-    if(node.textContent!==value) node.textContent=value;
-  }
-  pick('#nerves').value=Math.round(sim.nerves);
-  pick('#progress').style.width=(sim.distance/80*100)+'%';
+  display(hud.distance,(span-sim.km).toFixed(1)+' km');
+  display(hud.album,sim.album.size+' / 5');
+  display(hud.score,String(score(sim)));
+  const conditions=sim.gust > 0 ? (sim.dir<0 ? '← Wind' : 'Wind →') : sim.weather;
+  display(hud.weather,(day ? 'Daily · ' : '') + conditions);
+  display(hud.advice,hint(sim));
+  const nerves=Math.round(sim.nerves);
+  if(hud.nerves.value!==nerves) hud.nerves.value=nerves;
+  const part=Math.floor(sim.km/span*1000)/10+'%';
+  if(hud.progress.style.width!==part) hud.progress.style.width=part;
 }
 
 function switchPhase(next){
@@ -188,12 +208,20 @@ function switchPhase(next){
   const focus={title:'[data-how]',pause:'[data-resume]',help:'[data-resume]',over:'[data-again]',play:'canvas'};
   canvas.tabIndex=-1;
   pick(focus[next]).focus({preventScroll:true});
-  if(!playing) mixer.setMuted(true);
-  else mixer.setMuted(muted);
+  if(!playing){
+    mixer.setMuted(true);
+    cancelAnimationFrame(frame);
+    if(next==='title') printDaily();
+  } else {
+    mixer.setMuted(muted);
+    last=performance.now();
+    frame=requestAnimationFrame(tick);
+  }
   scene.resize();
   paint();
 }
-function begin(seed){
+function begin(seed, routeDay=null){
+  day=routeDay;
   if(!muted) mixer.unlock();
   sim=newRun(seed);
   debt=0;
@@ -206,15 +234,36 @@ function finish(){
     try {localStorage.setItem(bestKey,String(best));} catch {}
     printBest();
   }
+  const dailyResult=pick('#daily-result');
+  dailyResult.hidden=!day;
+  if(day) {
+    const previous=dailyBest(day);
+    const high=Math.max(total,previous);
+    record={day,best:high};
+    try {localStorage.setItem(dailyKey,JSON.stringify(record));} catch {}
+    const gain=total>previous && previous ? ' · Improved by '+(total-previous) : '';
+    dailyResult.textContent=day+' UTC · Daily best '+high+gain;
+  }
+  pick('[data-again]').textContent=day?'Retry daily':'Retry route';
+  pick('[data-offer-daily]').hidden=!!day;
   pick('#result').textContent=sim.km.toFixed(1)+' km · '+(sim.result==='arrived'?'Borden-Carleton, PEI':'Northumberland Strait');
   pick('#end-title').textContent=sim.result==='arrived'?'Welcome to PEI!':'Nerves got you.';
   album('#end');
   const count=(n,name,plural=name+'s')=>n+' '+(Number(n)===1?name:plural);
-  pick('#breakdown').textContent=[
+  const stats=[
     count(sim.glimpses,'stamp'),count(sim.passes,'clean pass','clean passes'),
     count(sim.scrapes,'scrape'),count(sim.bumps,'truck bump')
-  ].join(' · ')+'. You earned '+count(Math.floor(60*sim.view),'view point')+' in '+count(sim.look.toFixed(1),'second')+'.';
-  pick('#coach').textContent=sim.bumps>2?'Try easing off when a trailer appears. Move across before it reaches the wagon.':sim.scrapes>2?'Try shorter taps. Leave room for gusts on either side.':sim.album.size===5?'All five stamps collected. That earned a 250-point bonus!':'Collect all five designs to earn a 250-point bonus.';
+  ].join(' · ');
+  const view=sim.look ? ' You earned '+count(Math.floor(60*sim.view),'view point')+' in '+count(sim.look.toFixed(1),'second')+'.' : '';
+  pick('#breakdown').textContent=stats+'.'+view;
+  let coach='Collect all five designs to earn a 250-point bonus.';
+  if(sim.bumps>2) coach='Ease off when a trailer appears. Follow the chevrons past it.';
+  else if(sim.scrapes>2) coach='Tap the lane once and let the wagon settle before steering again.';
+  else if(sim.album.size===stamps.length) {
+    coach='Full album! You earned 250 extra points.';
+    if(!sim.look) coach+=' Try holding Sit up on the hump for double view points.';
+  }
+  pick('#coach').textContent=coach;
   pick('#score').textContent=total+' points';
   switchPhase('over');
 }
@@ -225,8 +274,15 @@ function back(){
   if(phase==='pause') switchPhase('play');
   else if(phase==='help') switchPhase('title');
 }
-pick('[data-start]').onclick=pick('[data-fresh]').onclick=()=>begin(Date.now());
-pick('[data-again]').onclick=()=>begin(sim.seed);
+function startDaily() {
+  const route=dailyRoute();
+  begin(route.seed,route.day);
+}
+pick('[data-start]').onclick=()=>begin(Date.now());
+pick('[data-daily]').onclick=startDaily;
+pick('[data-fresh]').onclick=()=>begin(Date.now());
+pick('[data-offer-daily]').onclick=startDaily;
+pick('[data-again]').onclick=()=>begin(sim.seed,day);
 pick('[data-how]').onclick=()=>switchPhase('help');
 pick('[data-pause]').onclick=pause;
 pick('[data-resume]').onclick=back;
@@ -278,23 +334,36 @@ function updateDrag(e){
   drag=Math.min(.78,Math.max(-.78,(e.clientX-rect.left-rect.width/2)/road));
 }
 canvas.onpointerdown=e=>{
-  if(phase!=='play') return;
+  if(phase!=='play' || pointer!==null || e.button!==0) return;
   pointer=e.pointerId;
+  pressX=e.clientX;
+  pressTime=sim.elapsed;
+  lane=null;
   canvas.setPointerCapture(pointer);
   updateDrag(e);
 };
-canvas.onpointermove=e=>{ if(e.pointerId===pointer) updateDrag(e); };
+canvas.onpointermove=e=>{
+  if(e.pointerId!==pointer) return;
+  if(Math.abs(e.clientX-pressX)>8) pressTime=-1;
+  updateDrag(e);
+};
 canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=e=>{
-  if(e.pointerId===pointer){drag=null;pointer=null;}
+  if(e.pointerId!==pointer) return;
+  if(e.type==='pointerup' && sim.elapsed-pressTime < .3 && Math.abs(e.clientX-pressX)<=8){
+    lane=drag<0 ? -1 : 1;
+  }
+  drag=null;
+  pointer=null;
 };
 new ResizeObserver(()=>{scene.resize();paint();}).observe(canvas);
-let last=performance.now(), debt=0;
+let last=0, debt=0, frame=0;
 function tick(now){
-  requestAnimationFrame(tick);
+  if(phase!=='play') return;
+  frame=requestAnimationFrame(tick);
   const delta=Math.min(.09,Math.max(0,now-last)/1000);
   last=now;
-  if(phase!=='play') return;
   debt+=delta;
+  if(debt<1/60) return;
   const action=input();
   const {scrapes,bumps,glimpses}=sim;
   sim.braking=action.brake;
@@ -309,8 +378,7 @@ function tick(now){
   paint();
   if(sim.result) finish();
 }
-requestAnimationFrame(tick);
 
 // The ticket can paint before the modules arrive on slower connections.
 pick('[data-start]').textContent='Start crossing →';
-pick('[data-start]').disabled=pick('[data-how]').disabled=false;
+pick('[data-start]').disabled=pick('[data-daily]').disabled=pick('[data-how]').disabled=false;

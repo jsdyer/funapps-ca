@@ -1,6 +1,7 @@
 (() => {
   if (window.parent === window) return;
   const root = location.pathname.split('/').slice(0, 3).join('/') + '/';
+  parent.postMessage({action: "game-ready"}, location.origin);
   window.addEventListener('keydown', event => {
     if (event.target.matches('input, textarea, select, [contenteditable]')) return;
     if (event.key === '/' || event.key === 'Escape') {

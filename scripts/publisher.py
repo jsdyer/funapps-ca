@@ -45,10 +45,18 @@ def article_placement(config):
 
 
 def privacy_body(template, analytics, config):
-    statistics = ("FunApps uses Umami to count page views and interactions such as launching a game, saving an activity "
-                  "or opening a deal. Events identify the game or item. The script is configured to respect your "
-                  "browser’s Do Not Track preference." if analytics else
-                  "The hub’s optional Umami page and activity counters are currently off.")
+    statistics = ("FunApps uses Umami to count page views, game links, use of game controls, share actions, "
+                  "saved activities and visits to deals. We count an additional interaction if you use the game "
+                  "controls again after at least 30 seconds with the page visible. These events include game or item "
+                  "names. We leave out typed text, scores, recipients and URL queries. Umami receives technical details "
+                  "such as the page path, referring site, screen size and language. We respect Do Not Track and "
+                  "Global Privacy Control. <a href=\"#statistics-choice\">Change your choice on this device</a>." if analytics else
+                  "FunApps is not currently collecting usage statistics through Umami.")
+    if analytics:
+        template = template.replace("<!-- ANALYTICS_DISCLOSURE --></p>",
+            '<!-- ANALYTICS_DISCLOSURE --></p><div id="statistics-choice"><button type="button" hidden '
+            'class="button button-dark" id="toggle-stats">Exclude this browser</button>'
+            '<p role="status" id="choice-status"></p></div><script defer src="/arcade/choice.js"></script>')
     if config.article_slot:
         advertising = ("The Avro Arrow article connects to Google to display privacy choices and may show an advertisement. "
                        "You can reopen the article’s privacy and cookie settings to review participating partners "

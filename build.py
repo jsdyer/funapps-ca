@@ -27,8 +27,15 @@ BLACK_FRIDAY_PATH = "/articles/avro-arrow-black-friday/"
 BLACK_FRIDAY_PUBLISHED = "2026-11-26"
 LIGHTS_PATH = "/articles/reading-the-lights/"
 LIGHTS_PUBLISHED = "2026-12-12"
+# The homepage bulletin and the Freshly updated filter share one release list.
+ARCADE_NEWS = {
+    "donair-dash": ("Donair Drop", "Diced onion, tomato and white sauce. Let the lettuce fly by."),
+    "confederation-bridge": ("Hemmed In", "Take the daily crossing to PEI and see if you can collect all five stamps."),
+    "newfoundland-ferry": ("Newfoundland Ferry", "Board at midnight and watch for the lane signs to swap places."),
+    "sugar-shack-shift": ("Sugar Shack Shift", "Try a new wind forecast and syrup target each day."),
+}
 COLLECTIONS = {
-    "updated": {"sugar-shack-shift", "confederation-bridge", "newfoundland-ferry"},
+    "updated": set(ARCADE_NEWS),
     "maritime": {"harbour-lights", "boardwalk-bandit", "bring-em-in", "fundy-tidekeeper",
                  "cabot-trail", "confederation-bridge", "kouchibouguac-cycle", "pei-potato-harvest",
                  "donair-dash", "shell-shocked", "maritime-merchant", "bluenose", "black-rocks",
@@ -149,14 +156,39 @@ def read_guides(config):
     return notes
 
 
-def analytics_tag():
+def umami_settings():
+    """Only the public snippet goes into the build. Never read a reporting key."""
+    empty = {"scriptUrl": "", "websiteId": "", "api": "https://api.umami.is/v1"}
+    if os.environ.get("CONTEXT", "production") != "production":
+        return empty
     url = os.environ.get("UMAMI_SCRIPT_URL", "").strip()
     website = os.environ.get("UMAMI_WEBSITE_ID", "").strip()
     if not url and not website:
-        return ""
-    validate_url(url, "UMAMI_SCRIPT_URL")
+        config = json.loads((ROOT / "umami.json").read_text())
+        if set(config) != {"websiteId", "scriptUrl"}:
+            raise ValueError("Only the public script URL and website ID belong in umami.json")
+        url, website = config["scriptUrl"].strip(), config["websiteId"].strip()
+    if not url and not website:
+        return empty
+    parsed = validate_url(url, "UMAMI_SCRIPT_URL")
+    if (not re.fullmatch(r"[a-zA-Z0-9.-]+(?::[0-9]{1,5})?", parsed.netloc)
+            or not re.fullmatch(r"/[a-zA-Z0-9._/-]+", parsed.path)
+            or ".." in parsed.path or not re.fullmatch(r"[a-fA-F0-9-]{36}", website)):
+        raise ValueError("Use the public Umami HTTPS script URL and website UUID")
     website_id = UUID(website)
-    return f'<script defer src="{esc(url)}" data-website-id="{website_id}" data-domains="funapps.ca,www.funapps.ca" data-do-not-track="true"></script>'
+    if not website_id.int:
+        raise ValueError("Use the assigned Umami website UUID")
+    api = empty["api"] if parsed.hostname == "cloud.umami.is" else f"https://{parsed.netloc}/api"
+    return {"scriptUrl": url, "websiteId": str(website_id), "api": api}
+
+
+def analytics_tag():
+    settings = umami_settings()
+    if not settings["websiteId"]:
+        return ""
+    return (f'<script defer src="/arcade/measurement.js" data-src="{esc(settings["scriptUrl"])}" '
+            f'data-website-id="{settings["websiteId"]}" data-domains="funapps.ca,www.funapps.ca" '
+            'data-do-not-track="true" data-exclude-search="true" data-exclude-hash="true"></script>')
 
 
 def game_card(game, source="arcade"):
@@ -361,6 +393,13 @@ def build():
                     {"@type":"ListItem", "position":position, "name":app["name"], "url":base + "/apps/" + app["slug"] + "/"}
                     for position, app in enumerate(apps, len(games) + 1)]}}
     source = source.replace("<!-- STRUCTURED_DATA -->", '<script type="application/ld+json">' + json_ld(data) + '</script>')
+    news = "".join(
+        f'<a href="/play/{slug}/" data-umami-event="game-launch" data-umami-event-game="{slug}" '
+        f'data-umami-event-source="bulletin"><img src="/icons/{slug}.png" width="44" height="44" '
+        f'alt="" loading="lazy"><span><strong>{esc(name)} <span aria-hidden="true">→</span></strong>'
+        f'{esc(note)}</span></a>'
+        for slug, (name, note) in ARCADE_NEWS.items() if any(g["slug"] == slug for g in games))
+    source = source.replace("<!-- ARCADE_NEWS -->", news)
     source = source.replace("<!-- APP_SHELVES -->", lifestyle.home_sections(apps))
     source = source.replace("<!-- ANALYTICS -->", analytics_tag())
     source = source.replace("<!-- ARCADE_ASSETS -->", arcade.assets())
@@ -411,6 +450,8 @@ def build():
     previews = DIST / "previews"
     previews.mkdir()
     arcade.write_directory(DIST, games, arcade.picks(games))
+    measurement = umami_settings()
+    (DIST / "admin/stats/settings.json").write_text(json.dumps(measurement) + "\n")
     rewrites = {g["legacy_url"]: g["url"] for g in games if g.get("legacy_url")}
     rewrites["https://clams-funapps.netlify.app/"] = base + "/play/clams-and-chips/"
     for game in games:
@@ -467,12 +508,18 @@ def build():
     for slug in ("harbour-lights", "yesterdays-internet"):
         headers += f"/play/{slug}/*\n  Content-Security-Policy: frame-ancestors 'self' https://coolcode.ca\n"
     headers += ("/admin/*\n  Cache-Control: no-store\n  Referrer-Policy: no-referrer\n"
-                "  X-Robots-Tag: noindex, nofollow\n  Content-Security-Policy: default-src 'none'; "
-                "img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; "
-                "connect-src 'self' https://api.github.com; object-src 'none'; form-action 'none'; "
-                "frame-ancestors 'none'; base-uri 'none'\n")
+                "  X-Robots-Tag: noindex, nofollow\n")
+    api = urlsplit(measurement["api"])
+    for route, origin in (("/admin/", "https://api.github.com"),
+                          ("/admin/index.html", "https://api.github.com"),
+                          ("/admin/setup/*", ""),
+                          ("/admin/stats/*", f"{api.scheme}://{api.netloc}")):
+        headers += (route + "\n  Content-Security-Policy: default-src 'none'; "
+                    "img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; "
+                    f"connect-src 'self' {origin}; object-src 'none'; form-action 'none'; "
+                    "frame-ancestors 'none'; base-uri 'none'\n")
     (DIST / "_headers").write_text(headers)
-    missing = page_head("Page not found | FunApps", "That page is missing. Find your next game at FunApps.", base + "/404.html")
+    missing = page_head("Page not found | FunApps", "That page is missing. Find your next game at FunApps.", base + "/404.html", analytics=False)
     missing = missing.replace("</head>", '<meta name="robots" content="noindex">\n</head>')
     (DIST / "404.html").write_text(missing + '<main id="main" class="detail-main missing-page"><p class="eyebrow">404 · A wrong turn</p><h1>This one got away.</h1><p>There is plenty more to play. Head back to the games and pick something good.</p><a class="button button-dark" href="/">Back to FunApps</a></main></body></html>')
     print(f"Built {len(games)} game pages and {len(sitemap_urls(config, games))} sitemap URLs in dist/")

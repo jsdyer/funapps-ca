@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Set up Umami Cloud · FunApps</title>
+<link rel="icon" href="/arcade/maple.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/arcade/bar.css">
+<link rel="stylesheet" href="../desk.css">
+<link rel="stylesheet" href="./setup.css">
+<script src="./setup.js" defer></script>
+</head>
+<body>
+<header><a href="/"><img src="/arcade/maple.svg" alt="" width="38" height="38">funapps.ca</a><a href="../stats/">Game stats</a></header>
+<main>
+<p class="kicker">Arcade administration</p>
+<h1>Set up Umami Cloud</h1>
+<p id="state" role="status">Checking the published settings…</p>
+<noscript>Enable JavaScript to check the public tracking code.</noscript>
+<section>
+  <h2>1. Register the site</h2>
+  <p>Open <a href="https://cloud.umami.is/" rel="noopener noreferrer" target="_blank">Umami Cloud</a>. Choose <b>Websites → Add website</b>. Enter <b>FunApps</b> for the name and <b>funapps.ca</b> for the domain. Save, then open <b>Edit → Tracking code</b> for FunApps. The free Hobby plan can collect visits and game events.</p>
+  <h2>2. Check the public code</h2>
+  <p>Paste the public script or website ID below. This page reads the text locally. It never runs pasted code. Keep API keys and passwords out of this field.</p>
+  <label for="snippet">Public tracking code or website ID</label>
+  <textarea id="snippet" rows="3" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="1200"></textarea>
+  <button class="primary" type="button" id="validate">Check code</button>
+  <p role="status" id="result"></p>
+  <div id="publish" hidden>
+    <h2>3. Publish the connection</h2>
+    <p>Confirm the ID matches funapps.ca in Umami, then copy this configuration. Open the GitHub editor, replace the entire contents of <code>umami.json</code> with it and commit to <b>main</b>. Netlify rebuilds the site automatically.</p>
+    <label for="payload">Public configuration</label>
+    <textarea id="payload" readonly rows="4" spellcheck="false"></textarea>
+    <div class="tools"><button id="copy" type="button" class="primary">Copy configuration</button><a href="https://github.com/jsdyer/funapps-ca/edit/main/umami.json" target="_blank" rel="noopener noreferrer">Edit on GitHub →</a></div>
+    <p id="copied" role="status"></p>
+  </div>
+</section>
+<h2>Check your first visit</h2>
+<p>After publishing, open the arcade and play a game. Check the visit in Umami first, then <a href="../stats/">load the private report</a> to compare games. You can exclude your own browser from the <a href="/privacy/#statistics-choice">privacy page</a> once the tracker is active.</p>
+<p>On Hobby, use the Umami dashboard and import page counts here for free. Automatic reports require an API-enabled plan. Never commit a reporting key to GitHub.</p>
+</main>
+</body></html>

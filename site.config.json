@@ -345,7 +345,8 @@
       "color": "#c9cfc8",
       "technology": "Canvas 2D",
       "controls": [
-        "Use A and D, the arrow keys, Left and Right or drag the road. Hold S or Ease off to slow down.",
+        "Tap a lane to move across or drag to steer precisely. Use A and D or the arrow keys on a keyboard. Hold S or Ease off to slow down.",
+        "Watch for chevrons near trucks and ice. Daily crossing gives everyone the same traffic each UTC day, with a separate best score on this device.",
         "Drive through gold stamps to steady your nerves. Each earns 125 points. Find all five designs for another 250.",
         "Hold Space or Sit up for view points. Steering gets softer. Earn double on the hump between 6.1 and 6.8 km. Press P to pause."
       ],
@@ -457,14 +458,14 @@
       "slug": "donair-dash",
       "name": "Donair Drop",
       "url": "https://funapps.ca/play/donair-dash/",
-      "description": "A quick shift at the donair counter. Catch the right toppings in order, dodge the extras, and see how many donairs you can serve in 60 seconds.",
+      "description": "Catch shaved beef, diced white onion, tomato and sweet white sauce on a pita. How many Halifax donairs can you serve in 60 seconds?",
       "category": "Food & frenzy",
       "icon": "🥙",
       "color": "#efcb9c",
       "include_play_url_in_sitemap": true,
       "controls": [
-        "Follow the order and catch its toppings in sequence.",
-        "Dodge unwanted extras and serve before the 60-second shift ends."
+        "Drag the tray or use the arrow keys or A and D. A gold ring marks the next catch.",
+        "Start with pita and shaved beef. Check whether diced white onion or tomato comes next. Finish with white sauce. Let everything else fall past your tray. Press P to pause."
       ],
       "custom_domain": "donair.funapps.ca",
       "audited_at": "2026-11-23",

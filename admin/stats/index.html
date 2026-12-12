@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en-CA"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Game stats · FunApps administration</title>
+<link rel="icon" href="/arcade/maple.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/arcade/bar.css">
+<link rel="stylesheet" href="../desk.css">
+<link rel="stylesheet" href="./stats.css">
+<script defer src="./stats.js"></script>
+</head>
+<body>
+<header><a href="/"><img src="/arcade/maple.svg" alt="" width="38" height="38">funapps.ca</a><a href="../">Featured games</a></header>
+<main>
+<p class="kicker">Arcade administration</p>
+<h1>Game stats</h1>
+<p>See which games people open, where they try the controls and what they share. The featured list stays in your hands.</p>
+<noscript>Enable JavaScript to load a private report from Umami.</noscript>
+<div role="status" id="feedback"></div>
+<section id="setup" hidden>
+  <img src="/arcade/maple.svg" width="58" height="58" alt="">
+  <div>
+    <h2>Connect FunApps to Umami</h2>
+    <p>Register funapps.ca in Umami, then connect the public tracking script. The report starts with visits recorded after setup.</p>
+    <a class="action" href="../setup/">Set up Umami →</a>
+  </div>
+</section>
+<div id="access" hidden>
+  <section id="dashboard">
+    <div>
+      <h2>Check the arcade in Umami</h2>
+      <p>Choose funapps.ca and a date range. In Pages, filter for <code>/play/</code> to see game views. In Events, choose <code>game-interaction</code> for first inputs or <code>game-engaged</code> for follow-up inputs after 30 seconds. Look for the <code>game</code> property to compare titles.</p>
+    </div>
+    <a id="open" class="action" target="_blank" rel="noopener noreferrer">Open Umami ↗</a>
+  </section>
+  <section>
+    <h2>Rank game views here</h2>
+    <p>Works without an API key<span id="free-plan"> on Umami Cloud Hobby</span>. Paste one page path and its view count per line, or choose a CSV or TSV file with Pages and Views columns. Use one date range at a time. This browser processes the data locally and discards it when you leave.</p>
+    <div class="import-grid">
+      <label>Page paths and views
+        <textarea id="pages" rows="3" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="500000" placeholder="/play/harbour-lights/    42&#10;/play/jellybean-row/    31"></textarea>
+      </label>
+      <div>
+        <label>Or choose a file up to 500 KB
+          <input type="file" id="file" accept=".csv,.tsv,.txt" autocomplete="off">
+        </label>
+        <button class="primary" type="button" id="rank">Rank game views</button>
+      </div>
+    </div>
+    <p id="problem" role="status"></p>
+  </section>
+  <section>
+  <details id="advanced">
+  <summary>Optional live report <span id="paid-plan">· Umami Cloud Pro or higher</span></summary>
+  <p>Your browser sends the key directly to <strong id="destination"></strong> for this report. The page doesn’t save it. Use a key with access to FunApps from your Umami profile under Settings → API keys.</p>
+  <div class="controls">
+    <label>Period<select id="period">
+      <option value="1">Last 24 hours</option>
+      <option value="7" selected>Last 7 days</option>
+      <option value="30">Last 30 days</option>
+    </select></label>
+    <label>Umami API key<input id="api-key" type="password" autocomplete="off" spellcheck="false" autocapitalize="none"></label>
+    <button id="load" class="primary" type="button">Load report</button>
+  </div>
+  </details>
+  </section>
+</div>
+<div id="report" hidden>
+  <div class="tools">
+    <h2 id="range"></h2>
+    <button id="clear" type="button">Clear report</button>
+  </div>
+  <p class="fine" id="interval"></p>
+  <dl id="totals"></dl>
+  <section>
+    <div class="tools">
+      <h2>Game rankings</h2>
+      <label id="sort" class="sort">Rank by
+        <select id="order">
+          <option value="inputs">First inputs</option>
+          <option value="engaged">30 sec+</option>
+          <option value="views">Game views</option>
+          <option value="launches">Play clicks</option>
+          <option value="shares">Shares</option>
+        </select>
+      </label>
+    </div>
+    <p id="notes"></p>
+    <p id="warning" hidden></p>
+    <ol id="results"></ol>
+    <p id="empty" hidden>No activity was recorded for the listed games in this period.</p>
+    <details id="definitions">
+      <summary>How to read the numbers</summary>
+      <p>Game views count visits to play pages, including reloads and direct links. A first input counts once when someone uses the controls on a loaded game page. It can include a menu tap. It doesn’t tell us how long they played or whether they finished.</p>
+      <p>30 sec+ counts a follow-up input after at least 30 seconds with the game visible since the first input. Reading or pausing can account for part of that time.</p>
+      <p>Play clicks count links on FunApps. A bookmark skips that step. Shares count recorded share actions, including manual copy prompts. A share doesn’t confirm the link reached someone else.</p>
+      <p>Numbers include only activity that reached Umami. A page can load before the selected period and receive its first input during it. Rankings include current games with recorded activity. Stars mark the current featured list.</p>
+    </details>
+  </section>
+  <p><a href="../">Edit featured games →</a></p>
+</div>
+</main>
+</body></html>

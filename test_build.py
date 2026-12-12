@@ -109,7 +109,7 @@ class CatalogueBuildTests(unittest.TestCase):
                     publisher.settings()
 
     def test_analytics_requires_an_explicit_public_site(self):
-        with patch.dict("os.environ", {}, clear=True):
+        with patch.dict("os.environ", {}, clear=True), patch.object(Path, "read_text", return_value='{"scriptUrl":"","websiteId":""}'):
             self.assertEqual(build.analytics_tag(), "")
         options = {"UMAMI_SCRIPT_URL": "https://stats.example.com/script.js",
                    "UMAMI_WEBSITE_ID": "bf1a19b6-e3a8-44fa-9480-d2edb6355047"}
@@ -118,6 +118,39 @@ class CatalogueBuildTests(unittest.TestCase):
         with patch.dict("os.environ", {**options, "UMAMI_SCRIPT_URL": "javascript:alert(1)"}):
             with self.assertRaises(ValueError):
                 build.analytics_tag()
+
+    def test_cloud_tracking_is_configured_once_and_private_reports_stay_separate(self):
+        snippet = {"scriptUrl": "https://cloud.umami.is/script.js", "websiteId": "bf1a19b6-e3a8-44fa-9480-d2edb6355047"}
+        with patch.dict("os.environ", {}, clear=True), patch.object(Path, "read_text", return_value=json.dumps(snippet)):
+            self.assertEqual(build.umami_settings()["api"], "https://api.umami.is/v1")
+            self.assertIn('data-website-id="' + snippet["websiteId"] + '"', build.analytics_tag())
+        with patch.dict("os.environ", {}, clear=True), patch.object(Path, "read_text", return_value=json.dumps({**snippet, "apiKey": "invalid"})):
+            with self.assertRaises(ValueError):
+                build.umami_settings()
+        options = {"UMAMI_SCRIPT_URL": snippet["scriptUrl"], "UMAMI_WEBSITE_ID": snippet["websiteId"]}
+        for context in ("deploy-preview", "branch-deploy", "dev"):
+            with patch.dict("os.environ", {**options, "CONTEXT": context}):
+                self.assertEqual(build.analytics_tag(), "")
+                self.assertEqual(build.umami_settings()["websiteId"], "")
+        with tempfile.TemporaryDirectory() as temp, patch.dict("os.environ", options, clear=True):
+            dist = Path(temp) / "dist"
+            with patch.object(build, "DIST", dist):
+                build.build()
+            self.assertEqual(json.loads((dist / "admin/stats/settings.json").read_text()),
+                             {**snippet, "api": "https://api.umami.is/v1"})
+            self.assertIn("toggle-stats", (dist / "privacy/index.html").read_text())
+            for page in dist.rglob("*.html"):
+                rel = page.relative_to(dist)
+                if rel.parts[0] in ("admin", "privacy", "contact") or page.name == "game.html":
+                    self.assertNotIn("measurement.js", page.read_text(), rel)
+                elif page.name == "index.html" and rel.parts[0] in ("play", "games", "apps", "articles"):
+                    self.assertEqual(page.read_text().count("measurement.js"), 1, rel)
+            home = (dist / "index.html").read_text()
+            self.assertEqual(home.count("measurement.js"), 1)
+            self.assertLess(home.index('id="arcade"'), home.index('id="canadian-stories"'))
+            self.assertLess(home.index('id="canadian-stories"'), home.index('id="apps"'))
+            self.assertEqual(home.count('data-umami-event-source="bulletin"'), len(build.ARCADE_NEWS) + 2)
+            self.assertEqual(home.count('data-umami-event="app-open"'), 4)
 
     def test_every_lifestyle_app_and_regional_guide_has_a_sitemap_url(self):
         apps = build.lifestyle.read("apps.json")
