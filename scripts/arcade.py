@@ -6,7 +6,7 @@ import json
 import re
 import shutil
 
-from scripts import portable_games
+from scripts import portable_games, views
 from scripts.game_favicons import apply_favicons
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -109,7 +109,7 @@ def bar(game=None, guide=None):
         panel = f'''<dialog class="fa-modal" id="fa-tips" aria-labelledby="fa-tips-title">
 <div class="fa-top"><h2 id="fa-tips-title">{escape(game["name"])}</h2><button type="button" class="fa-close" aria-label="Close tips">×</button></div>
 <div class="fa-notes"><p>{escape(PLAY_COPY[slug]["description"])}</p>
-<h3>How to play</h3><ul>{controls}</ul>
+{views.help_text(slug)}<h3>How to play</h3><ul>{controls}</ul>
 <h3>{escape(guide["heading"])}</h3><p>{escape(guide["strategy"])}</p>
 <h3>Try this round</h3><p>{escape(guide["challenge"])}</p>
 <a href="/games/{slug}/" target="_top">Full guide &amp; related games</a>{reading}</div></dialog>'''
@@ -117,7 +117,7 @@ def bar(game=None, guide=None):
 <nav aria-label="Arcade navigation"><a class="fa-home" href="/" target="_top" aria-label="FunApps home">
 <img src="/arcade/maple.svg" width="29" height="29" alt=""><span>funapps<b>.ca</b></span></a>
 <a class="fa-list" href="/#arcade" target="_top">All games</a>{info}
-<div class="fa-options">{finder()}{tools}</div></nav></div>{panel}'''
+<div class="fa-options">{views.switch(game["slug"]) if game else ""}{finder()}{tools}</div></nav></div>{panel}'''
 
 
 def poster_description(game):
@@ -223,6 +223,8 @@ def build_play(dist, game, guide, rewrites, analytics):
         if slug in {"loonie-meltdown", "return-chute", "boardwalk-bandit", "great-maritime-gauntlet"}:
             child = child.replace("location.href", f'("{game["url"]}" + location.search + location.hash)')
         child_head = f'<link rel="canonical" href="{game["url"]}">\n' + head
+        if slug in views.GAMES:
+            child_head += '<script src="/arcade/view-switch.js"></script>'
         child = child.replace('</head>', child_head + '<meta name="robots" content="noindex"><script src="/arcade/inside.js"></script></head>', 1)
         (place / "game.html").write_text(child)
         for other in place.glob('*.html'):

@@ -2,7 +2,8 @@ import {passages, dailyPassage, par, initialState, allowed, advance, target} fro
 import {river} from './river.mjs';
 
 const $=id=>document.getElementById(id);
-const draw=river($('board'));
+const original=river($('board'));
+let draw=original;
 const totalPar=passages.reduce((sum,p)=>sum+par(p),0);
 const modes={classic:{index:0,scores:[]},daily:{index:0,puzzle:dailyPassage()}};
 const actions=['fill','drain','gate','move'];
@@ -52,9 +53,12 @@ function render(reset=false) {
   share.hidden=!done||!final;
   if(!share.hidden){
     const label=daily?'Daily lock '+p.key:'Three locks';
-    const result='Rideau Lockmaster · '+label+' in '+total+' moves. https://funapps.ca/play/rideau-lockmaster/'+(daily?'?mode=daily':'');
     share.textContent='Copy score';
     share.onclick=async()=>{
+      const url=new URL('https://funapps.ca/play/rideau-lockmaster/');
+      if(daily)url.searchParams.set('mode','daily');
+      if(window.funappsViews?.alternate)url.searchParams.set('view','3d');
+      const result='Rideau Lockmaster · '+label+' in '+total+' moves. '+url;
       try{await navigator.clipboard.writeText(result);share.textContent='Copied!';}
       catch{window.prompt('Copy your result',result);}
     };
@@ -124,3 +128,39 @@ window.addEventListener('keydown',event=>{
   if(!event.repeat){if(id==='undo')undo();else act(id);}
 });
 select(new URLSearchParams(location.search).get('mode')==='daily'?'daily':'classic');
+
+// The route, history and scores above are shared by both renderers. Until the
+// first 3D request there is no WebGL context and no 3D download.
+let model;
+let version=0;
+window.funappsViews?.register(async alternate=>{
+  const token=++version;
+  const board=$('board');
+  if(alternate && !model){
+    const {makeDiorama}=await import('./diorama.mjs');
+    if(token!==version)return;
+    const canvas=document.createElement('canvas');
+    canvas.id='diorama';
+    canvas.setAttribute('role','img');
+    canvas.setAttribute('aria-label','Miniature canal lock viewed from above. The boat travels from left to right.');
+    const view=makeDiorama(canvas,active=>{
+      canvas.remove();
+      model=null;
+      if(active){
+        draw=original;board.hidden=false;
+        draw(route.p,route.s,route===modes.daily?1:route.index,true);
+        window.funappsViews?.fallback();
+      }
+    });
+    canvas.hidden=true;board.after(canvas);
+    model={canvas,...view};
+  }
+  const nextDraw=alternate?model.paint:original;
+  nextDraw(route.p,route.s,route===modes.daily?1:route.index,true);
+  if(model){
+    if(!alternate)model.stop();
+    model.canvas.hidden=!alternate;
+  }
+  draw=nextDraw;
+  board.hidden=alternate;
+});

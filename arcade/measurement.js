@@ -33,17 +33,25 @@
   tracker.async = true;
   const game = document.querySelector('meta[name="funapps-game-id"]')?.content;
   const pending = [];
-  function record(name) {
+  function record(name, properties = {}) {
     if (excluded()) return;
-    if (!window.umami?.track) { pending.push(name); return; }
-    try { window.umami.track(name, {game})?.catch?.(() => {}); } catch {}
+    if (!window.umami?.track) { pending.push([name, properties]); return; }
+    try { window.umami.track(name, {game, ...properties})?.catch?.(() => {}); } catch {}
   }
   tracker.addEventListener('load', () => {
-    if (window.umami?.track) pending.splice(0).forEach(record);
+    if (window.umami?.track) pending.splice(0).forEach(args => record(...args));
   });
   document.head.append(tracker);
   if (!game || location.pathname !== (game === 'packet-trace' ? '/packet-trace/' : '/play/' + game + '/')) return;
 
+  const group = document.querySelector('[data-view-group]');
+  if (group) {
+    document.addEventListener('funapps-view', event => {
+      if (!['keyboard', 'button', 'link', 'fallback'].includes(event.detail?.source)) return;
+      record('game-view', {view: group.dataset.current, source: event.detail.source});
+    });
+  }
+  const currentView = () => group ? {view: group.dataset.current} : {};
   let elapsed = 0, since = null, engaged = false;
   // No timer or background heartbeat. A later real input is required.
   document.addEventListener('visibilitychange', () => {
@@ -57,14 +65,14 @@
     const target = event.target;
     if (!target?.closest || target.closest('.fa-bar,.fa-modal,.fa-restore,a,textarea,[contenteditable],input:not([type=range]):not([type=radio]):not([type=checkbox]),[id*="share"],[data-share-trigger]')) return;
     if (event.type === 'keydown') {
-      if (event.repeat || !/^(Arrow(Left|Right|Up|Down)|Enter| |[a-zA-Z0-9])$/.test(event.key)) return;
+      if (event.repeat || (group && event.code === 'KeyV') || !/^(Arrow(Left|Right|Up|Down)|Enter| |[a-zA-Z0-9])$/.test(event.key)) return;
     } else if (!target.closest('button,canvas,svg,input,select,[role="button"],[role="slider"],[role="application"],[tabindex="0"]')) return;
     if (since === null) {
       since = performance.now();
-      record('game-interaction');
+      record('game-interaction', currentView());
     } else if (performance.now() - since + elapsed >= 30000) {
       engaged = true;
-      record('game-engaged');
+      record('game-engaged', currentView());
     }
   }
   const documents = new WeakSet();

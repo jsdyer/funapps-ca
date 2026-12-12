@@ -1111,7 +1111,7 @@
       last = now;
       const prevPhase = game.state.phase;
       const prev = Math.ceil(game.state.timeLeft);
-      game.tick(dt);
+      if (!loading) game.tick(dt);
       if (prevPhase !== "over" && game.state.phase === "over") {
         sfx.horn();
         if (game.state.newBest) writeBest(game.state.best);
@@ -1136,6 +1136,69 @@
       if (document.visibilityState === "visible") sfx.resume();
       else pauseIfPlaying();
     };
+    let model, loading = false;
+    function flatView() {
+      model?.dispose();
+      model = null;
+      root2.classList.remove("jb-miniature");
+      lastPositions = null;
+    }
+    window.funappsViews?.register(async alternate => {
+      if (!alternate) {
+        flatView();
+        paintCanvas();
+        return;
+      }
+      if (model) return;
+      loading = true;
+      try {
+        const {miniature} = await import("./miniature.mjs");
+        model = miniature(canvas, () => {
+          flatView();
+          window.funappsViews?.fallback();
+        });
+        root2.classList.add("jb-miniature");
+        lastPositions = null;
+        paintCanvas();
+      } catch(error) {
+        flatView();
+        paintCanvas();
+        throw error;
+      } finally {
+        last = performance.now();
+        loading = false;
+      }
+    });
+    function miniatureStreet(w,h,state,t,insets) {
+      ctx.clearRect(0,0,w,h);
+      const palette = state.houses.map((house,i) => houseColor(house,state.phase,i));
+      const markers = model.draw(w,h,state,reduced ? 0 : t,insets,palette,reduced);
+      const fog = state.tour || state.phase === "title" ? 0 :
+        state.phase === "over" ? .68 : .38 * (1 - Math.min(1,state.timeLeft / ROUND_SECONDS));
+      fogVeil(ctx,w,h,fog,t,reduced);
+      if (state.phase === "play") markers.forEach(({chipX,chipY,scale,ground},i) => {
+        const house = state.houses[i];
+        if (house.locked || !house.target) return;
+        const bob = reduced ? 0 : Math.sin(t*2.9+i)*1.8;
+        const number = state.palette.indexOf(house.target)+1;
+        jellybean(ctx,chipX,chipY+bob,paintById(house.target).hex,scale,number);
+        if (!insets.touch) {
+          ctx.save();
+          ctx.fillStyle = INK;
+          ctx.beginPath();
+          ctx.arc(chipX,ground+10,10,0,Math.PI*2);
+          ctx.fill();
+          ctx.fillStyle = TRIM;
+          ctx.font = "bold 13px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("QWERT"[i],chipX,ground+14);
+          ctx.restore();
+        }
+      });
+      specksDraw(ctx,specks);
+      floatersDraw(ctx,floaters);
+      return markers;
+    }
     function paintCanvas() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const cssW = root2.clientWidth;
@@ -1152,13 +1215,15 @@
       const potHeight = (bottomH - 12) + "px";
       if (root2.style.getPropertyValue("--pot-h") !== potHeight) root2.style.setProperty("--pot-h", potHeight);
       const card = game.state.phase === "title" ? title : over;
-      boxes = drawStreet(
+      const inset = { top: topH, bottom: bottomH, touch, card: card.offsetHeight + 14,
+        side: model && (cssW >= 660 || cssW >= 530 && cssH <= 410) ? card.offsetWidth + (cssH > 410 ? 24 : 8) : 0 };
+      boxes = model ? miniatureStreet(cssW,cssH,game.state,performance.now()/1e3,inset) : drawStreet(
         ctx,
         cssW,
         cssH,
         game.state,
         performance.now() / 1e3,
-        { top: topH, bottom: bottomH, touch, card: card.offsetHeight + 14 },
+        inset,
         specks,
         floaters,
         reduced
@@ -1166,7 +1231,7 @@
       const bounds = [cssW,cssH,topH,bottomH,game.state.tour].join(",");
       if (!hits.hidden && lastPositions !== bounds) {
         lastPositions = bounds;
-        roadName.style.top = Math.round(boxes[4].y + boxes[4].h + 4) + "px";
+        roadName.style.top = Math.round(boxes[4].y + boxes[4].h + (model && !touch ? 17 : 4)) + "px";
         boxes.forEach((box,i) => {
           Object.assign(houseButtons[i].style, {
             left:box.x + "px", top:box.top + "px", width:box.w + "px",
@@ -1181,6 +1246,7 @@
     sync();
     raf = requestAnimationFrame(frame);
     return () => {
+      flatView();
       cancelAnimationFrame(raf);
       window.removeEventListener("blur", pauseIfPlaying);
       document.removeEventListener("keydown", onKey);

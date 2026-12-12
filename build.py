@@ -4,7 +4,7 @@
 import html
 import os
 from uuid import UUID
-from scripts import arcade, bulletin, lifestyle, press, publisher, scenes, search_inventory, three_shared
+from scripts import arcade, bulletin, lifestyle, press, publisher, scenes, search_inventory, three_shared, views
 from scripts.game_favicons import apply_favicons
 from datetime import date
 import json
@@ -43,6 +43,7 @@ COLLECTIONS = {
     "table": {"crokinole-night", "last-rock-curling"},
 }
 INFO_PAGES = {
+    "views": ("Four Canadian games with switchable views", "Compare 2D and 3D canal locks and row houses, drive the Cabot Trail from above or play a pixel-art Donair Drop. Switch views mid-game without starting over."),
     "press": ("Canadian browser games for the press", "Download gameplay screenshots, illustrated posters and descriptions for seven free Canadian games by Jeffrey Dyer, from Halifax Harbour to the Rockies."),
     "privacy": ("Privacy", "How FunApps handles browser saves, hosting, analytics and advertising."),
     "contact": ("About & contact", "Meet the developer behind FunApps and get in touch about a game, correction or collaboration."),
@@ -196,11 +197,14 @@ def game_card(game, source="arcade"):
     category = ("★ Featured · " if game.get("featured") and source=="arcade" else "") + game["category"]
     search = " ".join(game[field] for field in ("name", "description", "category"))
     cover = game_cover(game)
+    variant = views.link(game['slug'], source)
+    if variant:
+        search += " " + views.GAMES[game['slug']].label + " alternate views"
     picks = " ".join(key for key, members in COLLECTIONS.items() if game["slug"] in members)
     if game.get("featured"):
         picks += " featured"
     return f'''<article class="{classes}" data-slug="{game['slug']}" data-picks="{picks}" data-category="{esc(game['category'])}" data-search="{esc(search)}">
-  <a {event} class="arcade-art" href="{esc(game['url'])}" style="--card-color: {game['color']}" tabindex="-1" aria-hidden="true">{cover}</a>
+  <a {event} class="arcade-art" href="{esc(game['url'])}" style="--card-color: {game['color']}" tabindex="-1" aria-hidden="true">{cover}</a>{variant}
   <div class="arcade-body"><span class="game-tag">{esc(category)}</span>
     <h3><a {event} href="{esc(game['url'])}">{esc(game['name'])}</a></h3>
     <p>{esc(game['description'])}</p>
@@ -311,6 +315,7 @@ def detail_page(config, game, games, apps=(), guide=None, stories=None):
 <h1>{esc(game['name'])}</h1><p class="detail-description">{esc(game['description'])}</p>
 <div class="guide-actions" data-share-guide="{game['slug']}">
 <a data-umami-event="game-launch" data-umami-event-game="{game['slug']}" data-umami-event-source="guide" class="button button-dark detail-play" href="{esc(game['url'])}">Play {esc(game['name'])}</a>
+{views.link(slug, 'guide')}
 <button type="button" data-share-trigger hidden>Share game</button>
 <a id="poster" href="/art/share/{slug}.jpg" class="poster-link">View game poster</a>
 <span role="status"></span><textarea readonly hidden rows="2" aria-label="Game link to copy"></textarea>
@@ -360,10 +365,12 @@ def publish_search(config, games, apps, stories):
     dates = {"/":config.get("homepage_updated_at"), "/packet-trace/":"2026-12-12",
              "/contact/":"2026-12-12", "/privacy/":"2026-12-12",
              bulletin.INDEX:max(s.get("modified", s["date"]) for s in stories)}
+    dates["/views/"] = "2026-12-12"
     dates["/press/"] = "2026-12-12"
     dates["/"] = max(dates["/"] or "", dates[bulletin.INDEX])
     dates.update({path:lifestyle.modified(path) or lifestyle.CHECKED for path in lifestyle.routes(apps)})
     images = {"/press/": [f"/art/gameplay/{slug}.jpg" for slug in press.PICKS]}
+    images["/views/"] = [f"/art/views/{slug}-new.jpg" for slug in views.GAMES]
     for story in stories:
         key = bulletin.path(story)
         dates[key] = story.get("modified", story["date"])
@@ -477,6 +484,9 @@ def build():
     for slug, (title, description) in INFO_PAGES.items():
         destination = DIST / slug
         destination.mkdir()
+        if slug == "views":
+            views.publish(destination, base, games, page_head, title, description, bulletin.FOOTER)
+            continue
         if slug == "press":
             continue
         body = (ROOT / "publisher" / (slug + ".html")).read_text(encoding="utf-8")

@@ -71,3 +71,26 @@ html:has(.fa-modal[open]){overflow:hidden}
   .fa-bar:not([hidden]) ~ main:has(#share-game) header p{margin:0;text-wrap:balance}
   .fa-bar:not([hidden]) ~ main .game-links:has(#share-game){grid-column:2;grid-row:1}
 }
+
+/* Two views of one running game. Both buttons remain tap-sized on narrow screens. */
+.fa-views {display:inline-flex;position:relative;align-items:center;background:#082738;border:1px solid #7295a5;border-radius:9px;padding:2px;gap:1px;margin-right:8px}
+.fa-bar nav .fa-options .fa-views button {padding:0 12px;font-size:15px;min-height:34px;min-width:42px;border-radius:6px;font-weight:650}
+.fa-bar nav .fa-options .fa-views button[aria-pressed="true"] {background:#ffcf70;color:#103246}
+.fa-views[aria-busy] button[aria-pressed="false"] {cursor:progress;background:repeating-linear-gradient(-45deg,#275269,#275269 5px,#204357 5px,#204357 10px)}
+.fa-views [role="status"]:not(:empty) {position:absolute;top:calc(100% + 10px);right:0;width:min(220px,55vw);padding:.75rem 1rem;box-sizing:border-box;background:#fff8e6;border:2px solid #14394e;box-shadow:0 3px 0 #14394e;color:#14394e;border-radius:8px;font-size:.95rem}
+@media(max-width:1050px) {
+  .fa-bar nav:has(.fa-views) .fa-list,.fa-bar nav:has(.fa-views) .fa-find :is(kbd,span){display:none}
+  .fa-bar nav:has(.fa-views) .fa-find{padding:0;width:40px}
+}
+@media(max-width:740px) {
+  .fa-bar nav:has(.fa-views) .fa-home span,.fa-bar nav:has(.fa-views) .fa-name img{display:none}
+  .fa-bar nav:has(.fa-views){gap:8px;padding:0 8px}
+  .fa-bar nav .fa-options .fa-views button {min-height:38px;font-size:14px;padding:0 9px}
+  .fa-views{margin-right:2px}
+  .fa-views [role="status"]:not(:empty) {position:fixed;top:53px;left:50%;transform:translateX(-50%);width:min(310px,94vw)}
+}
+@media(max-width:449px) {
+  .fa-bar nav:has(.fa-views) .fa-name {display:none}
+  .fa-bar nav:has(.fa-views) .fa-options {flex:1;justify-content:space-between}
+  .fa-bar nav:has(.fa-views) .fa-options>button {padding-inline:7px}
+}

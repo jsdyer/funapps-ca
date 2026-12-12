@@ -98,3 +98,6 @@ details p{font-size:14px}
 @media(max-height:450px) and (max-width:715px){
   .cue{left:51%;top:14%;font-size:12px}
 }
+
+/* Score the catch on the left verge. Keep the driving paths clear. */
+.overhead .cue{top:31%;left:1.5%;max-width:32%;white-space:normal;transform:none;font-size:clamp(12px,1.5vw,19px);text-align:center;padding:5px 8px}

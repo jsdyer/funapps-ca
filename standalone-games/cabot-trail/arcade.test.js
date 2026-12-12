@@ -41,3 +41,34 @@ test('parked steering cannot fill the album, and a new drive clears every badge'
   assert.deepEqual(startDrive().album,[0,0,0,0]);
   assert.equal(legAt(TOUR_SECONDS),3);
 });
+
+import {chart} from './web/overhead.js';
+
+test('the map projects every path inside the right lane and taps invert the bends',()=>{
+  for(const [w,h] of [[308,430],[556,230],[768,840],[1280,640],[1770,420]]){
+    for(let z=0;z<11000;z+=67){
+      const view=chart(w,h,z);
+      assert.ok(Math.abs(view.y(1)-view.carY)<1e-6);
+      for(const progress of [0,.25,.5,.75,1]){
+        const y=view.y(progress);
+        const centre=view.centre(y);
+        for(const track of [-TRACK,0,TRACK]){
+          const x=view.x(track,y);
+          assert.ok(x>centre && x<centre+view.width && x>0 && x<w);
+          assert.ok(Math.abs(view.track(x/w,y/h)-track)<1e-6);
+        }
+      }
+    }
+  }
+});
+
+test('following the map with brakes keeps postcards fixed to the same road coordinates',()=>{
+  const s=startDrive();
+  for(let i=0;i<400;i++){
+    const before=chart(390,690,s.z);
+    const marks=s.objects.map(o=>[o,before.mile(before.y(o.y))]);
+    driveStep(s,{brake:i%60<30},.1);
+    const after=chart(390,690,s.z);
+    for(const [o,mile] of marks)if(s.objects.includes(o))assert.ok(Math.abs(mile-after.mile(after.y(o.y)))<1e-6);
+  }
+});

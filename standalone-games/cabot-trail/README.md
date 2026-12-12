@@ -8,9 +8,11 @@ The 55-second arcade drive starts with **Drive!**, steering or a touch on the ro
 - The three tracks are all within the broad right-hand side of a fictional highway. Pickups and the car use the same projection on each bend.
 - **Scenic tour** opens the longer four-lookoff adventure described below.
 
+The FunApps view switch loads an illustrated overhead map on demand. Open `/play/cabot-trail/?view=overhead` to begin there. Switch cameras while driving or paused to keep the same steering, braking, postcard positions, time and score. Copy score links to the selected camera.
+
 ### Quick-play validation
 
-Run `npm test` to exercise both modes. The tests include a perfect arcade run at 15, 30, 60 and 120 fps, steering and pickup alignment, finish scoring, pause, resume and a clean reset. Run `npm run build` to syntax-check all five scripts.
+Run `npm test` to exercise both modes. The tests include a perfect arcade run at 15, 30, 60 and 120 fps, steering and pickup alignment, finish scoring, pause, resume and a clean reset. Run `npm run build` to syntax-check all six scripts.
 
 For a browser check, start with Drive!, let the opening postcard come to the car, tap left, then tap right twice. Stay right to avoid the first rock. Pause and resume mid-drive. Try the brake and drag controls, finish the drive and check that Drive again clears the album.
 

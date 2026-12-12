@@ -388,6 +388,7 @@ let pointerId = null;
 let best = Math.max(0, parseInt(store.get('donairDashBest'),10)||0);
 let lessMotion = store.get('donairDashLessMotion') === '1';
 let sound = store.get('donairDashSound') === '1', audio;
+let pixelShop;
 let backdrop, announced='', stackOffset=0;
 $('best').textContent = best;
 
@@ -525,7 +526,7 @@ function end(){
   $('again').focus({preventScroll:true});
 }
 async function copyScore(){
-  const text='Donair Drop · Halifax shift '+day+'\n'+titleForShift()+' · '+score+' points · '+served+' served · best streak '+longest+'\nTry my shift at https://funapps.ca/play/donair-dash/?day='+day;
+  const text='Donair Drop · Halifax shift '+day+'\n'+titleForShift()+' · '+score+' points · '+served+' served · best streak '+longest+'\nTry my shift at https://funapps.ca/play/donair-dash/?day='+day+(window.funappsViews?.alternate ? '&view=pixels' : '');
   try {
     await navigator.clipboard.writeText(text);
     $('copyStatus').textContent='Score and shift link copied.';
@@ -640,7 +641,7 @@ function update(dt){
   while(items.length && items[0].progress>=1){
     const it=items.shift();
     it.x=laneX(it.lane);
-    if(Math.abs(it.x-tray.x)<tray.w/2+W*.022) catchItem(it);
+    if(overTray(it.lane)) catchItem(it);
     else if(it.key===ticket[step]) announceTarget();
     if(state!=='play') return;
   }
@@ -656,6 +657,7 @@ function update(dt){
   }
 }
 function laneX(i){ return W*(.12+i*.19); }
+function overTray(lane){ return Math.abs(laneX(lane)-tray.x)<tray.w/2+W*.022; }
 
 // Paint the Halifax skyline once per size. A two-tower suspension bridge,
 // lit ferry and shop windows stay subdued behind the moving ingredients.
@@ -730,14 +732,26 @@ function buildHarbour(){
   return canvas;
 }
 
+// Both cameras read the same tray and ingredient positions from the shift.
+function fallingY(it,size,ty) {
+  return ticketH()-size*.43+(ty-ticketH()+size*.13-stackOffset)*it.progress;
+}
 function render(){
+  const target=items.find(it=>it.key===ticket[step]);
+  if(pixelShop) {
+    pixelShop.paint(ctx, {
+      W,H,size:itemSize(),ty:trayY(),th:ticketH(),tray,items,stack,serving,pops,
+      ticket,step,streak,served,practice,elapsed,timeLeft,lessMotion,flash,shake,
+      target,laneX,overTray,fallingY,ingredient:ING[ticket[step]].name
+    });
+    return;
+  }
   ctx.save();
   if (shake>0 && !lessMotion) ctx.translate(Math.sin(shake*150)*shake*16,0);
   ctx.drawImage(backdrop,0,0,W,H);
   const size=itemSize(), ty=trayY();
-  const target=items.find(it=>it.key===ticket[step]);
   if(target){
-    const x=laneX(target.lane), locked=Math.abs(x-tray.x)<tray.w/2+W*.022;
+    const x=laneX(target.lane), locked=overTray(target.lane);
     const y=ticketH()+(ty-ticketH()-stackOffset)*target.progress;
     ctx.fillStyle=locked ? '#fff4ad21' : '#ffda630e';
     ctx.fillRect(x-size*.6,y,size*1.2,ty-y);
@@ -749,7 +763,7 @@ function render(){
   // matters. The landing beat stays identical through a rotation or resize.
   for(const it of items){
     const x=laneX(it.lane);
-    const y=ticketH()-size*.43+(ty-ticketH()+size*.13-stackOffset)*it.progress;
+    const y=fallingY(it,size,ty);
     ctx.save(); ctx.translate(x,y);
     if(it===target){
       ctx.fillStyle='#182d3b'; ctx.strokeStyle='#ffcf49'; ctx.lineWidth=3;
@@ -1010,8 +1024,24 @@ pinnedDay=readChallenge(new URLSearchParams(location.search).get('day'));
 showMenu();
 window.addEventListener('resize', resize);
 new ResizeObserver(resize).observe(cv);
-drawCounter($('poster').getContext('2d'),832,468);
-drawFinishedOrder($('finishArt').getContext('2d'));
+function classicArtwork(){
+  drawCounter($('poster').getContext('2d'),832,468);
+  const finished=$('finishArt').getContext('2d');
+  finished.clearRect(0,0,448,222);
+  drawFinishedOrder(finished);
+}
+classicArtwork();
+window.funappsViews?.register(async alternate=>{
+  if(alternate){
+    const {openShop}=await import('./pixel-shop.mjs');
+    pixelShop=await openShop($('poster'),$('finishArt'));
+  } else if(pixelShop){
+    pixelShop.close();
+    pixelShop=undefined;
+    classicArtwork();
+  }
+  if(state==='play') render();
+});
 resize();
 })();
 </script>

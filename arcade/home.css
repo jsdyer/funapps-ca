@@ -270,3 +270,12 @@
  .bulletin-fresh img{width:40px;height:40px}
 }
 .home-page .bulletin-fresh a {display: flex}
+
+.home-page .harbour-more {display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 24px}
+.home-page .harbour-more a {display:inline-flex;align-items:center;min-height:40px;line-height:1.25;gap:7px}
+.home-page .compare-link {font-size:16px;color:#943523;font-weight:680;text-decoration:underline;text-underline-offset:4px}
+.home-page .compare-link svg {align-self:center}
+@media(max-width:520px){
+  .home-page .harbour-more {gap:0 14px;justify-content:center;margin-top:10px}
+  .home-page .harbour-more a {font-size:14px;margin:0}
+}

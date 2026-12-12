@@ -1,0 +1,112 @@
+/* Only the counter gets the arcade treatment. Lanes retain their original sizes. */
+@font-face {
+  font-family: DonairDisplay;
+  src: url('/arcade/pixel.woff2') format('woff2');
+  font-display: swap;
+}
+body.pixels {
+  --bg:#140d26;
+  --panel:#231636;
+  --muted:#f5c9bb;
+  --accent:#ffd373;
+  --ink:#fff7de;
+  --face: DonairDisplay, "Courier New", monospace;
+  isolation:isolate;
+  background:var(--bg);
+}
+.pixels .shop-wall {
+  position:fixed;
+  inset:0;
+  width:100vw;
+  height:100dvh;
+  z-index:-1;
+  pointer-events:none;
+  image-rendering:pixelated;
+  border-radius:0;
+}
+.pixels h1 {
+  font:normal clamp(14px,4.1vw,20px)/1.4 var(--face);
+  letter-spacing:-1px;
+  color:#fff4cf;
+  text-shadow:0 2px #ff6e69,0 4px #872746;
+}
+.pixels h1 span {color:#ffcb58}
+.pixels .hud div {
+  background:#170f2c;
+  border-radius:0;
+  box-shadow:inset 0 2px #945075, inset 0 -2px #56355c;
+  color:#ffda79;
+}
+.pixels .hud b {font:normal clamp(12px,3.3vw,16px)/1.4375rem var(--face)}
+.pixels .hud small {font-weight:700;letter-spacing:1px}
+.pixels .hud div:nth-child(2) b {color:#98fbe8}
+.pixels .hud div:nth-child(2) b[data-short] {color:#ff9299}
+.pixels header,.pixels .hud,.pixels footer,.pixels #wrap {background:#1c112e}
+.pixels canvas,.pixels .overlay {border-radius:0; image-rendering:pixelated}
+.pixels #c,.pixels .overlay {
+  box-shadow:0 0 0 2px #8f526e,0 0 0 4px #301839;
+}
+.pixels .overlay {
+  background:repeating-linear-gradient(0deg,#ffffff04 0 1px,transparent 1px 4px),linear-gradient(#392050,#1d173a);
+  border:2px solid #4f3152;
+}
+.pixels .overlay h2 {
+  font:normal clamp(15px,3.8vw,24px)/1.35 var(--face);
+  letter-spacing:-1px;
+  text-shadow:0 2px #d6534f,0 4px #792850;
+  color:#fff1b1;
+}
+.pixels .overlay .caption,.pixels .tag {
+  font:bold 14px/1.35 "Courier New",monospace;
+  color:#8af5e7;
+}
+.pixels #poster {
+  background:#1e1934;
+  border-radius:0;
+  box-shadow:0 0 0 2px #170f2c;
+}
+.pixels #finishArt {background:transparent}
+.pixels .actions {gap:12px; margin-block:4px}
+.pixels .big,.pixels .small,.pixels #pause {
+  font-family:"Courier New",monospace;
+  border-radius:1px;
+  border:none;
+  font-weight:900;
+  letter-spacing:-.5px;
+  text-transform:uppercase;
+}
+.pixels .big {
+  background:#ffce5b;
+  box-shadow:inset 0 3px #ffefa7,inset -3px -3px #fc903b,0 4px #a93746,0 6px #110d21;
+  color:#3f1631;
+}
+.pixels .small,.pixels #pause {
+  background:#51345e;
+  box-shadow:inset 0 3px #9e6289,inset -3px -3px #382041,0 4px #110d21;
+}
+.pixels .big:hover {background:#fff0ad}
+.pixels .small:hover,.pixels #pause:hover {background:#783963}
+.pixels .big:active,.pixels .small:active,.pixels #pause:active {
+  transform:translateY(2px);
+  box-shadow:inset 0 -2px #0006,0 2px #110d21;
+}
+@media(max-height:540px) {
+  .pixels .hud b {font-size:12px;line-height:18.4px}
+  .pixels h1 {font-size:14px}
+  .pixels .overlay h2 {font-size:15px}
+  .pixels .overlay .caption,.pixels .tag {font-size:12px}
+}
+@media(max-height:470px) and (min-width:490px) {
+  .pixels h1 {font-size:12px}
+  .pixels .hud small {font-size:10px}
+  .pixels #wrap {background:none}
+  .pixels {background:#1c112e}
+  .pixels .actions {gap:7px}
+}
+@media(max-width:510px) {
+  .pixels .tag {display:none}
+}
+@media(max-width:380px) {
+  .pixels .overlay .help {font-size:12px}
+  .pixels .actions {gap:8px}
+}

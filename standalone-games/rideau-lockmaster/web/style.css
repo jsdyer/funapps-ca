@@ -12,7 +12,7 @@ h2{font-size:clamp(23px,2.3vw,30px);letter-spacing:-.025em}
 .layout{display:grid;grid-template-columns:minmax(0,1.68fr) minmax(320px,1fr);gap:clamp(12px,2vw,26px);align-items:start}
 .panel,.scene{border-radius:18px;overflow:hidden;border:2px solid var(--ink);box-shadow:0 4px 0 #16354630}
 .scene{background:var(--ink);color:white}
-#board{width:100%;height:auto;display:block}
+.scene canvas:not([hidden]){width:100%;height:auto;display:block}
 #levels{display:grid;grid-template-columns:30fr 40fr 30fr;align-items:center;text-align:center;padding:.6em 0;font-weight:700;font-size:clamp(13px,1.5vw,18px)}
 #levels b{padding:.16em .38em;border-radius:4px;background:#e3f0ed;color:var(--ink)}
 #levels .goal b{background:var(--gold)}#levels .goal{color:var(--gold)}

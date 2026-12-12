@@ -103,6 +103,24 @@ class CatalogueBuildTests(unittest.TestCase):
             self.assertEqual(maps["games-sitemap.xml"], {base + path for path,p in pages.items()
                 if p["kind"] in {"play","guide","mode"} or path == "/packet-trace/"})
             self.assertNotIn("/games-sitemap.xml /sitemap.xml", (root / "_redirects").read_text())
+            self.assertIn(base + "/views/", maps["sitemap.xml"])
+            self.assertFalse(any("?view=" in u for u in maps["sitemap.xml"]))
+            gallery = (root / "views/index.html").read_text()
+            self.assertIn('href="/views/"', home)
+            for slug, view in build.views.GAMES.items():
+                player = root / "play" / slug
+                guide = (root / "games" / slug / "index.html").read_text()
+                for source in (home, guide, gallery):
+                    self.assertIn(f'href="{build.views.destination(slug)}"', source)
+                self.assertIn(f'data-view-group="{view.key}"', (player / "index.html").read_text())
+                self.assertIn('/arcade/view-switch.js', (player / "game.html").read_text())
+                pair = [root / f"art/views/{slug}-{style}.jpg" for style in ("original", "new")]
+                self.assertNotEqual(pair[0].read_bytes(), pair[1].read_bytes())
+            with ZipFile(root / "press/funapps-canada.zip") as kit:
+                for slug, view in build.views.GAMES.items():
+                    for suffix in ("original", view.key):
+                        self.assertIn(f"comparisons/{slug}-{suffix}.jpg", kit.namelist())
+            self.assertNotIn('data-view-group', (root / "play/harbour-lights/index.html").read_text())
             items = ET.parse(root / "articles/feed.xml").findall("channel/item")
             self.assertEqual({item.findtext("link") for item in items},
                              {base + p["path"] for p in pages.values() if p["kind"] == "article"})

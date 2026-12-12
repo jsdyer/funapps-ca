@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 
-// Exercise the single-file arcade release. The older standalone engine has its own rules.
+// Exercise the arcade release. The older standalone engine has its own rules.
 const html=readFileSync(new URL('../web/index.html',import.meta.url),'utf8');
 function setup(){
   const elements=new Map();
@@ -29,6 +29,13 @@ function setup(){
       restart(day,training=false){ pinnedDay=day; start(training); },
       move(lane){ tray.target=laneX(lane); },
       tick(dt=1/60){ if(state==='play') update(dt) },
+      pixelFrame(){
+        let frame;
+        pixelShop={paint(ctx,data){frame=data}};
+        render();
+        pixelShop=undefined;
+        return frame;
+      },
       catch(key){catchItem({key,x:190})}, pause,resume,spawn,newTicket,halifaxDay,readChallenge
     };
   `,context);
@@ -137,4 +144,29 @@ test('full timed rounds give each drop its own beat and enough time to reach it'
     assert.ok(game.served>=9,game.served+' served at '+fps+' Hz');
     assert.ok(game.score>=1800);
   }
+});
+
+test('the alternate view reads the live tray and ticket without changing the daily shift',()=>{
+  const a=setup(), b=setup();
+  for(const g of [a,b]) g.restart('2026-12-12');
+  for(let i=0;i<600;i++){
+    const frame=b.pixelFrame();
+    const {target,ticket,step,stack,overTray,fallingY,size,ty,items}=frame;
+    assert.deepEqual([...stack],[...a.stack]);
+    assert.equal(target,items.find(it=>it.key===ticket[step]));
+    if(target){
+      const y=fallingY(target,size,ty);
+      assert.ok(y>0 && y<ty);
+      if(!overTray(target.lane)) {
+        a.move(target.lane);
+        b.move(target.lane);
+      }
+    }
+    a.tick();
+    b.tick();
+  }
+  assert.ok(a.served>0);
+  assert.equal(a.score,b.score);
+  assert.equal(a.time,b.time);
+  assert.deepEqual([...a.landing].map(x=>[...x]),[...b.landing].map(x=>[...x]));
 });

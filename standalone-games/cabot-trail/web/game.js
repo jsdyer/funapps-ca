@@ -1,10 +1,16 @@
 if(window.parent!==window)document.documentElement.classList.add("in-arcade");
 import {newDrive,startDrive,pauseDrive,resumeDrive,driveStep,legAt,TRACK,lane,PLACES,clamp,cleanBonus} from './arcade-engine.js';
-import {drawDrive, trackAt, postcardAt} from './landscape.js';
+import * as chase from './landscape.js';
 const $=id=>document.getElementById(id),canvas=$('road');
 const details=document.querySelector('details');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let state=newDrive(),demo=startDrive(),lastTime=0,lastHUD=0,dirty=true;
+// Change only the camera. Draw right away to keep the rendered positions and
+// tap targets in sync, even during pauses and while loading the other view.
+let camera=chase,request=0;
+function paint(){
+  camera.drawDrive(canvas,state.status==='ready'?demo:state,input,reduced.matches);
+}
 let best=0;
 try{best=Number(localStorage.getItem('cabot-quick-best'))||0;}catch{}
 if(best)$('best').textContent='Best cruise · '+best+' points';
@@ -17,6 +23,7 @@ const album=PLACES.map(name=>{
 
 const held=new Map(),input={target:0,brake:false};
 let drag=null,cardTap=null,steering=0,heldSince=0;
+let aimX=0,aimY=0;
 function steerTo(target){
   input.target=clamp(target,-TRACK,TRACK);
 }
@@ -66,8 +73,9 @@ function finish(){
   share.textContent='Copy score';share.hidden=false;
   const result='Cabot Trail · '+state.score+' points · '+count+'/4 stops · '+state.photos+' postcards · '+state.bumps+' bumps. https://funapps.ca/play/cabot-trail/';
   share.onclick=async()=>{
-    try{await navigator.clipboard.writeText(result);share.textContent='Copied!';}
-    catch{window.prompt('Copy your result',result);}
+    const challenge=result+(window.funappsViews?.alternate?'?view=overhead':'');
+    try{await navigator.clipboard.writeText(challenge);share.textContent='Copied!';}
+    catch{window.prompt('Copy your result',challenge);}
   };
   $('best').textContent=(record?'New best! ':'Best cruise · ')+best+' points';
   $('card').hidden=false;$('pause').disabled=true;
@@ -101,13 +109,20 @@ for(const id of ['left','right','brake']){
   });
 }
 function aim(event,release=false){
+  // A bend may scroll under a stationary finger, or V may change camera
+  // during a drag. Releasing in place must keep the last track selected.
+  if(release && Math.hypot(event.clientX-aimX,event.clientY-aimY)<2){
+    steerTo(lane(input.target));
+    return;
+  }
+  aimX=event.clientX;aimY=event.clientY;
   const rect=canvas.getBoundingClientRect();
   if(cardTap && Math.hypot(event.clientX-cardTap.x,event.clientY-cardTap.y)<=9){
     steerTo(cardTap.track);
     return;
   }
   cardTap=null;
-  const x=trackAt((event.clientX-rect.left)/rect.width);
+  const x=camera.trackAt((event.clientX-rect.left)/rect.width,(event.clientY-rect.top)/rect.height);
   steerTo(release?lane(x):x);
 }
 canvas.onpointerdown=e=>{
@@ -115,7 +130,7 @@ canvas.onpointerdown=e=>{
   if(state.status==='ready')start();
   if(state.status!=='driving')return;
   const rect=canvas.getBoundingClientRect();
-  const track=state.elapsed>0?postcardAt(e.clientX-rect.left,e.clientY-rect.top):null;
+  const track=state.elapsed>0?camera.postcardAt(e.clientX-rect.left,e.clientY-rect.top):null;
   cardTap=track===null?null:{x:e.clientX,y:e.clientY,track};
   drag=e.pointerId;canvas.setPointerCapture(drag);aim(e);
 };
@@ -174,11 +189,20 @@ function frame(time){
       dirty=true;
     }
     if(dirty){
-      drawDrive(canvas,state.status==='ready'?demo:state,input,reduced.matches);
+      paint();
       if(time-lastHUD>80) {updateHUD();lastHUD=time;}
       dirty=false;
     }
   }
   requestAnimationFrame(frame);
 }
+window.funappsViews?.register(async alternate=>{
+  const id=++request;
+  const next=alternate?await import('./overhead.js'):chase;
+  if(id!==request)return;
+  camera=next;
+  document.documentElement.classList.toggle('overhead',alternate);
+  paint();
+});
+
 updateHUD();requestAnimationFrame(frame);

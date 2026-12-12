@@ -2,6 +2,8 @@
 from html import escape
 from zipfile import ZipFile, ZipInfo
 
+from scripts import views
+
 # The press selection stays stable when the homepage picks rotate.
 PICKS = {
     "harbour-lights": (
@@ -18,7 +20,7 @@ PICKS = {
         "The boat sits between two closed gates, one level below the exit."),
     "jellybean-row": (
         "St. John’s · Colour",
-        "Paint five homes at a time on a Newfoundland hillside. Race the fog for a high score or take ten streets at your own pace. Numbered tins give each colour a second clue.",
+        "Finish a row of five houses on a Newfoundland hillside. Race the fog for a high score or take ten streets at your own pace. Numbered tins give each colour a second clue.",
         "Numbered jellybeans float over three unpainted houses on Gower Street."),
     "cabot-trail": (
         "Cape Breton · Driving",
@@ -38,6 +40,7 @@ PICKS = {
 def publish(root, base, games):
     catalogue = {g["slug"]:g for g in games}
     sections, nav = [], []
+    paired = 0
     notes = ["FunApps Canada · Jeffrey Dyer", base + "/press/", "jeffrey@funapps.ca",
              "Screenshots show gameplay. Posters are promotional illustrations."]
     filename = "funapps-canada.zip"
@@ -52,6 +55,14 @@ def publish(root, base, games):
                 archive.writestr(ZipInfo(f"{kind}/{slug}.jpg"), (root.parent / src[1:]).read_bytes())
             notes += ["", game["name"], game["url"], description, "Screenshot · " + alt,
                       "Poster · " + game["poster_alt"]]
+            if slug in views.GAMES:
+                view = views.GAMES[slug]
+                for style, label in (("original", "original"), ("new", view.key)):
+                    src = root.parent / "art" / "views" / f"{slug}-{style}.jpg"
+                    archive.writestr(ZipInfo(f"comparisons/{slug}-{label}.jpg"), src.read_bytes())
+                notes += [f"Matched views · {view.original} and {view.label}", base + views.destination(slug),
+                          view.image, base + "/views/#" + slug]
+                paired += 1
             nav.append(f'<a href="#{slug}">{name}</a>')
             sections.append(f"""<section id="{slug}">
 <a href="{shot}" aria-label="View {name} screenshot at full size">
@@ -70,7 +81,7 @@ def publish(root, base, games):
 <p>Jeffrey Dyer is a developer in Langley, British Columbia, with roots in Halifax. His travels across Canada inspire these short, free browser games. Play on a phone or a computer without an account.</p>
 <p>For interviews, credits or permissions, email <a href="mailto:jeffrey@funapps.ca">jeffrey@funapps.ca</a>.</p>
 <a class="button button-dark" href="/press/{filename}" download>Download the kit · ZIP · {size:.1f} MB</a>
-<p class="fine">Seven gameplay screenshots, seven illustrated posters, captions and game links.</p></header>
+<p class="fine">{len(sections)} gameplay screenshots, {len(sections)} posters, captions and game links. The kit also includes <a href="/views/">{paired} pairs of matching gameplay views</a>.</p></header>
 <nav aria-label="Jump to a game">{' '.join(nav)}</nav>
 {''.join(sections)}
 <p><a href="/articles/">Read the Canadian stories behind the games</a></p></main>"""

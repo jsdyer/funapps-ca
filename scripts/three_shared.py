@@ -26,7 +26,8 @@ GAMES = {
 def publish(dist):
     """Run once after all game shells and other shared assets have been placed."""
     play = Path(dist) / "play"
-    versions = set()
+    # Miniature Jellybean Row and Rideau Lockmaster load this only on request.
+    versions = {"0.185.1"} if any((play / slug).exists() for slug in ("jellybean-row", "rideau-lockmaster")) else set()
     for slug, (filename, external, name) in GAMES.items():
         directory = play / slug
         if not directory.exists():  # Hidden catalogue entries have no release.

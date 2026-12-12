@@ -239,3 +239,10 @@ body:has(#game-dialog[open]){overflow:hidden}
 .detail-main,.detail-footer{font-family:Outfit,Arial,sans-serif}
 .detail-main h1,.detail-main h2,.detail-main h3{font-family:Fraunces,Georgia,serif}
 .detail-main .challenge h2,.detail-main .game-tag{font-family:Outfit,Arial,sans-serif}
+
+/* Alternate views use the same game URL and preserve a single score. */
+.arcade-card:has(> .play-variant){position:relative}
+.arcade-card>.play-variant,.guide-actions a.play-variant{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:#ffce68;color:#12374b;min-height:42px;font:700 16px/1.1 Outfit,Arial,sans-serif;border:2px solid #12374b;border-radius:7px;text-decoration:none;padding:8px 13px}
+.arcade-card>.play-variant{position:absolute;z-index:2;top:12px;right:12px;box-shadow:0 2px #12374b;min-height:38px;font-size:14px}
+.arcade-card>.play-variant:hover,.guide-actions a.play-variant:hover{background:#ffe6a3}
+.arcade-card>.play-variant:focus-visible{outline:3px solid #fff;box-shadow:0 0 0 6px #12374b}

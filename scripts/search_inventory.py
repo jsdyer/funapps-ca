@@ -118,7 +118,7 @@ class Page(HTMLParser):
 
 
 def _kind(path):
-    if path in {"/", "/articles/", "/packet-trace/", "/press/", "/privacy/", "/contact/"}:
+    if path in {"/", "/articles/", "/packet-trace/", "/press/", "/views/", "/privacy/", "/contact/"}:
         return "other"
     if re.fullmatch(r"/articles/[a-z0-9-]+/", path):
         return "article"
