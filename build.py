@@ -290,7 +290,9 @@ def detail_page(config, game, games, apps=(), guide=None, stories=None):
                          for story in stories if story["game"] == slug)
     if slug in arcade.MODES:
         mode = arcade.MODE_COPY[slug]
-        story_link += (f'<p><a href="/play/{slug}/{arcade.MODES[slug]}">{esc(mode["name"])}</a>'
+        # Keep the guide link identical to the absolute canonical in the mode and sitemap.
+        mode_url = game["url"] + arcade.MODES[slug]
+        story_link += (f'<p><a href="{esc(mode_url)}">{esc(mode["name"])}</a>'
                        f' · {esc(mode["description"])}</p>')
     by_slug = {other["slug"]: other for other in games}
     related = [by_slug[slug] for slug in guide["related"] if slug in by_slug]
