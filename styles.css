@@ -219,11 +219,6 @@ body:has(#game-dialog[open]){overflow:hidden}
 .expand-games {display:block;margin:30px auto 0;padding:14px 26px}
 .arcade-art img.game-scene,.detail-art img.game-scene {display:block;width:100%;height:100%;object-fit:cover;border-radius:0;filter:none}
 .arcade-art:has(.game-scene)::after,.arcade-art:has(.game-scene)::before {display:none}
-img[src$="/boardwalk-bandit.webp"] {object-position:50% 79%}
-img[src$="/jellybean-row.webp"] {object-position:50% 38%}
-img[src$="/cabot-trail.webp"] {object-position:50% 94%}
-img[src$="/last-boat.webp"] {object-position:50% 43%}
-img[src$="/sugar-shack-shift.webp"],img[src$="/rideau-lockmaster.webp"] {clip-path:inset(0 0 0 0);transform:scale(1.17);transform-origin:center 20%}
 .arcade-art {height:clamp(180px,16vw,235px)}
 .arcade-about {display:inline-flex;align-items:center;min-height:44px;font-size:15px}
 .arcade-actions {gap:6px 12px}
@@ -235,3 +230,12 @@ img[src$="/sugar-shack-shift.webp"],img[src$="/rideau-lockmaster.webp"] {clip-pa
   .arcade-direct {padding-inline:14px}
   .arcade-about {font-size:14px}
 }
+
+.arcade-card .arcade-art,.detail-hero .detail-art:has(.game-scene){width:100%;height:auto;min-height:0;aspect-ratio:16/9}
+.arcade-card .arcade-art img.game-scene,.detail-art img.game-scene{object-fit:cover;width:100%;height:100%}
+.detail-main .detail-related .arcade-art{min-height:0}
+.detail-main .detail-art{border-radius:0;border:0}
+.detail-main .detail-hero .challenge{box-shadow:0 4px 0 #173b4a}
+.detail-main,.detail-footer{font-family:Outfit,Arial,sans-serif}
+.detail-main h1,.detail-main h2,.detail-main h3{font-family:Fraunces,Georgia,serif}
+.detail-main .challenge h2,.detail-main .game-tag{font-family:Outfit,Arial,sans-serif}

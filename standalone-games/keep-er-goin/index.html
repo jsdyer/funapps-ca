@@ -24,7 +24,7 @@
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
 html,body{margin:0;padding:0;height:100%;background:var(--night);overflow:hidden;touch-action:manipulation;}
 button{font-family:inherit;}
-#wrap{position:fixed;inset:0;display:grid;place-items:center;
+#wrap{position:fixed;inset:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;
   background:radial-gradient(1200px 700px at 50% 30%, var(--night2), var(--night) 70%);}
 #stage{width:960px;height:600px;position:relative;overflow:hidden;border-radius:18px;
   box-shadow:0 30px 80px rgba(0,0,0,.6), 0 0 0 6px #23180d, 0 0 0 9px #0a0704;

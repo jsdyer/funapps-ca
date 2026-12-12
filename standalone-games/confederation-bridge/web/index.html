@@ -3,18 +3,75 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hemmed In — Confederation Bridge</title>
-<meta name="description" content="Twelve point nine kilometres of Confederation Bridge. Tall concrete, a theoretical shoulder, and trucks where the view should be.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,650&family=Outfit:wght@400;520;650&display=swap">
+<title>Hemmed In — Confederation Bridge | FunApps</title>
+<meta name="description" content="Take a red wagon across Confederation Bridge. Collect coastal stamps, dodge the potato trucks and catch a glimpse of the Northumberland Strait on the way to PEI.">
+<meta name="theme-color" content="#123740">
 <link rel="stylesheet" href="booth.css">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64">
 <link rel="icon" href="favicon.png" type="image/png" sizes="96x96">
 <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
 </head>
 <body>
-<div id="app"></div>
-<script src="bridge.js"></script>
+<main id="app" class="booth" data-phase="title">
+  <header class="hud" hidden>
+    <div class="stats">
+      <div><span class="tag">To PEI</span><b data-km>0.0 km</b></div>
+      <div><span class="tag">Stamps</span><b data-count>0 / 5</b></div>
+      <div><span class="tag">Points</span><b data-points>0</b></div>
+      <div class="meter"><label class="tag" for="nerves">Nerves</label><meter id="nerves" min="0" max="100" high="72" low="40" optimum="0" value="0"></meter></div>
+    </div>
+    <button data-pause aria-label="Pause crossing (P)"><span aria-hidden="true"></span></button>
+    <div class="track"><div id="progress"></div></div>
+  </header>
+  <div class="stage">
+    <canvas role="img" aria-label="Confederation Bridge, looking toward Prince Edward Island"></canvas>
+    <div id="advisory" hidden><span id="weather"></span><span id="radio" role="status"></span></div>
+  </div>
+  <div class="wheel" role="group" aria-label="Drive" hidden>
+    <button data-hold="left" aria-label="Steer left">← Left</button>
+    <button data-hold="brake">Ease off</button>
+    <button data-hold="peek">Sit up</button>
+    <button data-hold="right" aria-label="Steer right">Right →</button>
+  </div>
+  <section id="cover" class="sheet" aria-labelledby="title">
+    <div class="ticket">
+      <div class="route"><span>NB</span> Confederation Bridge <span>PEI</span></div>
+      <h1 id="title">Hemmed In</h1>
+      <p>Take the red wagon to the Island. Collect five different stamps and dodge the trucks before your nerves give out.</p>
+      <div class="actions">
+        <button class="primary" data-start>Start crossing →</button>
+        <button data-how>How to play</button>
+      </div>
+      <div class="slip"><span>12.9 km · 80 seconds at cruise</span><span data-best></span></div>
+      <noscript>Enable JavaScript to start the drive.</noscript>
+    </div>
+  </section>
+  <section id="pause" class="sheet panel" hidden aria-labelledby="pause-heading">
+    <div class="ticket">
+      <div class="route">Confederation Bridge</div>
+      <h2 id="pause-heading">How to play</h2>
+      <ul>
+        <li><b>Steer</b> with ← and →, A and D, or drag across the road. The car cruises on its own.</li>
+        <li><b>Ease off</b> with S or ↓ for more time to dodge a truck or ice. Wall scrapes and bumps raise your nerves. A full meter ends the run.</li>
+        <li><b>Catch gold stamps</b> for 125 points and calmer nerves. Find all five designs for a 250-point bonus.</li>
+        <li><b>Sit up</b> or hold Space to score the view. Steering softens. The hump pays double, but fog, snow and a close truck block the view.</li>
+      </ul>
+      <p class="album" hidden></p>
+      <div class="actions"><button class="primary" data-resume>Back</button><button data-mute>Sound on</button></div>
+    </div>
+  </section>
+  <section id="end" class="sheet panel" hidden aria-labelledby="end-title">
+    <div class="ticket">
+      <div class="route" id="result"></div>
+      <h2 id="end-title"></h2>
+      <p class="album"></p>
+      <p id="breakdown"></p>
+      <p id="coach"></p>
+      <div class="actions"><button class="primary" data-again>Retry route</button><button data-fresh>New traffic</button></div>
+      <div class="slip"><span id="score"></span><span data-best></span></div>
+    </div>
+  </section>
+</main>
+<script type="module" src="bridge.js"></script>
 </body>
 </html>

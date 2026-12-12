@@ -22,7 +22,7 @@ def main():
     for game in games:
         directory = ROOT / 'standalone-games' / game['slug']
         manifest = directory / 'package.json'
-        if not manifest.is_file() and game.get('legacy_url'):
+        if not manifest.is_file():
             if not (directory / 'web' / 'index.html').is_file():
                 raise SystemExit(f"Missing static release for {game['slug']}")
             continue

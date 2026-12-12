@@ -137,7 +137,7 @@ export function CandlepinApp() {
   }
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-bg text-cream">
+    <div className="alley flex h-dvh flex-col overflow-hidden bg-bg text-cream">
       <header className="flex shrink-0 items-center justify-between gap-3 px-4 py-3">
         <div className="min-w-0">
           <p className="text-xs font-semibold tracking-widest text-brass">FUNAPPS</p>
@@ -218,7 +218,7 @@ export function CandlepinApp() {
         </p>
       </div>
 
-      <section className="shrink-0 border-t border-line bg-surface px-4 pt-3 pb-4">
+      <section className="lane-desk max-h-[55dvh] shrink-0 overflow-y-auto border-t border-line bg-surface px-4 pt-3 pb-4">
         {phase === "attract" ? (
           <Attract
             best={snap?.best ?? 0}
@@ -248,7 +248,7 @@ export function CandlepinApp() {
 
 function ScoreSheet({ snap }: { snap: Snap }) {
   return (
-    <div className="shrink-0 bg-cream px-2 py-2 text-ink">
+    <div className="scores shrink-0 bg-cream px-2 py-2 text-ink">
       <div className="grid grid-cols-5 gap-1 md:grid-cols-10">
         {snap.rolls.map((frame, index) => (
           <FrameCell

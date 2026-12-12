@@ -1,0 +1,81 @@
+/* An Atlantic arcade cabinet in ink, enamel and warm paper. */
+.home-page{--ink:#14374a;--cream:#fcf6e7;--muted:#425764;--rust:#b13c2a;--border:#bac4be;--paper:#fffcf3;font-family:Outfit,Arial,sans-serif}
+.home-page .site-header{gap:clamp(14px,3.5vw,68px);background:var(--paper);min-height:75px;border-bottom:2px solid var(--ink)}
+.home-page a.brand{display:inline-flex;align-items:center;line-height:1;font:900 29px/1 Outfit,Arial,sans-serif;letter-spacing:-1.6px}
+.home-page a.brand img{margin-right:9px}
+.home-page .site-header nav{margin-left:auto;gap:clamp(18px,2.4vw,36px)}
+.home-page .site-header nav a{font-size:16px;font-weight:600}
+.home-page .fa-find{background:#fff8e6;border:1.5px solid var(--ink);border-radius:8px;gap:12px;min-height:43px;padding:0 14px}
+.home-page .fa-find:hover{background:#f3d27d;color:#142e40}
+.home-page .harbour{background-color:#fbf2de;background-image:radial-gradient(#67472112 .9px,transparent .9px);background-size:6px 6px;border:none}
+.home-page .harbour-inner{padding-block:clamp(28px,3.25vw,52px);grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:clamp(24px,3.5vw,54px)}
+.home-page .harbour-print{border:3px solid var(--ink);border-radius:13px;box-shadow:0 5px 0 var(--ink),0 11px 0 #12374b14}
+.fa-byline{font-size:clamp(12px,1vw,15px);text-transform:uppercase;letter-spacing:2px;font-weight:800;display:flex;align-items:center;gap:10px;color:#963827}
+.fa-byline::before{content:"";width:32px;height:19px;background:linear-gradient(105deg,#ba452d 0 24%,transparent 24% 34%,#e79b27 34% 59%,transparent 59% 69%,#207581 69% 95%,transparent 95%);transform:skewX(-6deg)}
+.home-page .harbour h1{color:var(--ink);font:850 clamp(60px,7.2vw,108px)/.99 Fraunces,Georgia,serif;letter-spacing:-.07em;margin:14px 0 0 -.04em}
+.home-page .harbour h1 em{display:block;font:400 clamp(40px,4.95vw,75px)/1.05 Pixel,monospace;letter-spacing:-.065em;text-transform:uppercase;color:#b93926;text-shadow:0 .065em #efb847;margin:8px 0 0 .035em}
+.home-page .harbour-copy p{color:#365564;max-width:40ch;font-size:clamp(17px,1.4vw,21px);line-height:1.5;margin:clamp(18px,2vw,30px) 0 22px}
+.home-page .hero-games{gap:11px}
+.home-page .hero-play{background:#113d51;border:2px solid #12374b;border-radius:9px;box-shadow:0 3px 0 #0a2430;color:#fffdf5;min-height:54px;padding:7px 14px 7px 9px;gap:9px;font-size:clamp(15px,1.12vw,17px);font-weight:650}
+.home-page .hero-play img{width:34px;height:34px}
+.home-page .hero-play.curling{background:#fffbef;color:#14374a}
+.home-page .hero-play:hover{background:#205e71}
+.home-page .hero-play.curling:hover{background:#ffe8a7}
+.home-page .hero-play:active,.home-page .arcade-direct:active{box-shadow:none;transform:translateY(2px)}
+.home-page .harbour-browse{margin-top:18px;font-size:16px;color:var(--ink);font-weight:600}
+.home-page .field-link{background:#113749}
+.home-page .field-link a{min-height:54px;font-size:17px;padding-block:10px}
+.home-page .arcade-section{padding-top:clamp(38px,3.5vw,58px)}
+.home-page .section-head h2,.home-page .about-copy h2,.home-page .next-section h2,.home-page .app-shelf h2{font-family:Fraunces,Georgia,serif;font-weight:730;letter-spacing:-.045em;color:var(--ink)}
+.home-page .section-head h2 em,.home-page .about-copy h2 em,.home-page .next-section h2 em{font-style:normal;font-weight:inherit}
+.home-page .arcade-section .section-head h2{font-size:clamp(42px,4vw,60px)}
+.home-page .section-intro p{font-size:17px}
+.home-page .arcade-card{border-radius:12px;border:1.5px solid #859b9d;background:#fffdf6}
+.home-page .arcade-card:hover{border-color:var(--ink);box-shadow:0 4px 0 var(--ink)}
+.home-page .arcade-body{padding:clamp(16px,1.65vw,24px)}
+.home-page .arcade-body h3{font:700 clamp(24px,2.05vw,30px)/1.13 Fraunces,Georgia,serif;letter-spacing:-.04em;margin:10px 0}
+.home-page .arcade-body .game-tag{color:#984031;font-size:12px;letter-spacing:1px}
+.home-page .arcade-body p{line-height:1.5}
+.home-page .arcade-direct{background:var(--ink);font-weight:600;box-shadow:0 2px 0 #092332}
+.home-page .arcade-about{color:#24475a;font-weight:550}
+.home-page .arcade-actions{gap:0 8px}
+.home-page .picks button,.home-page .expand-games,.home-page .catalogue-controls button{font:600 15px Outfit,Arial,sans-serif}
+.home-page .catalogue-controls input,.home-page .catalogue-controls select{font-size:16px}
+.home-page .picks button[aria-pressed="true"]{background:#15384b}
+@media(max-width:1010px){
+ .home-page .site-header nav{gap:18px}
+ .home-page .site-header nav a{font-size:15px}
+ .home-page .site-header{gap:20px}
+ .home-page .harbour-inner{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)}
+ .home-page .harbour h1{font-size:7.8vw}
+ .home-page .harbour h1 em{font-size:5.6vw}
+ .home-page .harbour-copy p{margin-bottom:15px}
+ .home-page .hero-play{min-height:46px;padding:5px 10px;gap:10px}
+ .home-page .hero-play img{width:28px;height:28px}
+}
+@media(max-width:780px){
+ .home-page .site-header{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding-block:12px 0}
+ .home-page .site-header nav{grid-column:1/-1;grid-row:2;justify-content:space-between;margin:0;gap:8px}
+ .home-page .site-header nav a{font-size:14px}
+ .home-page .fa-find{grid-column:2;grid-row:1;padding-inline:10px;font-size:14px;gap:7px;min-height:40px}
+ .home-page .fa-find span{display:inline}
+ .home-page .harbour-inner{grid-template-columns:1fr;padding-block:24px 32px}
+ .home-page .harbour h1{font-size:clamp(52px,13vw,80px)}
+ .home-page .harbour h1 em{font-size:clamp(34px,9.5vw,58px)}
+ .home-page .harbour-copy p{max-width:48ch;margin-top:18px}
+ .home-page .harbour-browse{margin-top:12px;line-height:24px;min-height:32px}
+ .home-page .harbour-print{max-width:none}
+ .home-page .field-link a{font-size:15px}
+ .home-page .picks button{font-size:14px;padding:8px 10px}
+ .home-page .harbour-inner{gap:14px}
+ .home-page .hero-games{display:grid;grid-template-columns:1fr 1fr}
+ .home-page .hero-play{gap:7px;align-self:stretch;padding:6px 7px}
+ .home-page .hero-play img{width:30px;height:30px}
+}
+@media(max-width:410px){
+ .home-page .site-header nav a{font-size:13px}
+ .home-page .hero-play{font-size:14px}
+ .home-page .fa-find span{display:none}
+ .home-page a.brand{font-size:26px}
+ .home-page .fa-find{width:44px}
+}

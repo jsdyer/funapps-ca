@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en-CA"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Featured games · FunApps administration</title>
+<link rel="icon" href="/arcade/maple.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/arcade/bar.css">
+<link rel="stylesheet" href="./desk.css">
+<script defer src="./desk.js"></script>
+</head>
+<body>
+<header><a href="/"><img src="/arcade/maple.svg" alt="" width="38" height="38">funapps.ca</a><a href="/#arcade">View arcade ↗</a></header>
+<main>
+<p class="kicker">Arcade administration</p>
+<h1>Featured games</h1>
+<p>Choose up to nine games for the front of the arcade and the search menu. The two large play buttons stay in place. Only the site owner can publish changes.</p>
+<p id="feedback" role="status">Loading the published list…</p>
+<noscript>JavaScript is required to edit the collection.</noscript>
+<div id="editor" hidden>
+  <div class="tools">
+    <strong id="size"></strong>
+    <div><button type="button" id="reset" disabled>Reset</button> <button type="button" class="primary" id="review" disabled>Review changes</button></div>
+  </div>
+  <div class="work">
+    <section><h2>On the front page</h2><ol id="lineup"></ol></section>
+    <section><h2>All games</h2>
+      <label class="fa-sr" for="filter">Filter games</label>
+      <input id="filter" type="search" placeholder="Search by title, place or category">
+      <ul id="available"></ul>
+    </section>
+  </div>
+</div>
+</main>
+<dialog aria-labelledby="confirm">
+  <div class="tools"><h2 id="confirm">Review the new order</h2><button type="button" id="close">Back</button></div>
+  <ol id="review-order"></ol>
+  <p>This updates <code>featured.json</code> on the main branch of jsdyer/funapps-ca. The site rebuilds automatically after a commit.</p>
+  <button type="button" id="copy">Copy list</button>
+  <a href="https://github.com/jsdyer/funapps-ca/edit/main/featured.json" rel="noopener noreferrer" target="_blank">Edit on GitHub ↗</a>
+  <textarea aria-label="Featured list for GitHub" readonly rows="6" hidden></textarea>
+  <details><summary>Publish directly as the owner</summary>
+  <p>Use a short-lived, fine-grained GitHub token limited to this repository with Contents read and write. This page sends it directly to GitHub for this update, then discards it.</p>
+  <label for="key">GitHub token</label>
+  <input type="password" id="key" autocomplete="off" spellcheck="false">
+  <button class="primary" type="button" id="publish">Commit and publish</button>
+  </details>
+  <p role="status" id="result"></p>
+</dialog>
+</body></html>

@@ -4,16 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f3e7">
-  <meta name="description" content="Play Canadian browser games, find a short outing in Halifax or Langley, and pick a game or gift priced in Canadian dollars.">
-  <title>FunApps — Canadian Games, Local Outings &amp; Small Finds</title>
+  <meta name="description" content="<!-- SITE_DESCRIPTION -->">
+  <title><!-- SITE_TITLE --></title>
   <link rel="canonical" href="https://funapps.ca/">
   <meta property="og:title" content="FunApps — The Harbour Arcade">
-  <meta property="og:description" content="Play Canadian browser games, find a short outing in Halifax or Langley, and pick a game or gift priced in Canadian dollars.">
+  <meta property="og:description" content="<!-- SITE_DESCRIPTION -->">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://funapps.ca/">
-  <meta property="og:image" content="https://funapps.ca/art/maritime-harbour.webp">
-  <meta property="og:image:alt" content="An illustrated Atlantic Canadian harbour">
+  <meta property="og:image" content="https://funapps.ca/art/harbour-arcade.webp">
+  <meta property="og:image:alt" content="A Canadian harbour in the style of a retro arcade game">
   <meta name="twitter:card" content="summary_large_image">
+  <!-- ARCADE_ASSETS -->
   <!-- STRUCTURED_DATA -->
   <!-- ANALYTICS -->
   <!-- PUBLISHER_VERIFICATION -->
@@ -37,19 +38,22 @@
   <script src="extensions.js" defer></script>
   <script src="app.js" defer></script>
   <script src="catalogue.js" defer></script>
+  <link rel="stylesheet" href="/arcade/home.css">
 </head>
 <body class="home-page">
 <a class="skip-link" href="#arcade">Skip to games</a>
 <header class="site-header">
-  <a class="brand" href="#top" aria-label="funapps.ca home"><span class="brand-mark" aria-hidden="true">✳</span> funapps<span>.ca</span></a>
+  <a class="brand" href="#top" aria-label="funapps.ca home"><img alt="" width="36" height="36" src="/arcade/maple.svg"> funapps<span>.ca</span></a>
   <nav aria-label="Main navigation"><a href="#arcade">Play</a><a href="#go-out">Go out</a><a href="#find-a-deal">Find a deal</a><a href="#games">Little breaks</a></nav>
+  <!-- FIND_GAMES -->
 </header>
 <main id="top">
   <section class="harbour" aria-labelledby="hero-title">
     <div class="harbour-inner">
       <div class="harbour-copy">
-        <h1 id="hero-title">The harbour<br><em>arcade.</em></h1>
-        <p>Can you tell Peggy’s Point from the wharf by its flash? Take the daily lighthouse watch or throw the last stone on today’s curling ice.</p>
+        <div class="fa-byline">Canadian entertainment</div>
+        <h1 id="hero-title">Harbour<br><em>Arcade</em></h1>
+        <p>Catch a lighthouse signal at Peggy’s Cove, paint the houses of St. John’s or take the last shot on Canadian ice.</p>
         <div class="hero-games">
           <a class="hero-play" data-umami-event="game-launch" data-umami-event-game="harbour-lights" data-umami-event-source="hero" href="/play/harbour-lights/">
             <img src="/icons/harbour-lights.png" width="42" height="42" alt="">
@@ -60,22 +64,24 @@
             Play Last Rock Curling
           </a>
         </div>
-        <a class="harbour-browse" href="#arcade">Browse all games</a>
+        <a class="harbour-browse" href="#arcade">Browse the arcade</a>
       </div>
-      <img class="harbour-print" src="/art/maritime-harbour.webp"
-        srcset="/art/maritime-harbour-small.webp 720w, /art/maritime-harbour.webp 1440w"
+      <img class="harbour-print" src="/art/harbour-arcade.webp"
+        srcset="/art/harbour-arcade-small.webp 768w, /art/harbour-arcade.webp 1536w"
         sizes="(max-width: 720px) 90vw, (max-width: 1450px) 52vw, 796px"
-        width="1440" height="960" fetchpriority="high" alt="A red lobster boat beside fishing sheds, with gulls and a lighthouse across the harbour">
+        width="1536" height="1024" fetchpriority="high" alt="A pixel-art lobster boat and a gull with a stolen fry chasing maple coins past a lighthouse">
     </div>
   </section>
   <aside class="field-link" aria-label="From the lighthouse log">
     <a href="/articles/reading-the-lights/"><span class="beacon" aria-hidden="true"></span><span><strong>Two lights at Peggy’s Cove.</strong> Compare their rhythms side by side <span aria-hidden="true">→</span></span></a>
   </aside>
   <section class="arcade-section" id="arcade" aria-labelledby="arcade-title">
-    <div class="section-head"><div><div class="eyebrow"><span class="tiny-sun">✳</span> <!-- GAME_COUNT --> CANADIAN GAMES</div><h2 id="arcade-title">Pick your <em>next game.</em></h2></div><div class="section-intro"><p>Start a round or open a guide for a playing tip and a challenge to try.</p></div></div>
-    <div class="catalogue-controls" hidden><label>Find a game<input id="arcade-search" type="search" placeholder="Lobster, Québec, boats…" autocomplete="off"></label><label>Your kind of fun<select id="arcade-category"><option value="all">All categories</option></select></label><button id="arcade-reset" type="button">Reset</button></div>
+    <div class="section-head"><div><div class="eyebrow"><span class="tiny-sun">✳</span> <!-- GAME_COUNT --> CANADIAN GAMES</div><h2 id="arcade-title">Pick a <em>game.</em></h2></div><div class="section-intro"><p>Start with our featured picks or find a game by place, theme or title.</p></div></div>
+    <div class="catalogue-controls" hidden><label>Find a game<input id="arcade-search" type="search" placeholder="Try donair, Québec or Halifax…" autocomplete="off"></label><label>Your kind of fun<select id="arcade-category"><option value="all">All categories</option></select></label><button id="arcade-reset" type="button">Reset</button></div>
     <div class="picks" hidden role="group" aria-label="Game collections">
-      <button type="button" aria-pressed="true" data-pick="all">All games</button>
+      <button type="button" aria-pressed="false" data-pick="all">All games</button>
+      <button type="button" aria-pressed="false" data-pick="featured">★ Featured (<!-- FEATURE_COUNT -->)</button>
+      <button type="button" aria-pressed="false" data-pick="updated">Freshly updated</button>
       <button type="button" aria-pressed="false" data-pick="maritime">Around the Maritimes</button>
       <button type="button" aria-pressed="false" data-pick="water">On the water</button>
       <button type="button" aria-pressed="false" data-pick="table">Pass &amp; play</button>
@@ -107,7 +113,7 @@
     </div>
   </section>
 </main>
-<footer><a class="brand footer-brand" href="#top"><span class="brand-mark" aria-hidden="true">✳</span> funapps<span>.ca</span></a><p>Little things. Good times. Made with Canada in mind. <span aria-hidden="true">♥</span></p><div class="footer-links"><a href="/privacy/">Privacy</a><a href="/contact/">About &amp; contact</a><a href="https://coolcode.ca/">CoolCode</a><a href="/sitemap.xml">Sitemap</a><a href="https://github.com/jsdyer/funapps-ca">Source</a></div></footer>
+<footer><a class="brand footer-brand" href="#top"><img alt="" width="36" height="36" src="/arcade/maple.svg"> funapps<span>.ca</span></a><p>Little things. Good times. Made with Canada in mind. <span aria-hidden="true">♥</span></p><div class="footer-links"><a href="/privacy/">Privacy</a><a href="/contact/">About &amp; contact</a><a href="https://coolcode.ca/">CoolCode</a><a href="/sitemap.xml">Sitemap</a><a href="https://github.com/jsdyer/funapps-ca">Source</a></div></footer>
 <dialog id="game-dialog" aria-labelledby="dialog-title"><div class="dialog-header"><div><div class="eyebrow">✳ &nbsp; YOUR FUN BREAK</div><h2 id="dialog-title"></h2></div><button class="close-button" id="close-dialog" aria-label="Close activity">×</button></div><div id="game-container"></div></dialog>
 </body>
 </html>

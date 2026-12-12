@@ -413,3 +413,22 @@
     transform: none;
   }
 }
+
+/* Keep pause, sound and all three readings visible on narrow screens. */
+@media (max-width: 620px) {
+  .jb-brand, .jb-keys, .jb-arcade { display:none }
+  .jb-top { padding:8px; justify-content:center }
+  .jb-stats { gap:5px; justify-content:center; width:100% }
+  .jb-stat { box-sizing:border-box; min-width:52px; padding:5px }
+  .jb-card h1 { font-size:clamp(29px,9vw,42px) }
+  .jb-card .jb-go { min-height:44px; margin-top:10px }
+  .jb-lede { display:none }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .jb-pots { grid-template-columns:repeat(6,minmax(0,1fr)); padding:4px; gap:3px }
+  .jb-pot { font-size:12px; min-height:44px; padding:3px }
+  .jb-pot small, .jb-lede, .jb-keys, .jb-arcade { display:none }
+  .jb-card h1 {font-size:24px}
+  .jb-card {max-height:58%;padding:10px 14px}
+  .jb-card .jb-go { min-height:44px; margin-top:7px }
+}

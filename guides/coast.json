@@ -31,7 +31,7 @@
   },
   "sugar-shack-shift": {
     "heading": "Can the first pan land one point from perfect?",
-    "strategy": "Two logs on the first two turns take the opening pan from 30 to 48 to 76. Drawing it then earns 29 points out of 30. Notice when the forecast matters. The fire heats the current pan first, then the wind cools the fire for the next boil. Drawing uses a turn, replaces the syrup with fresh sap at 26 and takes two heat off the fire.",
+    "strategy": "In Classic, adding a log on each of the first two turns takes the opening pan from 30 to 48 to 76. Drawing it then earns 29 points out of 30. Notice when the forecast matters. The fire heats the current pan first, then the wind cools the fire for the next boil. Drawing uses a turn, replaces the syrup with fresh sap at 26 and takes two heat off the fire.",
     "challenge": "Bank that opening bottle, then try for a second bottle worth at least 25 points before the twelve turns are up.",
     "related": ["clams-and-chips", "harbour-donair"]
   },
@@ -121,7 +121,7 @@
   },
   "newfoundland-ferry": {
     "heading": "Do you need to hurry every car?",
-    "strategy": "A correct match earns the same points whether you make it immediately or take a moment to check the symbol. A wrong lane leaves the car waiting but resets your streak. The sixth consecutive match earns 200 points, and the reward stays there as long as you keep matching before each vehicle times out.",
+    "strategy": "On Morning, take a moment to match the symbol while the lane is lit. Each car has seven seconds and the whole sailing has sixty. A wrong lane leaves the car waiting but resets your streak. Six correct matches in a row bring the reward to 200 points per car. On Midnight, check the signs again after the fourth and eighth cars. They switch lanes.",
     "challenge": "Fill all twelve spaces in an unbroken streak for a 2,100-point sailing.",
     "related": ["return-chute", "rideau-lockmaster"]
   }

@@ -443,7 +443,7 @@ function Menu({
         <img
           src="/game/hero.png"
           alt="A finished donair pizza with sweet sauce, meat, tomato, and onion"
-          className="mt-3 h-52 w-auto object-contain md:h-64"
+          className="mt-3 h-[min(29dvh,13rem)] w-auto object-contain md:h-[min(36dvh,16rem)]"
         />
         <p className="mt-2 max-w-md text-pretty text-base leading-relaxed text-ink">
           A big order just hit the board. Build as many donair pizzas as you can before the
@@ -533,11 +533,11 @@ function Play({
   const urgent = snap.timeLeft <= 10;
 
   return (
-    <div className="mx-auto flex h-full w-full max-w-xl flex-col px-3 py-3 md:max-w-3xl md:py-5">
+    <div className="shift mx-auto flex h-full w-full max-w-xl flex-col px-3 py-3 md:max-w-3xl md:py-5">
       <header className="flex items-center justify-between gap-3 text-cream">
         <div>
           <p className="font-display text-xl leading-none md:text-2xl">Harbour Donair</p>
-          <p className="mt-1 text-xs text-cream/80">The game-night crowd is on the way</p>
+          <p className="mt-1 hidden text-xs text-cream/80 sm:block">The game-night crowd is on the way</p>
         </div>
         <div className="flex items-center gap-2">
           <div className={`rounded-full px-3 py-1.5 text-center tabular-nums ${urgent ? "bg-red text-cream" : "bg-ink/70 text-cream"}`}>
@@ -576,7 +576,7 @@ function Play({
         })}
       </ol>
 
-      <div ref={stageRef} className="panel relative mt-3 flex min-h-0 flex-1 flex-col overflow-y-auto p-3">
+      <div ref={stageRef} className="pizza-board panel relative mt-3 flex min-h-0 flex-1 flex-col overflow-y-auto p-3">
         <div className="pie-slot relative mx-auto shrink-0">
           <canvas
             ref={canvasRef}
@@ -594,7 +594,7 @@ function Play({
         </div>
         <p className="mx-auto mt-2 max-w-md text-center text-sm text-pretty text-ink">{hint}</p>
         <StepMeter score={snap.stepScore} />
-        <div className="mx-auto mt-3 flex w-full max-w-md shrink-0 flex-col gap-2">
+        <div className="pizza-actions mx-auto mt-3 flex w-full max-w-md shrink-0 flex-col gap-2">
           <StepControls
             snap={snap}
             garden={garden}
@@ -608,7 +608,7 @@ function Play({
 
       {snap.paused && (
         <div className="absolute inset-0 z-20 grid place-items-center bg-ink/70 px-4">
-          <div className="panel w-full max-w-sm px-5 py-6 text-center">
+          <div className="panel max-h-[90dvh] w-full max-w-sm overflow-y-auto px-5 py-6 text-center">
             <h2 className="font-display text-4xl text-ink">Shift paused</h2>
             <p className="mt-1 text-sm text-spice">The oven holds. The crowd does not.</p>
             <div className="mt-5 flex flex-col gap-2">

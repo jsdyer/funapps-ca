@@ -212,6 +212,12 @@ kbd{font-family:inherit;font-size:9px;background:rgba(255,255,255,.12);border-ra
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64">
 <link rel="icon" href="favicon.png" type="image/png" sizes="96x96">
 <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
+<style>
+@media (max-aspect-ratio:1/1) {
+  #app { grid-template-columns: minmax(0,1fr) }
+  #scene, #phone, .handset { min-width: 0 }
+}
+</style>
 </head>
 <body>
 <div id="app">

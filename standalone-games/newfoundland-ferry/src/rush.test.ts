@@ -79,3 +79,44 @@ test("misses never send a car to a lane that already has four aboard", () => {
   for (const lane of [0, 1, 2])
     assert.equal(s.loaded.filter((c) => c.lane === lane).length, 4);
 });
+import { deal, laneOrder, watches } from "./rush-engine.ts";
+test("each deal has twelve vehicles with an equal spread over the three lanes", () => {
+  for (const watch of [0,1,2] as const) {
+    for (const value of [0, .11, .26, .7, .99]) {
+      const order = deal(watch, () => value);
+      if (watch === 0) assert.equal(order[0], 0);
+      for (const lane of [0,1,2]) assert.equal(order.filter(i => i === lane).length, 4);
+    }
+  }
+});
+test("the three shifts all award 2,100 points for a clean 12 and rotate signs only at midnight", () => {
+  for (const watch of [0,1,2] as const) {
+    let run = startRush(watch,false,deal(watch, () => .47));
+    for (let i = 0; i < TARGET; i++) {
+      assert.deepEqual(laneOrder(run), watch !== 2 || i < 4 ? [0,1,2] : i < 8 ? [1,2,0] : [2,0,1]);
+      assert.ok(run.current);
+      run = loadLane(run, run.current.lane);
+      for (let n = 0; n < 8 && run.phase === "playing"; n++) run = tickRush(run,.1);
+    }
+    assert.equal(run.score,2100);
+    assert.equal(run.phase,"sailing");
+    assert.equal(run.longest,12);
+    assert.equal(run.errors,0);
+  }
+});
+test("each shift has a distinct clock and untimed practice holds the vehicle indefinitely", () => {
+  for (const watch of [0,1,2] as const) {
+    const start = startRush(watch,true);
+    let practice = start;
+    for (let i=0;i<650;i++) practice=tickRush(practice,.1);
+    assert.equal(practice.elapsed,0);
+    assert.equal(practice.current,start.current);
+    let run = startRush(watch);
+    assert.equal(tickRush({...run,elapsed:watches[watch].seconds-.02},.1).phase,"ended");
+    run=loadLane(run,(run.current!.lane+1)%3);
+    assert.equal(run.errors,1);
+    assert.equal(run.combo,0);
+    run=loadLane(run,run.current!.lane);
+    assert.equal(run.combo,1);
+  }
+});

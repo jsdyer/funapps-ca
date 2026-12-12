@@ -1,38 +1,69 @@
 <!doctype html>
-<html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Run a Québec sugar shack for twelve turns. Feed the fire and draw the pan when the syrup gauge hits the golden band."><title>Sugar Shack Shift | FunApps</title><link rel="stylesheet" href="style.css"><script src="game.js" defer></script><link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64">
-<link rel="icon" href="favicon.png" type="image/png" sizes="96x96">
-<link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#432736">
+  <meta name="description" content="Run a Québec sugar shack for twelve turns. Feed the fire, read the wind and bottle amber maple syrup in Classic or the daily challenge.">
+  <title>Sugar Shack Shift | FunApps</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="game.js"></script>
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64">
+  <link rel="icon" href="favicon.png" type="image/png" sizes="96x96">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
 </head>
 <body>
 <main>
-  <header><a href="https://funapps.ca/#arcade">← FunApps arcade</a><small>Canadian games</small></header>
-  <h1>Sugar Shack Shift</h1>
-  <p class="intro">Bottle Québec maple syrup in twelve turns.</p>
-  <div class="layout">
+  <a class="arcade-link" href="https://funapps.ca/#arcade">← FunApps arcade</a>
+  <header>
     <div>
-      <canvas id="board" class="board" width="650" height="400" role="img" aria-label="Sugar shack evaporator with fire and syrup pan"></canvas>
-      <p id="forecast"></p>
+      <span class="kicker">Québec · Maple season</span>
+      <h1>Sugar Shack <em>Shift</em></h1>
     </div>
-    <section class="panel" aria-labelledby="day">
-      <div class="shift-head"><h2 id="day"></h2><p id="tally" class="score"></p></div>
-      <div class="gauge-label"><span id="gauge-name">Syrup gauge</span> <strong id="reading"></strong></div>
+    <div class="mode" role="group" aria-label="Shift type">
+      <button type="button" id="classic" aria-pressed="true">Classic</button>
+      <button type="button" id="daily" aria-pressed="false">Daily</button>
+    </div>
+  </header>
+  <div class="layout">
+    <div class="view">
+      <canvas id="board" width="480" height="270" role="img" aria-label="Snowy maple grove with a red sugar shack, sap pails, boiling pan, fire and wood pile."></canvas>
+      <div class="ribbon">
+        <div><span>Fire</span><strong id="heat">3 / 12</strong></div>
+        <div><span>Logs</span><strong id="logs">6</strong></div>
+        <div><span>Wind</span><strong id="forecast">Calm</strong></div>
+        <div><span>Bottles</span><strong id="bottles">0</strong></div>
+      </div>
+    </div>
+    <section class="panel" aria-label="Your shift">
+      <div class="shift-head"><h2 id="day">Turn 1 of 12</h2><strong id="tally">0 points</strong></div>
+      <p id="goal"></p>
+      <div class="gauge-label"><strong id="gauge-name">Syrup gauge</strong> <span><strong id="reading">30</strong> / 100</span></div>
       <div class="meter" id="density" role="meter" aria-labelledby="gauge-name" aria-describedby="gauge-help" aria-valuemin="0" aria-valuemax="100" aria-valuenow="30">
-        <div class="band"></div><div id="needle"></div>
+        <div id="fill"></div><div class="band"></div><div id="needle"></div>
       </div>
-      <p class="hint" id="gauge-help">Draw between 65 and 85. Above 95, the batch scorches.</p>
+      <p id="gauge-help">Draw at <strong>65–85</strong>. A perfect <strong>75</strong> earns 30 points.</p>
       <div class="buttons">
-        <button class="main" id="stoke">Add a log</button>
-        <button id="simmer">Simmer</button>
-        <button id="draw">Draw batch</button>
+        <button type="button" id="stoke">Add a log <span></span></button>
+        <button type="button" id="simmer">Simmer <span></span></button>
+        <button type="button" id="draw">Draw batch <span></span></button>
       </div>
-      <p id="message" class="status" role="status"></p>
-      <button id="reset">New shift</button>
+      <div id="message" role="status" aria-atomic="true"></div>
+      <div class="tools">
+        <button type="button" id="undo" disabled>Undo</button>
+        <button type="button" id="reset">New shift</button>
+        <button type="button" id="motion" aria-pressed="false">Motion off</button>
+      </div>
     </section>
   </div>
+  <noscript>Enable JavaScript to work the pan.</noscript>
   <details>
     <summary>How to play</summary>
-    <p>Read the next wind before you choose. Adding a log costs one of six logs, raises heat, and concentrates the pan. Simmering uses the remaining heat. Wind cools the pan faster. Drawing uses a turn and refills the pan. Aim for amber at 75 for the best grade. All gauges and timings are game units.</p>
+    <p>Turn six logs into as much amber syrup as you can in twelve turns. Every button previews what happens to the pan. You can undo a turn to try a different approach. On a keyboard, use <kbd>L</kbd> for a log, <kbd>S</kbd> to simmer and <kbd>D</kbd> to draw.</p>
+    <p><strong>Add a log</strong> raises the fire by five, up to twelve. <strong>Simmer</strong> keeps the heat you already have. Both thicken the syrup. The wind then cools the fire by one in calm weather, two in a breeze and three in a gust. The fire always keeps at least one unit of heat.</p>
+    <p><strong>Draw batch</strong> bottles the syrup at 65–85. Each point away from 75 costs one point on the score. A draw outside the band earns nothing. Every draw resets the pan to 26 and uses two heat. Above 95 the pan scorches and starts over with just two heat.</p>
+    <p><strong>Classic</strong> keeps the same weather. <strong>Daily</strong> changes the opening pan, fire and forecast at midnight UTC for everyone. Switching modes keeps your turns until you reload. Completed best scores stay in this browser when storage is available. The gauge uses game units.</p>
   </details>
-  <noscript>Enable JavaScript to play.</noscript>
 </main>
-</body></html>
+</body>
+</html>

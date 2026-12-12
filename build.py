@@ -4,7 +4,7 @@
 import html
 import os
 from uuid import UUID
-from scripts import lifestyle, publisher
+from scripts import arcade, lifestyle, publisher, three_shared
 from scripts.game_favicons import apply_favicons
 from datetime import date
 import json
@@ -27,11 +27,8 @@ BLACK_FRIDAY_PATH = "/articles/avro-arrow-black-friday/"
 BLACK_FRIDAY_PUBLISHED = "2026-11-26"
 LIGHTS_PATH = "/articles/reading-the-lights/"
 LIGHTS_PUBLISHED = "2026-12-12"
-# The opening nine are a mix of mechanics and locations with in-game artwork.
-OPENING_GAMES = ("harbour-lights", "last-rock-curling", "boardwalk-bandit",
-                 "jellybean-row", "crokinole-night", "rideau-lockmaster",
-                 "sugar-shack-shift", "last-boat", "cabot-trail")
 COLLECTIONS = {
+    "updated": {"sugar-shack-shift", "confederation-bridge", "newfoundland-ferry"},
     "maritime": {"harbour-lights", "boardwalk-bandit", "bring-em-in", "fundy-tidekeeper",
                  "cabot-trail", "confederation-bridge", "kouchibouguac-cycle", "pei-potato-harvest",
                  "donair-dash", "shell-shocked", "maritime-merchant", "bluenose", "black-rocks",
@@ -89,7 +86,7 @@ def validate_config(config):
         validate_url(game.get("url"), f"{slug}.url")
         if "legacy_url" in game:
             legacy = validate_url(game["legacy_url"], f"{slug}.legacy_url")
-            if not game.get("local_bundle") or not legacy.hostname.endswith(".netlify.app"):
+            if not game.get("local_bundle") or not legacy.hostname.endswith((".netlify.app", ".funapps.ca")):
                 raise ValueError(f"{slug}: invalid legacy game host")
         sources = game.get("data_sources", [])
         if not isinstance(sources, list):
@@ -115,10 +112,15 @@ def validate_config(config):
             raise ValueError(f"{slug}: controls must be a list of nonempty strings")
         if game.get("published", True):
             games.append(game)
-    def order(game):
-        rank = OPENING_GAMES.index(game["slug"]) if game["slug"] in OPENING_GAMES else len(OPENING_GAMES)
-        return (rank, not game.get("featured", False))
-    return sorted(games, key=order)
+    return games
+
+
+def featured_order(games):
+    chosen = arcade.picks(games)
+    order = chosen + ["sugar-shack-shift", "newfoundland-ferry", "confederation-bridge", "last-rock-curling"]
+    for game in games:
+        game['featured'] = game['slug'] in chosen
+    return sorted(games, key=lambda game: order.index(game["slug"]) if game["slug"] in order else len(order))
 
 
 def detail_path(game):
@@ -160,10 +162,12 @@ def analytics_tag():
 def game_card(game, source="arcade"):
     classes = "arcade-card featured" if game.get("featured") else "arcade-card"
     event = f'data-umami-event="game-launch" data-umami-event-game="{esc(game["slug"])}" data-umami-event-source="{esc(source)}"'
-    category = game["category"]
+    category = ("★ Featured · " if game.get("featured") and source=="arcade" else "") + game["category"]
     search = " ".join(game[field] for field in ("name", "description", "category"))
     cover = game_cover(game)
     picks = " ".join(key for key, members in COLLECTIONS.items() if game["slug"] in members)
+    if game.get("featured"):
+        picks += " featured"
     return f'''<article class="{classes}" data-slug="{game['slug']}" data-picks="{picks}" data-category="{esc(game['category'])}" data-search="{esc(search)}">
   <a {event} class="arcade-art" href="{esc(game['url'])}" style="--card-color: {game['color']}" tabindex="-1" aria-hidden="true">{cover}</a>
   <div class="arcade-body"><span class="game-tag">{esc(category)}</span>
@@ -177,13 +181,8 @@ def game_card(game, source="arcade"):
 
 def game_cover(game, detail=False):
     slug = game["slug"]
-    image = ("/play/harbour-lights/coast.webp" if slug == "harbour-lights"
-             else f"/art/{slug}.webp" if (ROOT / "art" / (slug + ".webp")).is_file() else "")
     loading = "" if detail else ' loading="lazy"'
-    if image:
-        return f'<img class="game-scene" src="{image}" alt="" decoding="async"{loading}>'
-    size = 112 if detail else 84
-    return f'<img src="/icons/{slug}.png" alt="" width="{size}" height="{size}" decoding="async"{loading}>'
+    return f'<img class="game-scene" src="/art/{slug}.webp" width="832" height="468" alt="" decoding="async"{loading}>'
 
 
 def game_preview(slug):
@@ -211,18 +210,17 @@ def page_head(title, description, canonical, data=None, *, analytics=True, previ
 {preview}
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64 128x128 256x256">
   <link rel="icon" href="/favicon.png" type="image/png" sizes="96x96">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/detail.css">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/detail.css">{arcade.assets()}
 {('<script type="application/ld+json">' + json_ld(data) + '</script>') if data else ''}
 </head><body><a class="skip-link" href="#main">Skip to content</a>
-<header class="site-header"><div class="header-inner detail-header"><a class="brand" href="/" aria-label="FunApps home"><span class="brand-mark" aria-hidden="true">✳</span> funapps<span>.ca</span></a><a href="/#arcade">All games</a></div></header>'''
+{arcade.bar()}'''
 
 
 def detail_page(config, game, games, apps=(), guide=None):
     base = config["base_url"].rstrip("/")
     guide = guide or read_guides(config)[game["slug"]]
     canonical = base + detail_path(game)
-    preview = game_preview(game["slug"])
-    preview_url = f"{base}/previews/{game['slug']}{preview.suffix}"
+    preview_url = f"{base}/art/{game['slug']}.webp"
     data = {"@context": "https://schema.org", "@graph": [
         {"@type": "WebPage", "@id": canonical, "url": canonical,
          "name": game["name"] + " | FunApps", "description": game["description"],
@@ -253,16 +251,12 @@ def detail_page(config, game, games, apps=(), guide=None):
         story_link = f'<p><a href="{LIGHTS_PATH}">Compare lighthouse signals side by side</a></p>'
     by_slug = {other["slug"]: other for other in games}
     related = [by_slug[slug] for slug in guide["related"] if slug in by_slug]
-    note = 'No download needed.'
+    note = 'Plays in your browser. No download needed.'
     if not game.get("local_bundle"):
         note = f'Plays at {esc(urlsplit(game["url"]).hostname)} in this tab.'
-    if game.get("legacy_url"):
-        note = (f'Played on Netlify? <a href="{esc(game["legacy_url"])}">Open the original edition</a> to use any saves stored there.')
-        if game["slug"] in {"yes-by", "maritime-merchant", "kitchen-party-tycoon"}:
-            note += ' You can bring a save code from that edition into this one.'
     links = app_link + story_link + source_link
     return page_head(game["name"] + " — Play, tips & challenge | FunApps", game["description"], canonical, data,
-                     preview_url=preview_url, preview_alt=f"Artwork for {game['name']}", wide=preview.stem == "og") + f'''
+                     preview_url=preview_url, preview_alt=f"Artwork for {game['name']}", wide=True) + f'''
 <main id="main" class="detail-main">
 <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">FunApps</a><span aria-hidden="true">/</span><span>{esc(game['name'])}</span></nav>
 <section class="detail-hero">
@@ -342,7 +336,7 @@ def sitemap_urls(config, games, apps=None):
 
 def build():
     config = json.loads((ROOT / "site.config.json").read_text())
-    games = validate_config(config)
+    games = featured_order(validate_config(config))
     guides = read_guides(config)
     apps = lifestyle.read("apps.json")
     # Framework bundles are committed alongside their source, keeping the hub's
@@ -369,6 +363,11 @@ def build():
     source = source.replace("<!-- STRUCTURED_DATA -->", '<script type="application/ld+json">' + json_ld(data) + '</script>')
     source = source.replace("<!-- APP_SHELVES -->", lifestyle.home_sections(apps))
     source = source.replace("<!-- ANALYTICS -->", analytics_tag())
+    source = source.replace("<!-- ARCADE_ASSETS -->", arcade.assets())
+    source = source.replace("<!-- FIND_GAMES -->", arcade.finder())
+    source = source.replace("<!-- SITE_TITLE -->", esc(config["title"]))
+    source = source.replace("<!-- SITE_DESCRIPTION -->", esc(config["description"]))
+    source = source.replace("<!-- FEATURE_COUNT -->", str(len(arcade.picks(games))))
     source = source.replace("<!-- PUBLISHER_VERIFICATION -->", publisher.verification(ads))
     source = source.replace("<!-- GAME_COUNT -->", str(len(games)))
     source = re.sub(r"<!-- CATALOGUE_START -->.*?<!-- CATALOGUE_END -->",
@@ -411,6 +410,9 @@ def build():
     (packet_dir / "index.html").write_text(packet)
     previews = DIST / "previews"
     previews.mkdir()
+    arcade.write_directory(DIST, games, arcade.picks(games))
+    rewrites = {g["legacy_url"]: g["url"] for g in games if g.get("legacy_url")}
+    rewrites["https://clams-funapps.netlify.app/"] = base + "/play/clams-and-chips/"
     for game in games:
         destination = DIST / "games" / game["slug"]
         destination.mkdir(parents=True)
@@ -419,18 +421,8 @@ def build():
         (destination / "index.html").write_text(detail_page(config, game, games, apps, guides[game["slug"]]))
         apply_favicons(game["slug"], destination)
         if game.get("local_bundle"):
-            play_dir = DIST / "play" / game["slug"]
-            shutil.copytree(ROOT / "standalone-games" / game["slug"] / "web", play_dir,
-                            ignore=shutil.ignore_patterns("robots.txt", "sitemap.xml", "_headers", "_redirects", "netlify.toml"))
-            apply_favicons(game["slug"], play_dir)
-            page = (play_dir / "index.html").read_text()
-            page = page.replace("<!-- OPTIONAL_GAME_ANALYTICS -->", analytics_tag())
-            if game.get("legacy_url"):
-                page = page.replace(game["legacy_url"], game["url"])
-            page = re.sub(r'<meta\b[^>]*name=["\']funapps-game-id["\'][^>]*>\s*', '', page, flags=re.I)
-            page = re.sub(r'<link\b[^>]*rel=[\"\']canonical[\"\'][^>]*>\s*', '', page, flags=re.I)
-            page = page.replace("</head>", f'<link rel="canonical" href="{esc(game["url"])}">\n<meta name="funapps-game-id" content="{game["slug"]}">\n</head>', 1)
-            (play_dir / "index.html").write_text(page)
+            arcade.build_play(DIST, game, guides[game["slug"]], rewrites, analytics_tag())
+    three_shared.publish(DIST)
     story = DIST / BLACK_FRIDAY_PATH.strip("/")
     story.mkdir(parents=True)
     (story / "index.html").write_text(black_friday_page(base, games, ads), encoding="utf-8")
@@ -474,6 +466,11 @@ def build():
     headers = "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n"
     for slug in ("harbour-lights", "yesterdays-internet"):
         headers += f"/play/{slug}/*\n  Content-Security-Policy: frame-ancestors 'self' https://coolcode.ca\n"
+    headers += ("/admin/*\n  Cache-Control: no-store\n  Referrer-Policy: no-referrer\n"
+                "  X-Robots-Tag: noindex, nofollow\n  Content-Security-Policy: default-src 'none'; "
+                "img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; "
+                "connect-src 'self' https://api.github.com; object-src 'none'; form-action 'none'; "
+                "frame-ancestors 'none'; base-uri 'none'\n")
     (DIST / "_headers").write_text(headers)
     missing = page_head("Page not found | FunApps", "That page is missing. Find your next game at FunApps.", base + "/404.html")
     missing = missing.replace("</head>", '<meta name="robots" content="noindex">\n</head>')

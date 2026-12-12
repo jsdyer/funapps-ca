@@ -415,15 +415,15 @@ function Title({
 }) {
   return (
     <div className="absolute inset-0 z-30 flex flex-col md:flex-row">
-      <div className="relative h-36 shrink-0 md:h-auto md:w-1/2">
+      <div className="relative h-[min(17dvh,9rem)] shrink-0 md:h-auto md:w-1/2">
         <img src={dawnArt} alt="" className="h-full w-full object-cover" />
         <div className="absolute inset-0 bg-linear-to-t from-night via-night/20 to-transparent md:bg-linear-to-r" />
       </div>
-      <div className="flex min-h-0 flex-1 flex-col justify-center overflow-y-auto bg-night px-5 py-4 md:px-10">
+      <div className="flex min-h-0 flex-1 flex-col justify-center-safe overflow-y-auto bg-night px-5 py-4 md:px-10">
         <p className="text-xs font-medium tracking-[0.22em] text-glow uppercase">FunApps · Banff</p>
-        <h1 className="mt-2 font-display text-4xl leading-none font-semibold text-snow sm:text-6xl">
-          Parking
-          <span className="block text-glacier">Scramble</span>
+        <h1 className="mt-2 font-display text-2xl leading-none font-semibold text-snow sm:text-6xl">
+          Parking{" "}
+          <span className="text-glacier sm:block">Scramble</span>
         </h1>
         <p className="mt-3 max-w-md text-base leading-snug text-mist">
           Summer, before the road closed. Eleven stalls, a convoy that also set alarms, and a lake that will not wait.
@@ -445,7 +445,7 @@ function Title({
         <button
           type="button"
           onClick={onStart}
-          className="mt-4 h-12 w-full rounded-xl bg-glacier text-base font-semibold text-night sm:w-auto sm:px-8"
+          className="mt-4 min-h-12 w-full shrink-0 rounded-xl bg-glacier text-base font-semibold text-night sm:w-auto sm:px-8"
         >
           Start the scramble
         </button>
@@ -485,7 +485,7 @@ function LakeCard({
       onClick={onClick}
       aria-pressed={selected}
       className={
-        "rounded-xl border px-3 py-3 text-left " +
+        "rounded-xl border px-3 py-2 text-left sm:py-3 " +
         (selected ? "border-glacier bg-pine/80" : "border-snow/20 bg-night-2/40")
       }
     >
@@ -493,7 +493,7 @@ function LakeCard({
         <Mountain className="size-4 text-glow" aria-hidden />
         {name}
       </span>
-      <span className="mt-1 block text-sm leading-snug text-mist">{detail}</span>
+      <span className="mt-1 block text-sm leading-tight text-mist">{detail}</span>
     </button>
   );
 }

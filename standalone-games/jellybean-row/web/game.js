@@ -242,12 +242,14 @@
     const bandTop = poster ? Math.max(insets.top, 58) : insets.top + 8;
     const bandBot = poster ? h * 0.56 : h - insets.bottom - 8;
     const bandH = Math.max(120, bandBot - bandTop);
-    const avail = Math.min(w * 0.94, 980);
+    // Fit the uphill roof and paint cue in the space above the pots.
+    const rise = Math.min(bandH * 0.22, 78);
+    const houseLimit = (bandH * 0.84 - rise) / (poster ? 1.9 : 2.25);
+    const avail = Math.min(w * 0.94, 980, Math.max(42, houseLimit) * 4.72);
     const hw = avail / 4.72;
     const step = hw * 0.9;
     const total = step * 4 + hw;
     const x0 = (w - total) / 2;
-    const rise = Math.min(bandH * 0.22, 78);
     const base = bandTop + bandH * 0.84;
     const boxes = [];
     street(ctx, x0 - 16, base + 8, total + 36, rise);
@@ -873,7 +875,7 @@
         const hint = document.createElement("small");
         hint.textContent = String(i + 1);
         btn.append(label, hint);
-        btn.addEventListener("pointerdown", (event) => {
+        btn.addEventListener("click", (event) => {
           event.preventDefault();
           sfx.unlock();
           game.select(id);
@@ -887,6 +889,7 @@
       const selected = game.state.selected;
       for (const btn of pots.querySelectorAll(".jb-pot")) {
         btn.classList.toggle("on", btn.dataset.paint === selected);
+        btn.setAttribute("aria-pressed", String(btn.dataset.paint === selected));
       }
     }
     function begin() {
@@ -918,26 +921,26 @@
       }
       sync();
     }
-    go.addEventListener("pointerdown", (event) => {
+    go.addEventListener("click", (event) => {
       event.preventDefault();
       begin();
     });
-    again.addEventListener("pointerdown", (event) => {
+    again.addEventListener("click", (event) => {
       event.preventDefault();
       begin();
     });
-    resume.addEventListener("pointerdown", (event) => {
+    resume.addEventListener("click", (event) => {
       event.preventDefault();
       sfx.unlock();
       if (game.state.paused) game.togglePause();
       sync();
     });
-    pauseBtn.addEventListener("pointerdown", (event) => {
+    pauseBtn.addEventListener("click", (event) => {
       event.preventDefault();
       game.togglePause();
       sync();
     });
-    soundBtn.addEventListener("pointerdown", (event) => {
+    soundBtn.addEventListener("click", (event) => {
       event.preventDefault();
       sfx.unlock();
       sfx.setMuted(!sfx.muted);
@@ -950,7 +953,8 @@
       const rect = canvas.getBoundingClientRect();
       const x = (event.clientX - rect.left) / rect.width * root2.clientWidth;
       const y = (event.clientY - rect.top) / rect.height * root2.clientHeight;
-      const hit = boxes.filter((box) => x >= box.x && x <= box.x + box.w && y >= box.y && y <= box.y + box.h).at(-1);
+      const hit = boxes.filter(box => x >= box.x && x <= box.x + box.w &&
+        y >= box.chipY - box.w * .24 && y <= box.y + box.h).at(-1);
       if (!hit) return;
       onPaint(hit.index, hit);
     });

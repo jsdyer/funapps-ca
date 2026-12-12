@@ -87,3 +87,12 @@
     animation: none;
   }
 }
+
+@media (max-height: 690px) {
+  .alley > header, .alley .lane-desk { padding-block: 5px; }
+  .lane-desk > div { gap: 5px; }
+  .scores { padding-block: 4px; }
+  .scores > div { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 2px; }
+  .scores > div > div { padding-inline: 0; }
+  .scores > div > div * { font-size: 10px; }
+}

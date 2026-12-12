@@ -1,22 +1,25 @@
 # Newfoundland Ferry
 
-## Boarding Rush — the default
+## Boarding Rush
 
-The game now opens directly on a moving ferry terminal. A car approaches the ramp wearing a large **triangle, circle or square**; the matching deck lane glows in the same colour and shape. **Start boarding** begins a 60-second shift. Tap the matching lane (or press 1, 2, 3), load twelve vehicles, and watch the ferry depart for Newfoundland. A missed car simply leaves room for the next one; a wrong lane keeps the car available. No manifest, weight calculation or tutorial is required.
+Send twelve vehicles from North Sydney to Port aux Basques. A symbol above the waiting car, pickup or camper shows which bay needs it. Tap the matching button or use 1, 2 and 3 from left to right. Four vehicles fit in each bay. The incoming queue is shuffled for each run.
 
-- Mouse/touch: the three large lane buttons below the ship. The matching lane is illuminated; shape and text supplement colour.
-- Keyboard: 1, 2 and 3 select lanes. P or Escape pauses; Space starts/pauses when the game area has focus. All buttons support Tab/Enter.
-- The introductory animation has no timer penalty. Gameplay and the crossing pause on blur/hidden and require explicit resume. Frame jumps are capped, and restart clears all run state.
-- Reduced-motion preference disables decorative waves, shaking and ferry movement; the car movement needed for active play remains.
-- The previous five deck-packing puzzles are preserved at `?mode=puzzles`, linked as **Deck puzzles**, with a link back to quick play. They load their own CSS and JavaScript only when selected.
+- Morning gives you 60 seconds and highlights the matching button. The first vehicle always has a triangle.
+- Sunset gives you 36 seconds without the highlight.
+- Midnight gives you 24 seconds. The buttons rotate after the fourth and eighth vehicles. Keys follow the button positions.
+- No timer allows unlimited practice on any sailing. Practice leaves saved best scores untouched.
 
-`src/Quick.tsx`, `src/rush-engine.ts` and `src/quick.css` implement the default game. `src/Classic.tsx` preserves the previous UI. The small `src/main.tsx` entry loads the selected mode. There are no external runtime requests.
+The first match earns 100 points and each consecutive match earns 20 more up to 200. Every clean run earns 2,100. Wrong answers reset the streak and leave the vehicle available. If the bar runs out, the driver misses the boat and a replacement arrives. The ship sails as soon as all twelve are aboard. Each timed sailing saves its own best on this device.
+
+P or Escape pauses and resumes boarding and the crossing. Space starts or pauses when the game area has focus. Switching tabs pauses the game. All controls support keyboard focus. Sound starts off and uses Web Audio for the boarding cues and horn. Reduced motion disables the moving waves, birds, vehicle and ferry animations.
+
+The original five deck-packing puzzles remain available at `?mode=puzzles`. They load separately. The scenes in `src/Harbour.tsx` use original vector artwork. Both modes run locally without external runtime requests.
 
 ### Quick-play verification
 
-`npm test`: **13 passing tests** (seven original puzzle checks plus six Boarding Rush checks). New checks cover ready/pause states, matching and incorrect lanes, all twelve boardings and arrival, missed-car recovery, deadline/restart, frame-gap clamping, and ensuring a full lane never receives another car after misses. `npm run build` passes TypeScript and production bundling.
+Run `npm test` to check all three clocks, scoring, wrong choices, misses, lane capacity, the midnight sign changes, pause/resume, practice and deck puzzles. Run `npm run build` for TypeScript checks and browser assets. The hub applies favicon links when it copies the release.
 
-Browser QA: the opening screen shows an approaching car while the HUD stays 0/12 and 60 seconds. Choose **Start boarding**. Tap the highlighted lane and confirm one car appears on deck; wait briefly for each next car. With no misses the lane sequence is **1, 2, 3, 2, 1, 3, 3, 1, 2, 1, 3, 2**. The twelfth matching tap starts the three-second crossing, then **All aboard. All ashore.** and replay appear. A wrong lane retains the car; a late car is replaced. Pause and background the page to check frozen time. Follow **Deck puzzles** and the return link to verify both modes.
+In a browser, tap **Start boarding**, try one incorrect lane, and check that the same vehicle still waits. Load all twelve, pause the three-second crossing and resume it. Try replay, compare saved scores after reloading, and verify that Deck puzzles returns to quick play. On Midnight, confirm the buttons rotate twice.
 
 ## Optional deck-packing puzzles
 
@@ -50,7 +53,7 @@ npm run build
 
 `npm run dev` starts Vite. `npm run build` type-checks the app and regenerates `web/` with relative asset URLs. The repository's hub build copies `web/` to `/play/newfoundland-ferry/`.
 
-`src/engine.ts` contains pure puzzle rules and the recursive hint solver. `src/main.tsx` contains React UI and SVG artwork. `src/style.css` includes responsive layouts and reduced-motion styling.
+`src/engine.ts` contains pure puzzle rules and the recursive hint solver. `src/Classic.tsx` contains the puzzle UI and SVG artwork. `src/style.css` includes responsive layouts and reduced-motion styling.
 
 ## QA walkthrough
 

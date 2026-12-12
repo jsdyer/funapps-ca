@@ -3,6 +3,10 @@ export type PepperoniApi = {
   setMuted: (muted: boolean) => void;
 };
 
+function multiplier(streak: number) {
+  return 1 + Math.min(10, streak) * 0.1;
+}
+
 type Kind = "mild" | "hot" | "honey" | "cheese" | "donair" | "tnt" | "char";
 type Phase = "fall" | "eat" | "splat";
 type Mode = "auto" | "pointer" | "keys";
@@ -168,7 +172,6 @@ export function mountPepperoniRain(host: HTMLElement): PepperoniApi {
   let hint = 1;
   let nextId = 1;
   let newBest = false;
-  let lastMouse = Number.NaN;
   let placed = false;
   let acc = 0;
   let last = performance.now();
@@ -274,7 +277,7 @@ export function mountPepperoniRain(host: HTMLElement): PepperoniApi {
       rot: (Math.random() - 0.5) * 0.7,
       vr: (Math.random() - 0.5) * (reduce ? 0.4 : 2.4),
       w: kind === "char" ? 34 : 26,
-      h: kind === "char" ? 28 : 158,
+      h: kind === "char" ? 28 : clamp(layout.h * 0.17, 84, 135),
       phase: "fall",
       life: 1,
       sx: 1,
@@ -311,7 +314,7 @@ export function mountPepperoniRain(host: HTMLElement): PepperoniApi {
   }
 
   function hurt() {
-    if (shield > 0 || over || pendingOver > 0) return;
+    if (mode === "auto" || shield > 0 || over || pendingOver > 0) return;
     lives -= 1;
     combo = 0;
     trauma = Math.min(1, trauma + (reduce ? 0 : 0.62));
@@ -339,8 +342,9 @@ export function mountPepperoniRain(host: HTMLElement): PepperoniApi {
     if (!spec) return;
     s.phase = "eat";
     s.life = 0.15;
+    if (mode === "auto") return;
     combo += 1;
-    const mult = 1 + Math.min(10, combo) * 0.1;
+    const mult = multiplier(combo);
     const pts = Math.round(spec.points * mult);
     score += pts;
     scorePop = 1.38;
@@ -393,6 +397,7 @@ export function mountPepperoniRain(host: HTMLElement): PepperoniApi {
   }
 
   function tick(dt: number) {
+    if (mode === "auto" && reduce) return;
     time += dt;
     shield = Math.max(0, shield - dt);
     if (freeze > 0) freeze = Math.max(0, freeze - dt);
@@ -414,7 +419,7 @@ export function mountPepperoniRain(host: HTMLElement): PepperoniApi {
     }
 
     const rushing = time < rushUntil;
-    if (!over && time >= nextRush) {
+    if (mode !== "auto" && !over && time >= nextRush) {
       rushUntil = time + 5.2;
       nextRush = time + 20 + Math.random() * 4;
       banner = 1.25;
@@ -535,15 +540,26 @@ export function mountPepperoniRain(host: HTMLElement): PepperoniApi {
     }
   }
 
-  function seedWorld() {
+  function seedWorld(preview = false) {
     sticks.length = 0;
     const top = layout.hoodY + layout.hoodH + 86;
     const mouth = layout.floorY - bagH;
-    spawnStick(mouth - 30, 0.15);
-    spawnStick(mouth - 170, 0.3);
-    spawnStick((top + mouth) / 2, 0.35);
-    spawnStick(top + 20, 0.4);
-    spawnStick(top + 150, 0.45);
+    if (preview) {
+      // Keep the sample flavours apart and away from the controls on small screens.
+      const flavours = ["honey", "hot", "donair"] as const;
+      for (const [index, kind] of flavours.entries()) {
+        spawnStick(top + (mouth - top) * [0.36, 0.1, 0.3][index], 0);
+        const stick = sticks[sticks.length - 1];
+        stick.x = laneCenter() + (index - 1) * layout.laneW * 0.26;
+        stick.kind = kind;
+        stick.rot = (index - 1) * 0.28;
+        stick.w = 26;
+        stick.h = clamp(layout.h * 0.17, 84, 135);
+      }
+    } else {
+      // The first catch is forgiving. Later drops return to the usual rhythm.
+      spawnStick(top, 0.3);
+    }
     for (let i = 0; i < 10; i++) {
       particles.push({
         x: layout.laneX + Math.random() * layout.laneW,
@@ -564,7 +580,7 @@ export function mountPepperoniRain(host: HTMLElement): PepperoniApi {
     lives = 3;
     combo = 0;
     time = 0;
-    shield = 0.7;
+    shield = 3.4;
     over = false;
     pendingOver = 0;
     freeze = 0;
@@ -584,11 +600,18 @@ export function mountPepperoniRain(host: HTMLElement): PepperoniApi {
     tone(360, 0.09, "sine", 0.035);
   }
 
+  function beginPlay() {
+    // The attract loop does not earn points or use the player's three lives.
+    // Give the first input a fresh set of drops and the full warm-up period.
+    if (mode !== "auto") return;
+    restart();
+  }
+
   function takeOver(clientX: number) {
     const wasAuto = mode === "auto";
+    beginPlay();
     mode = "pointer";
     if (wasAuto) {
-      shield = Math.max(shield, 0.6);
       unlock();
       tone(280, 0.06, "triangle", 0.04);
     }
@@ -690,10 +713,13 @@ export function mountPepperoniRain(host: HTMLElement): PepperoniApi {
     ctx.fill();
 
     stickOutline(ctx, w, h);
-    const base = spec.kind === "tnt" ? "#1c100e" : "#3c140f";
+    const base = spec.casing;
     ctx.fillStyle = base;
     ctx.fill();
     ctx.save();
+    ctx.strokeStyle = spec.accent;
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
     stickOutline(ctx, w, h);
     ctx.clip();
     const cols = 3;
@@ -705,7 +731,7 @@ export function mountPepperoniRain(host: HTMLElement): PepperoniApi {
         const pw = w / cols - 1.6;
         const ph = h / rows - 2.2;
         const lift = hash(s.id * 9 + r * 3 + c);
-        ctx.fillStyle = shade(base, 10 + lift * 28);
+        ctx.fillStyle = shade(spec.meat, 6 + lift * 30);
         ctx.fillRect(x0, y0, pw, ph);
       }
     }
@@ -756,7 +782,7 @@ export function mountPepperoniRain(host: HTMLElement): PepperoniApi {
       ctx.bezierCurveTo(w * 0.28, -h * 0.08, -w * 0.28, h * 0.08, 1, h * 0.32);
       ctx.stroke();
     } else if (spec.kind === "tnt") {
-      const flick = 0.4 + 0.6 * Math.sin(time * 22 + s.id);
+      const flick = reduce ? 1 : 0.4 + 0.6 * Math.sin(time * 22 + s.id);
       ctx.strokeStyle = `rgba(255, 110, 30, ${0.45 + flick * 0.55})`;
       ctx.lineWidth = 1.4;
       ctx.beginPath();
@@ -765,6 +791,13 @@ export function mountPepperoniRain(host: HTMLElement): PepperoniApi {
       ctx.lineTo(-1, h * 0.16);
       ctx.lineTo(2, h * 0.36);
       ctx.stroke();
+      ctx.fillStyle = "#ffce58";
+      ctx.fillRect(-w / 2, -10, w, 20);
+      ctx.fillStyle = "#29120c";
+      ctx.font = "13px Anton, Impact, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("TNT", 0, 1, w - 2);
     }
 
     ctx.fillStyle = spec.kind === "cheese" ? "#d7b56a" : "#7c2e22";
@@ -796,13 +829,17 @@ export function mountPepperoniRain(host: HTMLElement): PepperoniApi {
     g.addColorStop(1, "#0e0b09");
     ctx.fillStyle = g;
     ctx.fill();
-    const flick = 0.4 + 0.6 * Math.sin(time * 16 + s.id);
-    ctx.strokeStyle = `rgba(255, 106, 42, ${0.4 + flick * 0.5})`;
-    ctx.lineWidth = 1.7;
+    ctx.strokeStyle = "#fff0d2";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    const flick = reduce ? 1 : 0.4 + 0.6 * Math.sin(time * 16 + s.id);
+    ctx.strokeStyle = "#ff6a2a";
+    ctx.lineWidth = 3.5;
     ctx.beginPath();
-    ctx.moveTo(-6, 4);
-    ctx.lineTo(0, -4);
-    ctx.lineTo(7, 3);
+    ctx.moveTo(-6, 6);
+    ctx.lineTo(6, -6);
+    ctx.moveTo(-6, -6);
+    ctx.lineTo(6, 6);
     ctx.stroke();
     ctx.fillStyle = `rgba(255, 140, 40, ${flick})`;
     ctx.beginPath();
@@ -934,7 +971,7 @@ export function mountPepperoniRain(host: HTMLElement): PepperoniApi {
       ctx.translate(left + i * 26, row + 8);
       ctx.rotate(-0.4);
       round(ctx, -3.5, -16, 7, 32, 2);
-      ctx.fillStyle = i < lives ? "#5c2218" : "rgba(255,244,232,0.18)";
+      ctx.fillStyle = i < lives ? "#ffb23e" : "rgba(255,244,232,0.18)";
       ctx.fill();
       ctx.restore();
     }
@@ -956,8 +993,8 @@ export function mountPepperoniRain(host: HTMLElement): PepperoniApi {
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
       ctx.fillStyle = "#f0b429";
-      ctx.font = "26px Anton, Impact, sans-serif";
-      ctx.fillText(`x${combo}`, left, row + 28);
+      ctx.font = "17px Anton, Impact, sans-serif";
+      ctx.fillText(`${combo} STREAK · ${multiplier(combo).toFixed(1)}×`, left, row + 28, layout.laneW * .55);
     }
     if (banner > 0 && !over) {
       ctx.save();
@@ -969,11 +1006,14 @@ export function mountPepperoniRain(host: HTMLElement): PepperoniApi {
       ctx.restore();
     }
     if (hint > 0.03 && !over) {
-      const y = bagTop() - 36;
+      const y = bagTop() - 85;
       const bob = Math.sin(time * 5) * 6;
       ctx.save();
       ctx.globalAlpha = hint;
       ctx.translate(laneCenter(), y);
+      round(ctx, -135, -36, 270, 109, 18);
+      ctx.fillStyle = "rgba(24, 9, 5, 0.91)";
+      ctx.fill();
       chevron(ctx, -78 - bob, 0, -1);
       chevron(ctx, 78 + bob, 0, 1);
       ctx.fillStyle = "#fff4e8";
@@ -984,6 +1024,12 @@ export function mountPepperoniRain(host: HTMLElement): PepperoniApi {
       ctx.textBaseline = "middle";
       ctx.strokeText("SLIDE", 0, 0);
       ctx.fillText("SLIDE", 0, 0);
+      ctx.font = "bold 15px Outfit, sans-serif";
+      ctx.strokeText("Drag or use ← → to start", 0, 31);
+      ctx.fillText("Drag or use ← → to start", 0, 31);
+      ctx.fillStyle = "#ffce80";
+      ctx.font = "14px Outfit, sans-serif";
+      ctx.fillText("Catch the sticks. Dodge the charcoal.", 0, 53);
       ctx.restore();
     }
     for (const f of floaters) {
@@ -1021,11 +1067,11 @@ export function mountPepperoniRain(host: HTMLElement): PepperoniApi {
     ctx.fillStyle = newBest ? "#f0b429" : "#d7c3ae";
     ctx.font = "16px Outfit, sans-serif";
     ctx.fillText(newBest ? "NEW BEST" : `BEST ${best}`, laneCenter(), y + 156);
-    const pulse = 0.55 + 0.45 * Math.sin(time * 5);
+    const pulse = reduce ? 1 : 0.76 + 0.24 * Math.sin(time * 5);
     ctx.globalAlpha = pulse;
     ctx.fillStyle = "#fff4e8";
     ctx.font = "22px Anton, Impact, sans-serif";
-    ctx.fillText("TAP ANYWHERE", laneCenter(), y + 206);
+    ctx.fillText("TAP OR PRESS ENTER", laneCenter(), y + 206);
     ctx.globalAlpha = 1;
   }
 
@@ -1104,15 +1150,16 @@ export function mountPepperoniRain(host: HTMLElement): PepperoniApi {
   }
 
   function onKeyDown(e: KeyboardEvent) {
+    if (e.target instanceof HTMLButtonElement && (e.key === " " || e.key === "Enter")) return;
     if (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === " ") e.preventDefault();
     if (over) {
-      if (!e.repeat) restart();
+      if (!e.repeat && ["Enter"," ","ArrowLeft","ArrowRight"].includes(e.key)) restart();
       return;
     }
     if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
       keys.left = true;
       if (mode !== "keys") {
-        if (mode === "auto") shield = Math.max(shield, 0.55);
+        beginPlay();
         mode = "keys";
         unlock();
       }
@@ -1120,7 +1167,7 @@ export function mountPepperoniRain(host: HTMLElement): PepperoniApi {
     if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
       keys.right = true;
       if (mode !== "keys") {
-        if (mode === "auto") shield = Math.max(shield, 0.55);
+        beginPlay();
         mode = "keys";
         unlock();
       }
@@ -1143,17 +1190,8 @@ export function mountPepperoniRain(host: HTMLElement): PepperoniApi {
 
   function onPointerMove(e: PointerEvent) {
     if (over) return;
-    if (e.pointerType === "mouse" && mode === "auto") {
-      if (Number.isNaN(lastMouse)) {
-        lastMouse = e.clientX;
-        return;
-      }
-      if (Math.abs(e.clientX - lastMouse) < 12) {
-        lastMouse = e.clientX;
-        return;
-      }
-    }
-    lastMouse = e.clientX;
+    // Moving across the page must not start a round without a click.
+    if (mode === "auto" && !e.buttons) return;
     if (mode === "keys" && e.pointerType === "mouse") return;
     takeOver(e.clientX);
   }
@@ -1172,7 +1210,7 @@ export function mountPepperoniRain(host: HTMLElement): PepperoniApi {
   }
 
   resize();
-  seedWorld();
+  seedWorld(true);
   void document.fonts?.load('22px Anton');
   void document.fonts?.load('16px Outfit');
 

@@ -1,0 +1,61 @@
+@font-face{font-family:Pixel;src:url('/arcade/pixel.woff2') format('woff2');font-display:swap}
+@font-face{font-family:Outfit;src:url('/play/shared/outfit-latin-wght-normal.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:Fraunces;src:url('/play/shared/fraunces-latin-wght-normal.woff2') format('woff2');font-weight:100 900;font-display:swap}
+.fa-sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);margin:0;overflow:hidden}
+.fa-player{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;background:#fcf7eb;margin:0}
+.fa-player>main{flex:1;min-height:0;position:relative}
+#fa-frame{display:block;border:0;width:100%;height:100%;background:#f9f4e8}
+.fa-bar,.fa-modal,.fa-find,.fa-restore{font:500 16px/1.3 Outfit,Arial,sans-serif;box-sizing:border-box}
+.fa-bar[hidden],.fa-bar [hidden],.fa-find[hidden],.fa-restore[hidden],.fa-modal:not([open]){display:none!important}
+.fa-bar{background:#103246;color:#fff9e9;flex:none;position:relative;z-index:5}
+.fa-bar nav{box-sizing:border-box;width:100%;display:flex;align-items:center;justify-content:flex-start;gap:clamp(15px,2.5vw,36px);padding:0 clamp(14px,4vw,68px);margin:0 auto;max-width:1600px;min-height:56px}
+.fa-bar nav a,.fa-bar nav button,.fa-find,.fa-restore,.fa-modal .fa-close{font:600 15px/1.15 Outfit,Arial,sans-serif;box-sizing:border-box;text-decoration:none;color:inherit;min-height:40px;display:inline-flex;gap:8px;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;border:0;padding:0;background:transparent;border-radius:7px;margin:0}
+.fa-bar nav a:hover{text-decoration:underline;text-underline-offset:4px}
+.fa-bar nav a.fa-home{font-size:23px;letter-spacing:-1.1px;font-weight:850;text-decoration:none}
+.fa-home b{font-weight:inherit;color:#ffcb66}
+.fa-home img{border:1px solid #ffcb6690;border-radius:7px}
+.fa-bar nav .fa-name{display:flex;gap:9px;align-items:center;min-width:0;padding-left:20px;border-left:1px solid #6b8392}
+.fa-name span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:600}
+.fa-name img{border-radius:6px}
+.fa-options{display:flex;align-items:center;gap:4px;margin-left:auto}
+.fa-options button,.fa-bar nav .fa-options button,.fa-find{padding:0 12px}
+.fa-bar nav .fa-find,.fa-find{border:1px solid #b2c3c7}
+.fa-bar nav button:hover,.fa-restore:hover,.fa-find:hover{background-color:#23516b;color:white}
+.fa-find kbd{font:600 14px monospace;border:1px solid #90abb5;border-radius:4px;padding:0 5px;color:inherit}
+.fa-options svg,.fa-find svg{display:block;flex:none}
+.fa-bar :focus-visible,button.fa-restore:focus-visible{outline:3px solid #ffd170;outline-offset:1px}
+button.fa-restore{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:9999;background:#113749;color:white;min-height:23px;width:48px;font-size:20px;border-radius:0 0 8px 8px}
+.fa-modal[open]{display:flex;flex-direction:column;position:fixed;inset:0;margin:auto;background:#fffcf4;color:#143549;padding:0;width:min(560px,94vw);max-width:none;max-height:min(720px,88dvh);overflow:hidden;border:1px solid #12374b;border-radius:14px;box-shadow:0 12px 50px #081c3460;text-align:left;letter-spacing:normal}
+.fa-modal::backdrop{background:#061f32aa}
+.fa-modal *{box-sizing:border-box}
+.fa-modal .fa-top{display:flex;align-items:center;gap:10px;padding:14px 20px;justify-content:space-between}
+.fa-modal .fa-top h2{font:750 24px/1.12 Fraunces,Georgia,serif;letter-spacing:-.7px;color:#113749;margin:0}
+.fa-modal button.fa-close{font-size:28px;flex:0 0 40px;background:#e0eae6}
+.fa-modal input[type=search]{min-height:46px;background:white;color:#143549;font:normal 17px Outfit,Arial,sans-serif;padding:10px 14px;border:1px solid #5f7a7d;border-radius:7px;margin:0 20px;width:calc(100% - 40px)}
+.fa-modal>p{margin:12px 20px;color:#445b60;font:600 14px/1.4 Outfit,Arial,sans-serif}
+.fa-hits,.fa-notes{overflow:auto;overscroll-behavior:contain}
+.fa-hits a{color:#12374b;display:flex;align-items:center;text-decoration:none;gap:14px;padding:10px 20px;border-top:1px solid #d4dbd9}
+.fa-hits a:hover,.fa-hits a:focus-visible{background:#f8e5ae;outline-offset:-4px}
+.fa-hits a img{border-radius:5px;object-fit:cover}
+.fa-hits b{margin-left:auto}
+.fa-hits small,.fa-hits strong{display:block;font:700 16px/1.2 Outfit,Arial,sans-serif}
+.fa-hits small{color:#53686b;font-size:13px;font-weight:500;margin-top:4px}
+.fa-notes{padding:0 22px 25px;line-height:1.5}
+.fa-notes h3{font:700 18px/1.3 Outfit,Arial,sans-serif;margin:15px 0 5px;color:#9c382a}
+.fa-notes p,.fa-notes ul{font:400 16px/1.55 Outfit,Arial,sans-serif;margin:0 0 20px}
+.fa-notes ul{padding-left:20px}
+.fa-notes a{color:inherit;text-decoration:underline}
+html:has(.fa-modal[open]){overflow:hidden}
+@media(max-width:800px){.fa-find kbd,.fa-bar nav .fa-find span,.fa-bar nav:has(.fa-name) .fa-list{display:none}.fa-bar nav .fa-find{padding:0;width:42px}.fa-bar nav{min-height:49px;gap:14px;padding:0 12px}.fa-bar nav .fa-name{padding:0;border:none;font-size:14px}.fa-bar nav .fa-options button{padding-inline:9px}}
+@media(max-width:550px){.fa-bar nav .fa-home span,.fa-name img{display:none}.fa-bar nav{padding:0 8px;gap:9px}.fa-options{gap:1px}.fa-bar nav .fa-find{border:0}.fa-bar nav .fa-options button{min-height:44px}.fa-hits a{padding:10px;gap:10px}.fa-hits a img{width:64px;height:36px}.fa-modal .fa-top h2{font-size:20px}}
+/* Keep the stone and delivery controls together on short phones. */
+@media(max-width:630px) {
+  .fa-bar:not([hidden]) ~ main:has(#share-game) header {
+    display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center
+  }
+  .fa-bar:not([hidden]) ~ main:has(#share-game) header h1 {
+    position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden
+  }
+  .fa-bar:not([hidden]) ~ main:has(#share-game) header p{margin:0;text-wrap:balance}
+  .fa-bar:not([hidden]) ~ main .game-links:has(#share-game){grid-column:2;grid-row:1}
+}

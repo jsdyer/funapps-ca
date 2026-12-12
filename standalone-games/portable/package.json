@@ -1,0 +1,19 @@
+{
+  "name": "funapps-portable",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/fraunces": "5.3.1",
+    "@fontsource-variable/fredoka": "5.3.1",
+    "@fontsource-variable/outfit": "5.3.1",
+    "@fontsource/anton": "5.3.1",
+    "@tailwindcss/cli": "4.3.3",
+    "esbuild": "0.28.2",
+    "lucide-react": "0.510.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "tailwindcss": "4.3.3"
+  }
+}

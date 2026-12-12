@@ -1,8 +1,12 @@
 # funapps.ca
 
-A little corner of the internet for casual games, curious detours, and feel-good fun. Built for funapps.ca with Canada in mind.
+The Harbour Arcade brings together Canadian games, local activities and player guides. Every game launches at `https://funapps.ca/play/<slug>/`. The older addresses in `legacy_url` let the build update cross-links in the public copies. Previous deployments can stay up for bookmarks and locally saved progress.
 
-The Netlify hub publishes the arcade, local activities, player guides and a central sitemap. Games with portable web releases run under `/play/<slug>/`. When a game has a `legacy_url`, its guide keeps a link to the earlier host for browser saves. The hub build removes standalone deployment files and normalizes canonical and social URLs in the copy only. Other games retain their dedicated hosts.
+## Choose the featured games
+
+Open <https://funapps.ca/admin/> to preview, reorder and review one to nine picks. The editor is public and contains no traffic data. Copy the list and edit `featured.json` on GitHub, or use the direct publish option with a temporary, fine-grained GitHub token restricted to this repository with Contents read and write. The editor checks the current owner and order before writing and sends credentials only to GitHub. The site rebuilds from main. The two hero links are configured separately in `index.html`.
+
+The featured list controls the first cards, the Featured filter and the opening search suggestions. Use `/` to search. Shared search, tips and compact player styling live in `arcade/`. The build keeps each game's own viewport and scripts in a same-origin frame except for the direct pages in `scripts/arcade.py`. Keep those pages compatible with embeds and daily links.
 
 ## Publish the FunApps hub on Netlify
 
@@ -26,9 +30,7 @@ Open <http://localhost:8080/>. Python 3 is the only build dependency. The build 
 
 The Netlify output does not include the optional multiplayer Node server or its UI. Those sources are retained for a separate Node deployment; Netlify static hosting cannot run its persistent rooms and Server-Sent Events server.
 
-Add **funapps.ca** and **www.funapps.ca** as domains on this Netlify project before changing DNS. With external DNS, use the target Netlify recommends for the apex; if your DNS provider only supports an A record, the fallback is `@ A 75.2.60.5`. Use `www CNAME funapps-hub.netlify.app`. Keep existing game subdomains pointed at their own projects. In particular, do not point Donair or Clams at this hub.
-
-Submit **https://funapps.ca/sitemap.xml** in the verified `funapps.ca` Google Search Console domain property once the domain serves this deployment. It contains the hub, game detail pages, the bundled games, Packet Trace, and the verified game subdomains listed in the catalogue. The foreign `netlify.app` game URLs remain working play links but are excluded from this domain's sitemap. A sitemap helps discovery; it does not guarantee indexing.
+The production sitemap is <https://funapps.ca/sitemap.xml>. It contains first-party pages, guides and launch URLs. The internal game documents and the editor are excluded.
 
 ## Favicon
 
@@ -36,13 +38,15 @@ The gold game-controller mark is provided as `favicon.png` (96 × 96), `favicon.
 
 ## Add or edit a standalone game
 
-Edit **`site.config.json`** and add a matching entry in **`guides/*.json`**. Include a `heading`, a practical `strategy` checked against the game rules, a playable `challenge` and two distinct companion slugs in `related`. Update `detail_updated_at` when a guide changes. Run `python3 -m unittest discover` and `python3 build.py`. The homepage starts with the nine pictured games in `OPENING_GAMES`, followed by featured entries and the rest of the catalogue. The collection filters use `COLLECTIONS` in `build.py`. All cards are present without JavaScript.
+Edit **`site.config.json`** and add a matching entry in **`guides/*.json`**. Include a `heading`, a practical `strategy` checked against the game rules, a playable `challenge` and two distinct companion slugs in `related`. Update `detail_updated_at` when a guide changes. Run `python3 -m unittest discover` and `python3 build.py`. The catalogue opens with nine cards. Picks from `featured.json` come first. Include a full 16∶9 WebP cover at `art/<slug>.webp` and the game's icons. The collection filters use `COLLECTIONS` in `build.py`. All cards are present without JavaScript.
 
 ```json
 {
   "slug": "your-game",
   "name": "Your Game",
-  "url": "https://your-game.netlify.app/",
+  "url": "https://funapps.ca/play/your-game/",
+  "local_bundle": true,
+  "include_play_url_in_sitemap": true,
   "description": "A short, accurate description of what the player does.",
   "category": "Quick challenges",
   "icon": "🎮",
@@ -51,7 +55,7 @@ Edit **`site.config.json`** and add a matching entry in **`guides/*.json`**. Inc
 }
 ```
 
-Use a unique lowercase slug and an HTTPS play URL. `controls` is optional. Set `published: false` to retain an entry in configuration while hiding it from the site. After a game has a working custom domain under `funapps.ca`, set `include_play_url_in_sitemap: true` to include its launch URL too. Only the apex and its subdomains are eligible; third-party hostnames are deliberately excluded. Update the game's `url` when moving it to a custom domain so the directory always uses the intended address.
+Use a unique lowercase slug and supply controls for the player tips. Set `published` to false to keep a game out of the public catalogue.
 
 The builder rejects duplicate slugs, duplicate play URLs, unsafe URLs and malformed colours. Text is escaped in HTML and structured data. `catalogue.js` enhances the generated cards with search/category filters; the cards and links still work when JavaScript is unavailable.
 
@@ -173,9 +177,7 @@ The original activities and their registry live in `games.js`; individual activi
 
 ## Standalone game maintenance
 
-Most independently deployed games are maintained as complete static releases in `standalone-games/<slug>/web/`. These releases were synchronized with their published Netlify files for the favicon update; earlier root-level source and audit files remain available for reference. Edit the maintained `web/` release, or rebuild it from the relevant source when intentionally changing a game. `published-baseline.json` records the hashes of the original downloaded production files.
-
-Build deployment ZIPs with `python scripts/build_standalone.py`; upload the matching ZIP to the existing project. The packager preserves the release's existing metadata, redirects and game files. These games remain Netlify Drop projects, so a hub Git push does not deploy their code. Games marked `release_layout: project` keep their buildable source in `standalone-games/<slug>/project/`. The packager includes their tracked source and Netlify build configuration. Games marked `original-static` retain their original uploaded assets. The bundled games publish through the hub under `/play/<slug>/`.
+Maintain each public release in `standalone-games/<slug>/web/`. Some releases have an additional source directory for rebuilding. See `standalone-games/portable/README.md` for the five client-side ports and their shared assets, and `standalone-games/three-shared/README.md` for the local Three.js releases. The Python build assembles the full site. Earlier deployments and their packaging scripts are retained for historical use.
 
 ### Game icons
 

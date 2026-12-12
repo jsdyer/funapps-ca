@@ -153,3 +153,21 @@
     transition: none;
   }
 }
+
+/* Keep the dough, instruction and touch targets together on short screens. */
+.pizza-board { container-type: size; }
+.pie-slot { width: min(100%, 28rem, 50dvh, max(145px, 100cqh - 202px)); margin-block: auto; }
+.pizza-actions button { touch-action: none; user-select: none; }
+@media (max-height: 760px) {
+  .shift { padding: 6px 9px 9px; }
+  .shift > :is(ol, div, .pizza-board) { margin-top: 6px; }
+  .shift .btn { min-height: 44px; padding: 8px 10px; font-size: .96rem; }
+  .shift .step-pill { min-height: 29px; }
+  .pizza-board { padding: 8px; }
+  .pizza-actions { flex-direction: row; gap: 6px; margin-top: 7px; }
+  .pizza-actions > * { flex: 1; min-width: 0; }
+  .pizza-actions > .grid { flex: 1.6; gap: 4px; }
+  .pizza-actions > .grid button { padding-inline: 4px; font-size: .85rem; }
+  .pizza-actions img { display: none; }
+  .pie-slot { width: min(100%, 28rem, max(140px, 100cqh - 155px)); }
+}

@@ -2,6 +2,7 @@
 import copy
 import json
 import unittest
+import tempfile
 from unittest.mock import patch
 from pathlib import Path
 
@@ -12,12 +13,57 @@ class CatalogueBuildTests(unittest.TestCase):
     def setUp(self):
         self.config = json.loads((Path(__file__).parent / "site.config.json").read_text())
 
+    def test_featured_editor_requires_published_unique_games(self):
+        games = [{"slug": "boat"}, {"slug": "closed", "published": False}]
+        self.assertEqual(build.arcade.picks(games, ["boat"]), ["boat"])
+        for choices in ([], ["boat", "boat"], ["invalid"], ["closed"], [42], "boat"):
+            with self.assertRaises(ValueError):
+                build.arcade.picks(games, choices)
+        games = [{"slug": str(i)} for i in range(10)]
+        with self.assertRaises(ValueError):
+            build.arcade.picks(games, [g["slug"] for g in games])
+
+    def test_public_arcade(self):
+        games = build.validate_config(self.config)
+        with tempfile.TemporaryDirectory() as temp, patch.dict("os.environ", {}, clear=True):
+            root = Path(temp) / "dist"
+            with patch.object(build, "DIST", root):
+                build.build()
+            directory = json.loads((root / "arcade/games.json").read_text())
+            published = [g["slug"] for g in directory["games"]]
+            self.assertEqual(set(published), {g["slug"] for g in games})
+            self.assertEqual(published[:len(directory["featured"])], build.arcade.picks(games))
+            self.assertIn("noindex", (root / "admin/index.html").read_text())
+            home = (root / "index.html").read_text()
+            covers, icons = set(), set()
+            for game in games:
+                slug = game["slug"]
+                self.assertEqual(game["url"], f"https://funapps.ca/play/{slug}/")
+                photo = f"art/{slug}.webp"
+                self.assertIn("/" + photo, home)
+                covers.add((root / photo).read_bytes())
+                play, guide = root / "play" / slug, root / "games" / slug
+                icon = (play / "favicon.png").read_bytes()
+                icons.add(icon)
+                self.assertEqual(icon, (guide / "favicon.png").read_bytes())
+                for directory_path in (play, guide):
+                    source = (directory_path / "index.html").read_text()
+                    for required in ("/arcade/bar.js", "data-find-games", photo, "favicon.ico", "apple-touch-icon.png"):
+                        self.assertIn(required, source, slug)
+                    self.assertNotIn(".netlify.app", source, slug)
+                if slug not in build.arcade.NATIVE:
+                    child = (play / "game.html").read_text()
+                    self.assertIn("noindex", child)
+                    self.assertIn("/arcade/inside.js", child)
+            self.assertEqual(len(covers), len(games))
+            self.assertEqual(len(icons), len(games))
+
     def test_unique_catalogue_and_sitemap_scope(self):
         games = build.validate_config(self.config)
         urls = build.sitemap_urls(self.config, games)
         self.assertEqual(len(urls), len(set(urls)))
-        self.assertIn("https://donair.funapps.ca/", urls)
-        self.assertIn("https://clams.funapps.ca/", urls)
+        self.assertIn("https://funapps.ca/play/donair-dash/", urls)
+        self.assertIn("https://funapps.ca/play/clams-and-chips/", urls)
         self.assertIn("https://funapps.ca/packet-trace/", urls)
         self.assertTrue(all("netlify.app" not in url for url in urls))
         expected_play = sum(bool(game.get("include_play_url_in_sitemap")) for game in games)
@@ -36,7 +82,7 @@ class CatalogueBuildTests(unittest.TestCase):
             for slug in guide["related"]:
                 self.assertIn(f'href="/games/{slug}/"', html)
             if "legacy_url" in game:
-                self.assertIn(f'href="{game["legacy_url"]}"', html)
+                self.assertNotIn(game["legacy_url"], html)
                 self.assertIn(f'href="{game["url"]}"', html)
                 self.assertNotIn(game["legacy_url"], build.game_card(game))
 
