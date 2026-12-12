@@ -155,3 +155,5 @@ document.addEventListener('keydown', event => {
 });
 select(false);
 motion();
+// The shift update already sets each action and Undo from game state.
+for (const id of ['classic','daily','reset','motion']) el(id).disabled = false;

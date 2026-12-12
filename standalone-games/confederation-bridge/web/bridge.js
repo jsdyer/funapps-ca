@@ -310,3 +310,7 @@ function tick(now){
   if(sim.result) finish();
 }
 requestAnimationFrame(tick);
+
+// The ticket can paint before the modules arrive on slower connections.
+pick('[data-start]').textContent='Start crossing →';
+pick('[data-start]').disabled=pick('[data-how]').disabled=false;

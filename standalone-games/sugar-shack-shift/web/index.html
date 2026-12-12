@@ -6,7 +6,9 @@
   <meta name="theme-color" content="#432736">
   <meta name="description" content="Run a Québec sugar shack for twelve turns. Feed the fire, read the wind and bottle amber maple syrup in Classic or the daily challenge.">
   <title>Sugar Shack Shift | FunApps</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="modulepreload" href="shift.mjs">
+<link rel="modulepreload" href="grove.mjs">
+<link rel="stylesheet" href="style.css">
   <script type="module" src="game.js"></script>
   <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64">
   <link rel="icon" href="favicon.png" type="image/png" sizes="96x96">
@@ -21,8 +23,8 @@
       <h1>Sugar Shack <em>Shift</em></h1>
     </div>
     <div class="mode" role="group" aria-label="Shift type">
-      <button type="button" id="classic" aria-pressed="true">Classic</button>
-      <button type="button" id="daily" aria-pressed="false">Daily</button>
+      <button type="button" disabled id="classic" aria-pressed="true">Classic</button>
+      <button type="button" disabled id="daily" aria-pressed="false">Daily</button>
     </div>
   </header>
   <div class="layout">
@@ -37,22 +39,22 @@
     </div>
     <section class="panel" aria-label="Your shift">
       <div class="shift-head"><h2 id="day">Turn 1 of 12</h2><strong id="tally">0 points</strong></div>
-      <p id="goal"></p>
+      <p id="goal">Loading the sugar bush…</p>
       <div class="gauge-label"><strong id="gauge-name">Syrup gauge</strong> <span><strong id="reading">30</strong> / 100</span></div>
       <div class="meter" id="density" role="meter" aria-labelledby="gauge-name" aria-describedby="gauge-help" aria-valuemin="0" aria-valuemax="100" aria-valuenow="30">
         <div id="fill"></div><div class="band"></div><div id="needle"></div>
       </div>
       <p id="gauge-help">Draw at <strong>65–85</strong>. A perfect <strong>75</strong> earns 30 points.</p>
       <div class="buttons">
-        <button type="button" id="stoke">Add a log <span></span></button>
-        <button type="button" id="simmer">Simmer <span></span></button>
-        <button type="button" id="draw">Draw batch <span></span></button>
+        <button type="button" disabled id="stoke">Add a log <span></span></button>
+        <button type="button" disabled id="simmer">Simmer <span></span></button>
+        <button type="button" disabled id="draw">Draw batch <span></span></button>
       </div>
       <div id="message" role="status" aria-atomic="true"></div>
       <div class="tools">
         <button type="button" id="undo" disabled>Undo</button>
-        <button type="button" id="reset">New shift</button>
-        <button type="button" id="motion" aria-pressed="false">Motion off</button>
+        <button type="button" disabled id="reset">New shift</button>
+        <button type="button" disabled id="motion" aria-pressed="false">Motion off</button>
       </div>
     </section>
   </div>

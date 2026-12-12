@@ -6,10 +6,13 @@
 <title>Hemmed In — Confederation Bridge | FunApps</title>
 <meta name="description" content="Take a red wagon across Confederation Bridge. Collect coastal stamps, dodge the potato trucks and catch a glimpse of the Northumberland Strait on the way to PEI.">
 <meta name="theme-color" content="#123740">
+<link rel="modulepreload" href="crossing.mjs">
+<link rel="modulepreload" href="postcard.mjs">
 <link rel="stylesheet" href="booth.css">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64">
 <link rel="icon" href="favicon.png" type="image/png" sizes="96x96">
 <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
+<script type="module" src="bridge.js"></script>
 </head>
 <body>
 <main id="app" class="booth" data-phase="title">
@@ -39,8 +42,8 @@
       <h1 id="title">Hemmed In</h1>
       <p>Take the red wagon to the Island. Collect five different stamps and dodge the trucks before your nerves give out.</p>
       <div class="actions">
-        <button class="primary" data-start>Start crossing →</button>
-        <button data-how>How to play</button>
+        <button class="primary" data-start disabled>Loading bridge…</button>
+        <button data-how disabled>How to play</button>
       </div>
       <div class="slip"><span>12.9 km · 80 seconds at cruise</span><span data-best></span></div>
       <noscript>Enable JavaScript to start the drive.</noscript>
@@ -72,6 +75,5 @@
     </div>
   </section>
 </main>
-<script type="module" src="bridge.js"></script>
 </body>
 </html>
