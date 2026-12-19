@@ -19,13 +19,13 @@ Move with the arrow keys, A and D, a mouse or touch. Tap an arrow to move one la
 - [**Last Call**](https://funapps.ca/play/donair-dash/?mode=last-call&view=pixels) starts with three lives. A missed gold check or a caught red cross costs one life. The drops speed up over time.
 - **Practice** gives you one slower, untimed order. Afterwards you can start your selected shift.
 
-The Halifax date seeds the lanes and the order of the diced toppings. The queue adapts to catches. Missing an ingredient brings it back. Copy challenge shares the result and a replay link with the date, shift and view. The site stores no public scores.
+The Halifax date seeds the lanes and the order of the diced toppings. The queue adapts to catches. Missing an ingredient brings it back. Copy challenge shares the result and a replay link with the date, shift, view and Studio look. The site stores no public scores.
 
 Daily points, Sprint tenths of a second and Last Call points use separate browser records (`donairDashBest`, `donairSprintTenths` and `donairLastCallBest`). Sound starts off. Motion follows the device setting unless the player changes it. Both preferences stay local.
 
-## Three views, one round
+## Four views, one round
 
-Press V or use the arcade bar to switch in mid-shift. Classic draws the harbour in the main page. [16-bit](https://funapps.ca/play/donair-dash/?view=pixels) loads `web/pixel-shop.mjs` and its stylesheet. [Counter](https://funapps.ca/play/donair-dash/?view=counter) loads `web/counter.mjs`, which projects the same five lanes onto a waterfront prep table and maps touches back to the tray. All three share the ticket, timing, score and input state.
+Press V or use the arcade bar to switch in mid-shift. Classic draws the harbour in the main page. [Diner](https://funapps.ca/play/donair-dash/?view=pixels) loads `web/pixel-shop.mjs` and its stylesheet. [Counter](https://funapps.ca/play/donair-dash/?view=counter) loads `web/counter.mjs`, which projects the same five lanes onto a waterfront prep table and maps touches back to the tray. [Stand](https://funapps.ca/play/donair-dash/?view=stand) looks out over Halifax Harbour from the takeout window. All four share the ticket, timing, score and input state. Studio applies one art, light and sky selection across views.
 
 ## Checks
 

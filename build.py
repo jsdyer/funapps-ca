@@ -199,7 +199,8 @@ def game_card(game, source="arcade"):
     cover = game_cover(game)
     variant = views.link(game['slug'], source)
     if variant:
-        search += " " + views.GAMES[game['slug']].label + " alternate views"
+        view = views.GAMES[game["slug"]]
+        search += " " + view.play + " alternate views " + " ".join(label for _, label in views.angles(game["slug"]))
     if game["slug"] in views.STUDIO:
         search += " creative studio 8-bit paper postcard"
     picks = " ".join(key for key, members in COLLECTIONS.items() if game["slug"] in members)
@@ -368,7 +369,7 @@ def publish_search(config, games, apps, stories):
     dates = {"/":config.get("homepage_updated_at"), "/packet-trace/":"2026-12-12",
              "/contact/":"2026-12-12", "/privacy/":"2026-12-12",
              bulletin.INDEX:max(s.get("modified", s["date"]) for s in stories)}
-    dates["/views/"] = "2026-12-12"
+    dates["/views/"] = "2026-12-19"
     dates["/press/"] = "2026-12-12"
     dates["/"] = max(dates["/"] or "", dates[bulletin.INDEX])
     dates.update({path:lifestyle.modified(path) or lifestyle.CHECKED for path in lifestyle.routes(apps)})

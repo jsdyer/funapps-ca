@@ -268,11 +268,11 @@ function layout(w,h,th,ty,backEdge) {
   return {w,h,th,ty,back,farScale,xAt};
 }
 
-function counterTop(c,projection) {
+function counterTop(c,projection,a,time) {
   const {w,h,ty,back,xAt}=projection;
   const random=grain(282);
   // Nautical green outside the five lanes, walnut veneer inside.
-  rect(c,shade(c,back,ty,'#20515a','#13313d','#071a2a'),0,back,w,h-back);
+  rect(c,a?shade(c,back,ty,a.teal,a.navy,a.ink):shade(c,back,ty,'#20515a','#13313d','#071a2a'),0,back,w,h-back);
   rect(c,'#3e2027',0,back-4,w,5);
   rect(c,'#f6b962',0,back-5,w,1.7);
   function board(x0,x1,y0,y1,color) {
@@ -281,12 +281,21 @@ function counterTop(c,projection) {
   function trim(x,width,color) {
     board(x-width*.5,x+width*.5,back,ty+2,color);
   }
+  const wood=a && ({
+    day:['#d8975c','#b67742','#894c32'],
+    dusk:['#d16d49','#984244','#732d37'],
+    night:['#865066','#5e3d58','#412940']
+  })[time];
   for(let i=0;i<5;i++) {
     const edge=w*(.025+.19*i);
-    const stock=shade(c,back,ty,...(i%2?
+    const stock=wood?shade(c,back,ty,...wood):shade(c,back,ty,...(i%2?
       ['#aa6450','#884539','#773931','#61312d']:
       ['#b77153','#99523c','#814535','#6c342a']));
-    board(edge,edge+w*.19,back,ty+2,stock);
+    if(a){
+      const next=edge+w*.19;
+      a.poly([[xAt(edge,back),back],[xAt(next,back),back],[next,ty],[edge,ty]],stock);
+      if(i%2) board(edge,next,back,ty,'#35183626');
+    } else board(edge,edge+w*.19,back,ty+2,stock);
     // Draw the grain once and cache it. It must not crawl during play.
     for(let j=0;j<49;j++){
       const x=edge+w*(.01+.17*random());
@@ -309,7 +318,7 @@ function counterTop(c,projection) {
   for(let i=0;i<=5;i++){
     const x=w*(.025+.19*i), outer=i===0||i===5;
     trim(x,outer?9:3.5,'#381c24');
-    trim(x,outer?6.5:1.7,outer?brass:'#ffcd8369');
+    trim(x,outer?6.5:1.7,outer?(a?.gold||brass):'#ffcd8369');
     if(outer) {
       trim(x+(i===0?-2:2),1,'#fff5b4');
       const edge=i===0?0:w;
@@ -352,14 +361,40 @@ function counterTop(c,projection) {
   }
 }
 
-function scene(layout,density) {
-  const {w,h,th,back}=layout;
+// Keep the same perspective in the menu and the round. The selected time
+// lights both the harbour and the five boards leading to the player's tray.
+function kitchen(c,projection,mix){
+  const {w,h,th,back}=projection;
+  if(!mix){
+    postcard(c,w,th,back);
+    counterTop(c,projection);
+    return;
+  }
+  mix.draw(c,w,h,(g,a)=>{
+    const height=back-th;
+    a.coast('halifax',0,th,w,height);
+    // Small bulbs stay above the lanes, even in landscape.
+    const wire=x=>th+height*(.02+.065*Math.sin(Math.PI*x/w*2)**2);
+    a.line(Array.from({length:51},(_,i)=>[i*w/50,wire(i*w/50)]),a.ink,1.6);
+    for(let i=0;i<16;i++){
+      const x=w*(i+.5)/16, r=Math.min(w*.007,height*.021), y=wire(x)+r;
+      if(mix.look.time!=='day') shine(g,x,y,4*r,'#ffcb56cd');
+      a.oval(x,y,r,r*1.16,a.cream,a.gold,1);
+    }
+    const tower=height*.34;
+    a.poly([[w*.87,back-1],[w*.9,back-height*.11],[w*.95,back-height*.09],[w,back-height*.17],[w,back]],a.ink);
+    a.landmark('lighthouse',w*.93,back-height*.08,tower);
+    counterTop(g,projection,a,mix.look.time);
+  });
+}
+
+function scene(layout,density,mix) {
+  const {w,h}=layout;
   const bg=document.createElement('canvas');
   bg.width=Math.round(w*density);bg.height=Math.round(h*density);
   const c=bg.getContext('2d');
   c.scale(bg.width/w,bg.height/h);
-  postcard(c,w,th,back);
-  counterTop(c,layout);
+  kitchen(c,layout,mix);
   return bg;
 }
 
@@ -436,13 +471,12 @@ function laneNumbers(c,{w,h,ty},{laneX,overTray}) {
   }
 }
 
-function art(canvas,drawDonair) {
+function art(canvas,drawDonair,mix) {
   const c=canvas.getContext('2d');
   c.save();
   c.scale(canvas.width/800,canvas.height/450);
   const lay=layout(800,450,0,435,250);
-  postcard(c,800,0,lay.back);
-  counterTop(c,lay);
+  kitchen(c,lay,mix);
   oval(c,'#3f17229e',408,402,230,26);
   pan(c,400,386,433,42);
   drawDonair(c,['pita','beef','onion','tomato','sauce'],400,386,365);
@@ -553,7 +587,7 @@ export function makeCounter() {
   redraw();
   window.addEventListener('resize',redraw);
 
-  let backdrop, signature, placements=[], lanes=[];
+  let backdrop, signature, mix, placements=[], lanes=[];
   const prepared=new Map();
 
   function paint(c,data) {
@@ -563,7 +597,7 @@ export function makeCounter() {
     const density=Math.min(2,c.canvas.width/w);
     const next=[w,h,th,ty,density].join('/');
     if(signature!==next){
-      backdrop=scene(geometry,density);
+      backdrop=scene(geometry,density,mix);
       signature=next;
     }
     c.save();
@@ -600,6 +634,7 @@ export function makeCounter() {
     for(let i=placements.length-1;i>=0;i--) {
       const {it,x,y,size:s}=placements[i];
       oval(c,'#240d1b65',x+s*.055,y+s*.34,s*.48,s*.16);
+      if(mix) oval(c,'#172338dd',x,y,s*.49);
       c.save();
       c.translate(x,y);
       if(!lessMotion) c.rotate(it.rot*.53*Math.sin(it.phase+it.progress*3));
@@ -617,7 +652,8 @@ export function makeCounter() {
 
   return {
     paint,
-    poster:art,
+    setArt(next){mix=next;signature=null;},
+    poster(canvas,drawDonair){art(canvas,drawDonair,mix);},
     trayX(x,y) {
       // A tap on an ingredient at the far end follows its lane to the lip.
       // Elsewhere the tray still stays under the player's finger.

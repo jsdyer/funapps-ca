@@ -1,6 +1,6 @@
 // A shared stage for Atlantic Canada. Work in logical units so the same scene
 // can fill a thumbnail, a phone or the strip of sky above a road.
-const palettes = {
+export const palettes = {
   day: {
     postcard: ['#2389a6','#ffefbc','#fdf6d6','#fed262','#236f82','#57b9ac','#65a49e','#135362','#143a4b','#d3442e','#fff1cd','#f7a544'],
     pixel:    ['#3558bb','#91e6fa','#fffade','#ffde50','#244cbb','#36c4dc','#5e97c0','#236777','#131d49','#f24e42','#fff7d7','#ffa33c'],

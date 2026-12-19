@@ -102,37 +102,41 @@ details p{font-size:14px}
 /* Score the catch on the left verge. Keep the driving paths clear. */
 .overhead .cue{top:31%;left:1.5%;max-width:32%;white-space:normal;transform:none;font-size:clamp(12px,1.5vw,19px);text-align:center;padding:5px 8px}
 
-/* Studio is an open-top roadster. Keep the hood and the coast visible. */
-.studio-drive .card{top:52%;left:3%;transform:translateY(-50%);width:min(325px,34%);padding:16px}
-.studio-drive .card h2{font-size:clamp(24px,2.3vw,32px)}
-.studio-drive .steer{bottom:6px}
-.studio-drive .cue{top:14%}
+/* Driver is an open-top roadster. Keep the hood and the coast visible. */
+.driver .card{top:52%;left:3%;transform:translateY(-50%);width:min(325px,34%);padding:16px}
+.driver .card h2{font-size:clamp(24px,2.3vw,32px)}
+.driver .steer{bottom:6px}
+.driver .cue{top:14%}
 @media(max-width:900px){
-  .studio-drive .card{left:50%;top:auto;bottom:76px;transform:translateX(-50%);width:min(385px,calc(100% - 20px));padding:14px}
-  .studio-drive .card h2{font-size:24px;margin:6px auto}
-  .studio-drive .card p{font-size:14px;margin:7px auto}
-  .studio-drive .card small{margin-top:9px}
-  .studio-drive .cue{top:18%}
+  .driver .card{left:50%;top:auto;bottom:76px;transform:translateX(-50%);width:min(385px,calc(100% - 20px));padding:14px}
+  .driver .card h2{font-size:24px;margin:6px auto}
+  .driver .card p{font-size:14px;margin:7px auto}
+  .driver .card small{margin-top:9px}
+  .driver .cue{top:18%}
 }
 @media(max-height:525px){
-  .studio-drive .card{top:50%;bottom:auto;left:50%;width:min(380px,calc(100% - 16px));transform:translate(-50%,-50%);padding:9px}
-  .studio-drive .card h2{font-size:19px;margin:3px auto}
-  .studio-drive .card p,.studio-drive .card small{font-size:12px;margin:3px auto}
-  .studio-drive .cue{top:22%}
-  .studio-drive .card:not([hidden])~.steer{display:none}
+  .driver .card{top:50%;bottom:auto;left:50%;width:min(380px,calc(100% - 16px));transform:translate(-50%,-50%);padding:9px}
+  .driver .card h2{font-size:19px;margin:3px auto}
+  .driver .card p,.driver .card small{font-size:12px;margin:3px auto}
+  .driver .cue{top:22%}
+  .driver .card:not([hidden])~.steer{display:none}
 }
 
 @media(max-height:350px){
-  .studio-drive .card{padding:6px 12px;top:54%;width:min(345px,calc(100% - 12px))}
-  .studio-drive .card .primary{font-size:16px;padding:8px 15px}
-  .studio-drive .card small{margin-top:6px}
-  .studio-drive .card h2{font-size:17px}
+  .driver .card{padding:6px 12px;top:54%;width:min(345px,calc(100% - 12px))}
+  .driver .card .primary{font-size:16px;padding:8px 15px}
+  .driver .card small{margin-top:6px}
+  .driver .card h2{font-size:17px}
 }
 
 @media(max-width:650px) and (min-height:451px){
-  .studio-drive .cue{top:max(99px,18%)}
+  .driver .cue{top:max(99px,18%)}
 }
 @media(max-height:265px){
-  .studio-drive .arcade{grid-template-rows:auto minmax(0,1fr)}
-  .studio-drive .card{top:50%}
+  .arcade{grid-template-rows:auto minmax(140px,1fr)}
+  .card,.driver .card{top:50%;padding:6px 12px}
+  .card h2{font-size:17px;margin:3px auto}
+  .card p,.card small{font-size:12px;margin:3px auto}
+  .card .primary{font-size:16px;padding:8px 15px}
+  .card:not([hidden])~.steer{display:none}
 }

@@ -31,7 +31,7 @@ function stock(paper){
   return sheet;
 }
 
-function paintSky(c,w,h,weather,pixel){
+export function paintSky(c,w,h,weather,pixel){
   if(weather==='clear')return;
   const snow=weather==='snow';
   let seed=1955;

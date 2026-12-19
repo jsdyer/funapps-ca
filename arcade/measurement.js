@@ -49,13 +49,17 @@
     if(!group)return {};
     const view=group.dataset.current;
     const style=document.querySelector('[data-recipe="style"] [data-pick][aria-pressed=true]')?.dataset.pick;
-    return view==='studio' && style ? {view,style} : {view};
+    return style ? {view,style} : {view};
   }
   if (group) {
-    document.addEventListener('funapps-view', event => {
-      if (!['keyboard', 'button', 'link', 'fallback'].includes(event.detail?.source)) return;
-      record('game-view', {...currentView(), source: event.detail.source});
-    });
+    for (const type of ['view','style']) {
+      document.addEventListener('funapps-' + type, event => {
+        if (!['keyboard', 'button', 'link', 'fallback'].includes(event.detail?.source)) return;
+        const props = currentView();
+        if (type === 'style' && !props.style) props.style = 'original';
+        record('game-' + type, {...props, source: event.detail.source});
+      });
+    }
   }
   if (game === 'donair-dash') {
     document.addEventListener('donair-shift', event => {

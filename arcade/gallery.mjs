@@ -35,8 +35,10 @@ async function mount(root){
     const url=new URL(location.href);
     mixer.mark(look,url);
     for(const card of cards){
-      const link=card.querySelector('a');
-      link.search='?view=studio&'+new URLSearchParams(look);
+      for(const link of card.querySelectorAll('[data-angle-link]')){
+        const view=link.dataset.angleLink;
+        link.search=new URLSearchParams(view==='original' ? look : {view,...look});
+      }
       card.render?.(look);
     }
     if(!initial){

@@ -7,9 +7,20 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let state=newDrive(),demo=startDrive(),lastTime=0,lastHUD=0,dirty=true;
 // Change only the camera. Draw right away to keep the rendered positions and
 // tap targets in sync, even during pauses and while loading the other view.
-let camera=chase,look,request=0;
+let camera=chase,look,stage,request=0;
 function paint(){
-  camera.drawDrive(canvas,state.status==='ready'?demo:state,input,reduced.matches,look);
+  // Every lens uses the same logical pixels, even on a low-res Studio canvas.
+  // Hit areas and steering stay in CSS coordinates when the print changes.
+  const rect=canvas.getBoundingClientRect(),ratio=Math.min(devicePixelRatio||1,2);
+  const w=Math.max(1,Math.round(rect.width)),h=Math.max(1,Math.round(rect.height));
+  if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){
+    canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
+  }
+  const ctx=canvas.getContext('2d');
+  ctx.setTransform(ratio,0,0,ratio,0,0);
+  const draw=(c,art)=>camera.drawDrive(c,w,h,state.status==='ready'?demo:state,input,reduced.matches,look,art);
+  if(look)stage.draw(ctx,w,h,look,draw);
+  else draw(ctx);
 }
 let best=0;
 try{best=Number(localStorage.getItem('cabot-quick-best'))||0;}catch{}
@@ -60,8 +71,8 @@ function finish(){
   share.textContent='Copy score';share.hidden=false;
   const result='Cabot Trail · '+state.score+' points · '+count+'/4 stops · '+state.photos+' postcards · '+state.bumps+' bumps. https://funapps.ca/play/cabot-trail/';
   share.onclick=async()=>{
-    const view=window.funappsViews;
-    const challenge=result+(view?.current==='studio'?'?view=studio&'+view.studioQuery:view?.alternate?'?view=overhead':'');
+    const query=window.funappsViews?.viewQuery;
+    const challenge=result+(query?'?'+query:'');
     try{await navigator.clipboard.writeText(challenge);share.textContent='Copied!';}
     catch{window.prompt('Copy your result',challenge);}
   };
@@ -187,12 +198,19 @@ function frame(time){
 }
 window.funappsViews?.register(async (alternate,view,settings)=>{
   const id=++request;
-  const next=view==='studio'?await import('./studio.mjs'):alternate?await import('./overhead.js'):chase;
+  const [next,studio]=await Promise.all([
+    view==='driver'?import('./studio.mjs'):alternate?import('./overhead.js'):chase,
+    settings&&!stage?import('/arcade/studio.mjs'):null
+  ]);
   if(id!==request)return;
+  if(studio)stage=studio.createStudio();
   camera=next;look=settings;
   document.documentElement.classList.toggle('overhead',view==='overhead');
-  document.documentElement.classList.toggle('studio-drive',view==='studio');
+  document.documentElement.classList.toggle('driver',view==='driver');
   paint();
+}, {
+  playing:()=>state.status==='driving',
+  resume:()=>{if(state.status==='paused')resume();}
 });
 
 updateHUD();requestAnimationFrame(frame);

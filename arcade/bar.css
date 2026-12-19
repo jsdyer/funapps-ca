@@ -95,25 +95,25 @@ html:has(.fa-modal[open]){overflow:hidden}
   .fa-bar nav:has(.fa-views) .fa-options>button {padding-inline:7px}
 }
 
-/* Leave room for the third angle without taking a second row of play space. */
+/* The gold group changes the camera. The mint disclosure edits any camera. */
+.fa-views select{display:none}
+.fa-bar nav:has(.fa-has-studio){gap:clamp(12px,1.4vw,22px);padding:0 clamp(12px,2vw,32px)}
+@media(max-width:1499px){
+  .fa-bar nav:has(.fa-has-studio) .fa-name small{display:none}
+}
+@media(max-width:1350px){
+  .fa-bar nav:has(.fa-has-studio) .fa-list{display:none}
+}
 @media(max-width:1199px){
-  .fa-bar nav:has(.fa-views-many) .fa-list{display:none}
+  .fa-bar nav:has(.fa-has-studio) .fa-find{padding:0;width:40px}
+  .fa-bar nav:has(.fa-has-studio) .fa-find :is(kbd,span){display:none}
 }
-@media(max-width:540px){
-  .fa-bar nav:has(.fa-views-many) .fa-name{display:none}
-  .fa-bar nav .fa-options .fa-views-many button{padding:0 7px}
-}
-@media(max-width:365px){
-  .fa-bar nav:has(.fa-views-many){gap:4px;padding-inline:4px}
-  .fa-bar nav:has(.fa-views-many) .fa-options>button{width:32px;padding:0;font-size:14px}
-  .fa-bar nav .fa-options .fa-views-many button{padding:0 3px;font-size:13px}
-  .fa-views-many{margin-right:0}
-}
-
-/* A separate Studio view. Collapsing the strip only hides its controls. */
-.fa-bar nav .fa-options .fa-views [data-studio]{color:#8af0da;gap:6px}
-.fa-bar nav .fa-options .fa-views [data-studio][aria-pressed=true]{color:#092e3a;background:#8ce2d0}
-.fa-bar:has([data-studio-panel]){position:relative}
+.fa-has-studio:before{content:"";width:19px;height:19px;margin:0 5px 0 7px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffcf70' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M2 7h5l2-3h6l2 3h5v13H2z'/%3E%3Ccircle cx='12' cy='13' r='4'/%3E%3C/svg%3E")}
+.fa-bar nav .fa-options [data-studio]{color:#97f0df;gap:5px;border:1px solid #69adae;margin-right:7px;font-weight:650}
+.fa-bar nav .fa-options [data-studio]:after{content:"";width:6px;height:6px;margin:-3px 1px 0 4px;transform:rotate(45deg);border:solid currentColor;border-width:0 2px 2px 0}
+.fa-bar nav .fa-options [data-studio][aria-expanded=true]{background:#97ead9;color:#0c3043}
+.fa-bar nav .fa-options [data-studio][aria-expanded=true]:after{transform:rotate(225deg);margin-block:3px 0}
+.fa-bar nav .fa-options [data-studio][aria-expanded=false][data-active=true]{background:#194c56;box-shadow:inset 0 -3px #87dfcd}
 #fa-studio{display:flex;align-items:center;justify-content:center;gap:12px;padding:5px 6px;position:relative;flex-wrap:wrap;background:#082838;border-top:1px solid #436378}
 #fa-studio .fa-recipe{display:flex;align-items:center;gap:1px}
 #fa-studio .fa-recipe>span{margin-right:5px;color:#a9c6d3;text-transform:uppercase;font-size:11px;letter-spacing:.1em;font-weight:650}
@@ -125,39 +125,52 @@ html:has(.fa-modal[open]){overflow:hidden}
 #fa-studio input{position:absolute;right:8px;top:100%;width:min(420px,88vw);padding:12px 8px;font-size:16px;background:#fff8ed;color:#102e41}
 #fa-studio .fa-cycle{display:none}
 .fa-player .fa-views [role=status]:not(:empty){z-index:9}
-@media(max-width:1160px){
+#fa-studio [data-reset-look][aria-pressed=false]{border-color:#718f9a}
+@media(max-width:1260px){
   #fa-studio{gap:7px}
   #fa-studio button{padding:0 6px}
   #fa-studio button>span{display:none}
-  .fa-bar nav:has(.fa-has-studio) .fa-list{display:none}
 }
-@media(max-width:850px){
+@media(max-width:1060px){
+  .fa-bar nav:has(.fa-has-studio){gap:10px;padding:0 12px}
+  .fa-bar nav:has(.fa-has-studio) .fa-name{padding-left:10px}
+  .fa-bar nav:has(.fa-has-studio) .fa-guide{display:none}
+  .fa-bar nav .fa-options .fa-has-studio button{padding:0 9px}
+}
+@media(max-width:920px){
   #fa-studio .fa-recipe>span,#fa-studio [data-pick]{display:none}
   #fa-studio button{min-width:39px;min-height:37px}
   #fa-studio .fa-cycle{display:inline-flex;border-color:#637e8e;min-width:84px;background:#173c4e}
   #fa-studio .fa-cycle:after{content:'›';color:#8de6d6;font-size:18px;line-height:.9}
   .fa-bar nav:has(.fa-has-studio) .fa-name{display:none}
-  .fa-bar nav:has(.fa-has-studio) .fa-options{flex:1;justify-content:space-between}
+  .fa-bar nav:has(.fa-has-studio) .fa-options{flex:1;justify-content:flex-end}
 }
-@media(max-width:600px){
-  .fa-bar nav .fa-options .fa-has-studio button{padding:0 5px;font-size:13px}
-  .fa-bar nav:has(.fa-has-studio){padding:0 5px;gap:4px}
-  .fa-bar nav:has(.fa-has-studio) .fa-options>button{width:34px;padding:0}
+@media(max-width:675px){
+  .fa-bar nav:has(.fa-has-studio){padding:0 6px;gap:5px}
+  .fa-bar nav:has(.fa-has-studio) .fa-options{justify-content:space-between}
+  .fa-bar nav:has(.fa-has-studio) .fa-options>button{padding:0 6px;min-width:35px;min-height:39px;margin:0;font-size:14px}
+  .fa-bar nav .fa-options .fa-has-studio button{padding:0 6px;font-size:14px}
+  .fa-bar nav .fa-options [data-studio]:after,.fa-has-studio:before{display:none}
+}
+@media(max-width:550px){
+  .fa-bar nav .fa-options .fa-has-studio button{display:none}
+  .fa-has-studio:before{display:block}
+  .fa-views select{display:block;min-height:36px;font:650 16px Outfit,Arial,sans-serif;background:#ffcf70;color:#103246;border:0;border-radius:5px;padding:0 3px;cursor:pointer}
 }
 @media(max-width:475px){
-  .fa-bar nav .fa-options .fa-views-many [data-studio] span{display:none}
-  .fa-bar nav .fa-options .fa-has-studio [data-studio]{min-width:34px}
   #fa-studio{gap:4px;padding-inline:3px}
   #fa-studio button{padding:0 5px;min-width:34px;font-size:13px;gap:4px}
-  #fa-studio .fa-cycle{min-width:65px}
+  #fa-studio .fa-cycle{min-width:64px}
 }
-@media(max-width:377px){
-  .fa-bar nav:has(.fa-has-studio){gap:2px;padding-inline:3px}
+@media(max-width:374px){
+  .fa-bar nav:has(.fa-has-studio){gap:3px;padding-inline:3px}
   .fa-bar nav:has(.fa-has-studio) .fa-home img{width:24px;height:24px}
-  .fa-bar nav:has(.fa-has-studio) .fa-options{gap:0}
-  .fa-bar nav .fa-options .fa-has-studio [data-studio] span{display:none}
-  .fa-bar nav .fa-options .fa-has-studio button{padding:0 4px}
-  .fa-bar nav:has(.fa-has-studio) .fa-options>button{width:31px;font-size:13px}
+  .fa-has-studio:before{display:none}
+  .fa-bar nav:has(.fa-has-studio) .fa-options>button{padding:0 3px;min-width:33px;font-size:13px;gap:3px}
+  .fa-bar nav:has(.fa-has-studio) .fa-options>button.fa-find{width:33px}
+  #fa-studio{gap:3px;padding-inline:2px}
+  #fa-studio button{padding-inline:3px;min-width:30px;font-size:12px}
+  #fa-studio .fa-cycle{min-width:60px}
 }
 @media(max-height:360px) and (orientation:landscape){
   .fa-bar nav:has(.fa-has-studio){min-height:39px}

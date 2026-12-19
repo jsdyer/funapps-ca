@@ -126,16 +126,33 @@
   var TRIM = "#F7F1E6";
   var ROOF = "#2E3438";
   var INK = "#1A2A30";
-  function drawStreet(ctx, w, h, state, t, insets, specks, floaters, reduced) {
+  function drawStreet(ctx, w, h, state, t, insets, specks, floaters, reduced, mix) {
     if (reduced) t = 0;
     const fog = state.tour || state.phase === "title" ? 0.06 :
       state.phase === "over" ? 0.72 : 0.08 + (1 - Math.min(1, state.timeLeft / ROUND_SECONDS)) * 0.42;
-    sky(ctx, w, h, t, reduced);
-    const titleView = state.phase !== "play" && w > 630 && h > 450;
-    const view = titleView ? {...insets,bottom:insets.card+60} : insets;
-    headland(ctx, w, h, view);
-    water(ctx, w, h, t, view, reduced);
-    const boxes = houses(ctx, w, h, state, t, insets, reduced);
+    let boxes;
+    if (mix && w > 0 && h > 0) {
+      // Same front-on gables and input layout as Flat. Keep the controls
+      // out of the print pass so even a tiny pixel scene has sharp labels.
+      mix.stage.draw(ctx, w, h, mix.look, (c, art) => {
+        art.coast("stjohns", 0, 0, w, h);
+        boxes = houses(c, w, h, state, t, insets, reduced, art, mix.look);
+      });
+    } else {
+      sky(ctx, w, h, t, reduced);
+      const titleView = state.phase !== "play" && w > 630 && h > 450;
+      const view = titleView ? {...insets,bottom:insets.card+60} : insets;
+      headland(ctx, w, h, view);
+      water(ctx, w, h, t, view, reduced);
+      boxes = houses(ctx, w, h, state, t, insets, reduced);
+    }
+    if (state.phase === "play") boxes.forEach(({chipX,chipY,scale,ground},i) => {
+      const house = state.houses[i];
+      if (house.locked || !house.target) return;
+      const number = state.palette.indexOf(house.target)+1;
+      jellybean(ctx,chipX,chipY,paintById(house.target).hex,scale,number);
+      if (!insets.touch) keyHint(ctx,i,chipX,ground+16);
+    });
     fogVeil(ctx, w, h, fog, t, reduced);
     specksDraw(ctx, specks);
     floatersDraw(ctx, floaters);
@@ -243,7 +260,7 @@
     ctx.fill();
     ctx.restore();
   }
-  function houses(ctx, w, h, state, t, insets, reduced) {
+  function houses(ctx, w, h, state, t, insets, reduced, art, look) {
     const poster = state.phase !== "play";
     const bandTop = insets.top + (poster ? 0 : h > 410 ? 37 : h > 340 || w < 530 ? 20 : 2);
     const bandBot = poster ? Math.max(h * .4, h - insets.card) : h - insets.bottom - (state.tour ? 0 : 8);
@@ -260,38 +277,21 @@
     const spare = Math.max(0, floor - rise - hw * (poster ? 1.9 : 2.53));
     const base = bandTop + floor - spare * .35;
     const boxes = [];
-    street(ctx, x0, base + 3, total, rise, w, h);
+    street(ctx, x0, base + 3, total, rise, w, h, look);
     for (let i = 0; i < state.houses.length; i++) {
       const house = state.houses[i];
       const x = x0 + i * step;
       const baseline = base - i / 4 * rise;
       const color = houseColor(house, state.phase, i);
       const hh = hw * 1.42;
-      drawHouse(ctx, x, baseline, hw, hh, color, house.variant, t, reduced, house.locked && !!house.target, rise/7.2);
-      const chip = house.target && state.phase === "play" && !house.locked;
+      const lit = (house.locked && !!house.target) || (look && look.time !== "day");
+      drawHouse(ctx, x, baseline, hw, hh, color, house.variant, t, reduced, lit, rise/7.2, art, look);
       const chipX = x + hw * 0.5;
-      let chipY = baseline - hh - hw * 0.76;
-      if (chip && house.target) {
-        const bob = reduced ? 0 : Math.sin(t * 3 + i) * 2.5;
-        chipY += bob;
-        const number = state.palette.indexOf(house.target) + 1;
-        jellybean(ctx, chipX, chipY, paintById(house.target).hex, Math.min(1.42, Math.max(.66, hw / 95)), number);
-        if (!insets.touch) {
-          // Keep keyboard hints on the street, clear of the paint cue.
-          ctx.save();
-          ctx.fillStyle = INK;
-          ctx.beginPath();
-          ctx.arc(chipX, baseline + 16, 10, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = TRIM;
-          ctx.font = "bold 13px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText("QWERT"[i], chipX, baseline + 20);
-          ctx.restore();
-        }
-      }
+      const bob = reduced ? 0 : Math.sin(t * 3 + i) * 2.5;
+      const chipY = baseline - hh - hw * 0.76 + bob;
       boxes.push({ index: i, x: x + .05 * hw, y: baseline - hh, w: step, h: hh + 26,
-        top: baseline - hh - hw * .76 - Math.max(19, hw * .29), chipX, chipY });
+        top: baseline - hh - hw * .76 - Math.max(19, hw * .29), chipX, chipY,
+        scale: Math.min(1.42, Math.max(.66, hw / 95)), ground: baseline });
     }
     if (!reduced) gull(ctx, w, bandTop, t);
     return boxes;
@@ -303,22 +303,24 @@
     if (house.target) return WEATHERED;
     return paintById(house.scenery).hex;
   }
-  function street(ctx, x, y, width, rise, w, h) {
+  function street(ctx, x, y, width, rise, w, h, look) {
     // Carry the pavement out to both edges, following the slope of the steps.
     // The previous short slab left these houses floating above the harbour.
-    const slope = rise / (width * 4 / 4.6);
+    // The five fronts overlap by a tenth of a house. The climb runs
+    // between centres, so its horizontal extent is four 0.9-width steps.
+    const slope = rise / (width * 3.6 / 4.6);
     const left = y + (x + width / 9.2) * slope;
     ctx.save();
     ctx.transform(1, -slope, 0, 1, 0, left);
     ctx.fillStyle = "#817769";
     ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = "#cab89d";
+    ctx.fillStyle = look?.weather === "snow" ? "#dae9ed" : "#cab89d";
     ctx.fillRect(0, 0, w, 17);
     ctx.fillStyle = "#ead9b7";
     ctx.fillRect(0, 15, w, 3);
     ctx.fillStyle = "#544e4b";
     ctx.fillRect(0, 18, w, 5);
-    ctx.fillStyle = "#485558";
+    ctx.fillStyle = look?.time === "night" ? "#222d49" : look?.time === "dusk" ? "#4d3953" : "#485558";
     ctx.fillRect(0, 23, w, h);
     ctx.fillStyle = "#dcc78a";
     for (let i = 0; i < w; i += 72) ctx.fillRect(i, 54, 35, 3);
@@ -326,7 +328,7 @@
     for (let i = 0; i < w; i += 38) ctx.fillRect(i, 1, 1, 14);
     ctx.restore();
   }
-  function drawHouse(ctx, x, baseline, w, h, color, variant, t, reduced, lit, drop) {
+  function drawHouse(ctx, x, baseline, w, h, color, variant, t, reduced, lit, drop, art, look) {
     const roofH = w * 0.46;
     const top = baseline - h;
     ctx.fillStyle = "rgba(26,42,48,0.16)";
@@ -360,13 +362,23 @@
     ctx.strokeStyle = "rgba(26,42,48,0.28)";
     ctx.lineWidth = 2;
     ctx.strokeRect(x + 1, top + 1, w - 2, h - 2);
-    ctx.fillStyle = ROOF;
-    ctx.beginPath();
-    ctx.moveTo(x - w * 0.06, top + 2);
-    ctx.lineTo(x + w * 0.5, top - roofH);
-    ctx.lineTo(x + w * 1.06, top + 2);
-    ctx.closePath();
-    ctx.fill();
+    if (art) {
+      const left = [x - w*.06, top+2], peak = [x + w*.5, top-roofH], right = [x+w*1.06,top+2];
+      art.poly([left,peak,right], art.ink);
+      if (look.style === "paper") art.poly([left,peak,[peak[0],top+2]],art.navy);
+      if (look.weather === "snow") art.line([left,peak,right],"#f8fcff",w*.055);
+      art.line([left,right],art.cream,w*.025);
+      if (look.style === "pixel") art.rect(x+w*.44, top-w*.23, w*.12, w*.12, lit ? art.gold : art.teal);
+      else art.oval(x+w*.5,top-w*.165,w*.06,w*.06,lit ? art.gold : art.teal,art.cream,2);
+    } else {
+      ctx.fillStyle = ROOF;
+      ctx.beginPath();
+      ctx.moveTo(x - w * 0.06, top + 2);
+      ctx.lineTo(x + w * 0.5, top - roofH);
+      ctx.lineTo(x + w * 1.06, top + 2);
+      ctx.closePath();
+      ctx.fill();
+    }
     ctx.strokeStyle = "rgba(255,255,255,0.12)";
     ctx.beginPath();
     ctx.moveTo(x + w * 0.5, top - roofH + 4);
@@ -456,6 +468,18 @@
       ctx.arc(x + Math.sin(t + i) * 4, y - p * 28, 2 + p * 4, 0, Math.PI * 2);
       ctx.fill();
     }
+  }
+  function keyHint(ctx, i, x, y) {
+    ctx.save();
+    ctx.fillStyle = INK;
+    ctx.beginPath();
+    ctx.arc(x, y, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = TRIM;
+    ctx.font = "bold 13px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("QWERT"[i], x, y + 4);
+    ctx.restore();
   }
   function jellybean(ctx, x, y, color, scale, number) {
     ctx.save();
@@ -1136,29 +1160,44 @@
       if (document.visibilityState === "visible") sfx.resume();
       else pauseIfPlaying();
     };
-    let model, loading = false;
+    let model, flatMix, loading = false;
     function flatView() {
       model?.dispose();
       model = null;
-      root2.classList.remove("jb-miniature");
+      flatMix = null;
+      root2.classList.remove("jb-miniature","jb-mixed");
       lastPositions = null;
     }
     window.funappsViews?.register(async (alternate,view,look) => {
-      if (!alternate) {
-        flatView();
-        paintCanvas();
-        return;
-      }
       loading = true;
       try {
-        const studio = view === "studio";
-        const scene = studio ? await import("./studio.mjs") : await import("./miniature.mjs");
-        flatView();
-        model = studio ? scene.paintedStreet(ctx,look) : scene.miniature(canvas, () => {
+        const tools = look ? await import("/arcade/studio.mjs") : null;
+        if (!alternate) {
+          const stage = flatMix?.stage;
           flatView();
-          window.funappsViews?.fallback();
-        });
-        root2.classList.add("jb-miniature");
+          if (look) {
+            flatMix = {look, stage: stage || tools.createStudio()};
+            root2.classList.add("jb-mixed");
+          }
+        } else if (view === "hillside") {
+          const scene = await import("./studio.mjs");
+          flatView();
+          model = scene.paintedStreet(ctx,look);
+        } else {
+          // Keep the WebGL context, current paint stroke and camera in place
+          // when only the artistic treatment of the miniature changes.
+          if (!model?.setLook) {
+            const scene = await import("./miniature.mjs");
+            flatView();
+            model = scene.miniature(canvas, () => {
+              flatView();
+              window.funappsViews?.fallback();
+            });
+          }
+          const coast = look ? await import("/arcade/coast.mjs") : null;
+          model.setLook(look,tools,look && coast.palettes[look.time][look.style]);
+        }
+        root2.classList.toggle("jb-miniature", alternate);
         lastPositions = null;
         paintCanvas();
       } catch(error) {
@@ -1169,6 +1208,9 @@
         last = performance.now();
         loading = false;
       }
+    }, {
+      playing: () => game.state.phase === "play" && !game.state.paused,
+      resume: () => { if (game.state.paused) togglePause(); }
     });
     // Keep paint colours, fog, keyboard hints and high-resolution numbered
     // targets identical in Studio and the miniature, even on a pixel canvas.
@@ -1185,18 +1227,7 @@
         const bob = reduced ? 0 : Math.sin(t*2.9+i)*1.8;
         const number = state.palette.indexOf(house.target)+1;
         jellybean(ctx,chipX,chipY+bob,paintById(house.target).hex,scale,number);
-        if (!insets.touch) {
-          ctx.save();
-          ctx.fillStyle = INK;
-          ctx.beginPath();
-          ctx.arc(chipX,ground+10,10,0,Math.PI*2);
-          ctx.fill();
-          ctx.fillStyle = TRIM;
-          ctx.font = "bold 13px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText("QWERT"[i],chipX,ground+14);
-          ctx.restore();
-        }
+        if (!insets.touch) keyHint(ctx,i,chipX,ground+10);
       });
       specksDraw(ctx,specks);
       floatersDraw(ctx,floaters);
@@ -1229,7 +1260,8 @@
         inset,
         specks,
         floaters,
-        reduced
+        reduced,
+        flatMix
       );
       const bounds = [cssW,cssH,topH,bottomH,game.state.tour].join(",");
       if (!hits.hidden && lastPositions !== bounds) {

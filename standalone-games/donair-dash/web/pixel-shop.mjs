@@ -289,7 +289,20 @@ function bridge(g,w,y) {
   box(g,0,deck,w,3,ink);box(g,0,deck,w,1,'#804456');
 }
 
-function harbour(g,w,top,bottom) {
+function harbour(g,w,top,bottom,mix) {
+  if(mix){
+    // Draw the scenery on the very same low-res grid as the hand-painted
+    // sprites. The moving ferry passes in front of the boats in the distance.
+    const height=bottom-top;
+    g.save();
+    g.translate(0,top);
+    g.scale(.5,.5);
+    // Frame the city end of the span from the neon booths rather than
+    // repeating the Stand's full bridge in this narrower window.
+    mix.draw(g,w*2,height*2,(_,a)=>a.coast('halifax',-w*2,0,w*4,height*2));
+    g.restore();
+    return top+round(height*.82);
+  }
   const r=seed(5009);
   const h=bottom-top;
   const shore=round(bottom-Math.min(40,h*.23)),moon=round(w*.78),sky=round(top+h*.26);
@@ -416,8 +429,8 @@ function tray(g,x,y,width) {
   box(g,left+4,y+3,width-8,2,'#b14555');
   for(let j=left+5;j<left+width-5;j+=5) box(g,j,y+3,2,2,white);
 }
-function menu(g,w,h) {
-  harbour(g,w,0,99);tile(g,w,99);
+function menu(g,w,h,mix) {
+  harbour(g,w,0,99,mix);tile(g,w,99);
   for(const x of [0,w-13]) {
     box(g,x,0,13,98,ink);box(g,x+2,0,8,97,'#642043');box(g,x+6,0,2,97,'#bc4b53');
   }
@@ -453,10 +466,10 @@ function paintOverlay(dest,w,h,draw) {
   g.restore();
 }
 
-function street(w,h,th,ty) {
+function street(w,h,th,ty,mix) {
   let water;
   const canvas=sheet(w,h,g=>{
-    water=harbour(g,w,th,ty);
+    water=harbour(g,w,th,ty,mix);
     tile(g,w,ty);
     // Window jamb, striped restaurant valance and lanes reflected in glass.
     for(const x of [0,w-4]) {
@@ -510,7 +523,7 @@ function splash(g,data) {
   }
 }
 
-function makePainter() {
+function makePainter(mix) {
   let scene, buffer;
   return (ctx,data)=>{
     const {W,H,th,ty,size,items,ticket,step,stack,serving,pops,target,laneX,overTray,fallingY,elapsed,lessMotion,
@@ -519,7 +532,7 @@ function makePainter() {
     const w=round(Math.max(175,Math.min(272,W*.48))),h=round(H*w/W),sx=w/W,sy=h/H;
     const lip=round(ty*sy),header=round(th*sy),unit=size*sx;
     if(!buffer||buffer.width!==w||buffer.height!==h) {
-      scene=street(w,h,header,lip);
+      scene=street(w,h,header,lip,mix);
       buffer=sheet(w,h,()=>{});
     }
     const g=buffer.getContext('2d');
@@ -585,8 +598,13 @@ function makePainter() {
 }
 
 let styles,active;
-export async function openShop(poster,receipt) {
-  if(active) return active;
+export async function openShop(poster,receipt,mix) {
+  function styleShop(){
+    paintOverlay(poster,208,117,(g,w,h)=>menu(g,w,h,mix));
+    active.paint=makePainter(mix);
+    return active;
+  }
+  if(active) return styleShop();
   // If a download fails, no DOM class is applied and the first view stays playable.
   styles ||= new Promise((resolve,reject)=>{
     const link=document.createElement('link');
@@ -602,12 +620,11 @@ export async function openShop(poster,receipt) {
   wall.setAttribute('aria-hidden','true');
   const paintWall=()=>shopWall(wall);
   paintWall();
-  paintOverlay(poster,208,117,menu);
   paintOverlay(receipt,112,56,finish);
   document.body.prepend(wall);
   document.body.classList.add('pixels');
   window.addEventListener('resize',paintWall);
-  active={paint:makePainter(),icon(g,key){
+  active={icon(g,key){
     g.imageSmoothingEnabled=false;
     g.drawImage(sprites[key],0,0,96,96);
   },close(){
@@ -616,5 +633,5 @@ export async function openShop(poster,receipt) {
     document.body.classList.remove('pixels');
     active=null;
   }};
-  return active;
+  return styleShop();
 }

@@ -7,31 +7,37 @@ window.funappsMixer = function(panel, change, notify, canCopy) {
     choices: [...row.querySelectorAll('[data-pick]')], label: row.getAttribute('aria-label')
   }));
   const params = new URL(doc.location.href).searchParams;
+  const defaults = Object.freeze(Object.fromEntries(fields.map(({key,choices})=>[key,choices[0].dataset.pick])));
+  let requested = false;
   let look = Object.freeze(Object.fromEntries(fields.map(({key,choices}) => {
     const allowed = choices.map(item => item.dataset.pick);
-    return [key,allowed.includes(params.get(key)) ? params.get(key) : allowed[0]];
+    const valid = allowed.includes(params.get(key));
+    if(valid) requested = true;
+    return [key,valid ? params.get(key) : allowed[0]];
   })));
   const input = panel.querySelector('input');
+  const reset = panel.querySelector('[data-reset-look]');
   function handle(button,click){
     if(doc !== document){
       button.onpointerdown = button.onmousedown = e => e.preventDefault();
     }
     button.onclick = click;
   }
+  if(reset) handle(reset,()=>change(null));
   for(const {key,choices,cycle} of fields){
     const pick = value => {
-      if(look[key]!==value) change(Object.freeze({...look,[key]:value}));
+      if(look?.[key]!==value) change(Object.freeze({...(look || defaults),[key]:value}));
     };
     for(const option of choices) handle(option,()=>pick(option.dataset.pick));
     handle(cycle,()=>{
-      const index=choices.findIndex(option=>option.dataset.pick===look[key]);
+      const index=choices.findIndex(option=>option.dataset.pick===look?.[key]);
       pick(choices[(index+1)%choices.length].dataset.pick);
     });
   }
   handle(panel.querySelector('[data-shuffle]'),()=>{
     const next={};
     for(const {key,choices} of fields){
-      const options=key==='style'?choices.filter(b=>b.dataset.pick!==look[key]):choices;
+      const options=key==='style'?choices.filter(b=>b.dataset.pick!==look?.[key]):choices;
       next[key]=options[Math.floor(Math.random()*options.length)].dataset.pick;
     }
     change(Object.freeze(next));
@@ -45,10 +51,10 @@ window.funappsMixer = function(panel, change, notify, canCopy) {
     else for(const key of ['day','mode','view']){
       if(u.searchParams.has(key))copy.searchParams.set(key,u.searchParams.get(key));
     }
-    for(const {key} of fields)copy.searchParams.set(key,look[key]);
+    if(look)for(const {key} of fields)copy.searchParams.set(key,look[key]);
     try{
       await doc.defaultView.navigator.clipboard.writeText(copy.href);
-      notify('Link copied with your Studio look.');
+      notify(look ? 'Link copied with your Studio look.' : 'Link copied with this view.');
     }catch{
       input.hidden=false;
       input.value=copy.href;
@@ -58,21 +64,22 @@ window.funappsMixer = function(panel, change, notify, canCopy) {
     }
   });
   return {
+    defaults, requested,
     get look(){return look;},
     mark(next,url){
-      if(next)look=next;
+      look=next;
+      if(reset)reset.setAttribute('aria-pressed',String(!look));
       input.hidden=true;
       for(const {key,choices,cycle,label} of fields){
-        if(next)url.searchParams.set(key,look[key]);
-        else url.searchParams.delete(key);
+        if(next)url?.searchParams.set(key,look[key]);
+        else if(url?.searchParams.has(key))url.searchParams.delete(key);
+        cycle.textContent=label;
         for(const option of choices){
-          const selected=option.dataset.pick===look[key];
+          const selected=option.dataset.pick===look?.[key];
           option.setAttribute('aria-pressed',String(selected));
-          if(selected){
-            cycle.textContent=option.textContent;
-            cycle.setAttribute('aria-label',label+' · '+option.textContent+'. Next option');
-          }
+          if(selected)cycle.textContent=option.textContent;
         }
+        cycle.setAttribute('aria-label',label+' · '+(look ? cycle.textContent : 'Original')+'. Next option');
       }
     }
   };

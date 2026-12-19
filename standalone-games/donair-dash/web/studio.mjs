@@ -2,6 +2,44 @@
 // plate position, order, timing, catches and labels. The stand only observes.
 import {createStudio} from '/arcade/studio.mjs';
 
+// The original cameras only need scenery when a player chooses a mix.
+// Stamp it once into their existing backdrop or menu canvas. Leave ingredients,
+// labels, lane coordinates and the 16-bit cabinet's sprite grid to each camera.
+export function shopArt(look) {
+  function draw(ctx,w,h,paint) {
+    createStudio().draw(ctx,w,h,look,paint);
+  }
+  function wharf(ctx,w,h,top,lip,poster=false) {
+    draw(ctx,w,h,(c,a)=>{
+      // Classic looks straight across the harbour from the open boardwalk.
+      // Point down the Narrows from the opposite quay, with the two
+      // bridge towers and the little ferry below the bunting.
+      c.save();
+      c.translate(w,0);
+      c.scale(-1,1);
+      a.coast('halifax',0,top,w,lip-top);
+      c.restore();
+      const size=Math.min(w*.058,(lip-top)*.083);
+      const y=x=>top+size*(.22+Math.sin(x/w*Math.PI)*.72);
+      const flags=Array.from({length:17},(_,i)=>[w*i/16,y(w*i/16)]);
+      a.line(flags,a.ink,2);
+      for(let i=0;i<16;i++){
+        const x=w*(i+.5)/16, d=size*.38;
+        a.poly([[x-d,y(x-d)],[x+d,y(x+d)],[x,y(x)+size*.83]],
+          [a.red,a.cream,a.teal,a.gold][i%4]);
+      }
+      a.rect(0,lip,w,h-lip,a.ink);
+      a.rect(0,lip,w,7,a.gold);
+      a.rect(0,lip+6,w,4,'#a15737');
+      if(!poster){
+        c.fillStyle=look.time==='night'?'#0e163528':'#0a18384a';
+        c.fillRect(0,top,w,lip-top);
+      }
+    });
+  }
+  return {draw,wharf,look};
+}
+
 // Scalloped canvas valance, yellow bulbs and whitewashed window jambs.
 function windowFrame(a, w, h, top, lip, poster=false) {
   a.coast('halifax',0,top,w,lip-top);

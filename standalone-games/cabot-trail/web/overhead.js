@@ -1,12 +1,13 @@
 // A continuous map of the same drive as landscape.js. The scenery belongs to
 // the road, not the clock, so the car, verge and pickups slow down together.
+import {trailColours,flurries} from './trail-art.js';
 import {clamp, legAt, TRACK} from './arcade-engine.js';
 
 const {sin,cos,PI}=Math;
 const ochre='#ffbf3c',cream='#fff6cb',ink='#132f36';
 const hash=i=>((Math.imul(i^0x1e55,0x779b59ad)>>>0)%99991)/99991;
 const cards=[];
-let ctx, map;
+let ctx, map, theme, spriteKey;
 
 // One pickup travels from its spawn to the car in this many engine units.
 const span=3.5*55/.32;
@@ -88,13 +89,27 @@ function stamp(draw,x,y,size,kind=0){
     const main=ctx;
     ctx=sheet.getContext('2d');ctx.scale(sheet.width/w,sheet.height/h);ctx.translate(-left,-top);
     draw(kind);
-    ctx=main;variations[kind]=sheet;
+    ctx=main;
+    if(theme?.paper){
+      // Make a die-cut border from the actual silhouette once per sprite.
+      const cut=document.createElement('canvas');
+      cut.width=sheet.width;cut.height=sheet.height;
+      const b=cut.getContext('2d');
+      for(const [dx,dy] of [[-2,0],[0,-2],[2,0],[0,2]])b.drawImage(sheet,dx,dy);
+      b.globalCompositeOperation='source-in';
+      b.fillStyle='#fff4d2';b.fillRect(0,0,cut.width,cut.height);
+      b.globalCompositeOperation='source-over';
+      b.drawImage(sheet,0,0);
+      variations[kind]=cut;
+    }else variations[kind]=sheet;
   }
   ctx.drawImage(variations[kind],x+left*size,y+top*size,w*size,h*size);
 }
 
 function spruce(kind){
-  const [leaf,sun,highlight]=[
+  const [leaf,sun,highlight]=theme?.night?['#0d1c38',theme.forest,'#347286']:
+    theme?.dusk?['#392443',theme.forest,'#d75a45']:
+    theme?.pixel?['#081e40','#047566','#37bb69']:[
     ['#104744','#287161','#5d9266'],['#153f42','#225e53','#438970'],
     ['#28583b','#468145','#89ac50'],['#143f38','#2e6251','#549458']
   ][kind];
@@ -105,11 +120,12 @@ function spruce(kind){
     poly(leaf,[0,-38,8,-23,6,-22,20,-4,15,-4,20,0,5,-3,2,0,-15,0,-12,-4,-20,-4,-12,-14,-14,-14]);
     poly(sun,[0,-37,0,-13,-4,-9,-1,-4,-15,0,-12,-4,-20,-4,-12,-14,-14,-14]);
     poly(highlight,[0,-37,-2,-20,-9,-10,-5,-13,-15,-9]);
+    if(theme?.snow)poly(theme.frost,[0,-38,-9,-19,-4,-22,-13,-10,-2,-15,3,-12,6,-17,14,-10,5,-22,9,-19]);
     ctx.restore();
   }
 }
 function hardwood(kind){
-  const [dark,mid,light]=[
+  const [dark,mid,light]=theme?.night?['#1b1f47','#564275','#936677']:[
     ['#47733b','#7f9e3d','#abc754'],['#ad572c','#ed942d','#ffd65c'],
     ['#a1452f','#d86235','#ff9850'],['#7a5434','#cf7331','#ffab38']
   ][kind];
@@ -119,29 +135,30 @@ function hardwood(kind){
     oval(dark,x+2,y+2,r);oval(mid,x-2,y-3,r*.95);
   }
   oval(light,-13,-30,11);oval(light,-3,-39,8);oval(light,-18,-17,6);
+  if(theme?.snow)for(const [x,y] of [[-13,-32],[-2,-42],[11,-27]])oval(theme.frost,x,y,10,7);
 }
 function cliff(kind){
-  const [base,top,lit]=[
+  const [base,top,lit]=theme?.night?['#172438',theme.clay,'#456586']:[
     ['#614b40','#aa7660','#d59b75'],['#494744','#886956','#c5926f'],
     ['#774837','#ad6044','#dc9163'],['#40474a','#707475','#9c9e8a']
   ][kind];
   poly(base,[-24,5,-14,-17,4,-22,20,-13,28,3,17,19,-11,19]);
   poly(top,[-23,5,-14,-17,4,-22,20,-13,12,0,-9,11]);
-  poly(lit,[-23,5,-14,-17,4,-22,-4,-11]);
+  poly(theme?.snow?theme.frost:lit,[-23,5,-14,-17,4,-22,-4,-11]);
   poly('#ffffff20',[-9,11,12,0,17,19,-11,19]);
 }
 function cottage(kind){
   const roof=['#c34832','#4b7e85','#e39933','#344b56'][kind];
   poly('#253e3255',[-29,6,-21,-22,22,-17,49,18,9,23]);
-  box('#f4e8c5',-26,-14,52,24);
-  box('#abcec1',-26,5,52,5);
+  box(theme?.night?'#69899d':'#f4e8c5',-26,-14,52,24);
+  box(theme?.night?'#486181':'#abcec1',-26,5,52,5);
   box('#2e4a4d',-6,-5,11,15);
   for(const x of [-20,11]){
-    box('#31535b',x,-5,9,8);
+    box(theme?.lit?'#ffbe46':'#31535b',x,-5,9,8);
     line(cream,1,[x+4,-5,x+4,3]);
   }
   poly(roof,[-31,-8,-20,-28,21,-28,32,-8]);
-  poly('#ffc98470',[-31,-8,-20,-28,21,-28,26,-20,-24,-20]);
+  poly(theme?.snow?theme.frost:'#ffc98470',[-31,-8,-20,-28,21,-28,26,-20,-24,-20]);
   line('#613f34',2,[-31,-8,32,-8]);line('#ffd3a5',2,[-20,-28,21,-28]);
   box('#93614f',10,-34,7,11);box(cream,9,-35,9,3);
 }
@@ -297,7 +314,8 @@ function shore(y){
 
 function countryside(leg,wind){
   const {w,h,width:u,depth,mile,centre}=map;
-  const [forest,meadow,ocean,shallow,clay,foam]=palettes[leg];
+  const [forest,meadow,ocean,shallow,clay,foam]=theme
+    ?[theme.forest,theme.meadow,theme.ocean,theme.shallow,theme.clay,theme.foam]:palettes[leg];
   const samples=[];
   for(let y=-9;y<h+10;y+=8){
     const m=mile(y);
@@ -307,6 +325,14 @@ function countryside(leg,wind){
   ribbon(samples,s=>s.coast+u*(.61+.1*cos(s.m*21)+s.noise),shallow+'57');
   ribbon(samples,s=>s.coast+u*(.37+.07*sin(s.m*22)+s.noise),shallow+'90');
   ribbon(samples,s=>s.coast+u*(.20+.03*cos(s.m*24)+s.noise),shallow);
+  if(theme?.paper){
+    // Hard edges on each successive depth of cut paper.
+    for(const distance of [.61,.37,.20]){
+      const edge=s=>s.coast+u*(distance+.065*Math.cos(s.m*21)+s.noise);
+      path(samples,s=>edge(s)+2,'#101d3c55',5);
+      path(samples,edge,'#fff4d29c',2.5);
+    }
+  }
   // Wavelets on the open Atlantic. A little bright wash around each inlet.
   scatter(.028,(n,c,y)=>{
     const edge=shore(y);
@@ -315,6 +341,16 @@ function countryside(leg,wind){
       const dy=y+i*2;
       line(i===0?foam+'b0':foam+'59',u*.007,[x,dy,x+u*.06,dy-u*.003,x+u*.09,dy+u*.002]);
     }
+  });
+  // No sky overhead. Catch the starlight on the water instead.
+  if(theme?.stars)scatter(.037,(n,c,y)=>{
+    const edge=shore(y);
+    const x=edge+(w-edge)*(.12+.82*hash(n));
+    const r=Math.max(2.7,u*.026)*(1+.25*cos(wind+n));
+    if(x<edge+2*r)return;
+    local(x,y,r);
+    poly('#fff6ba',[0,-1.5,.28,-.23,1.26,0,.28,.23,0,1.5,-.28,.23,-1.26,0,-.28,-.23]);
+    ctx.restore();
   });
   path(samples,s=>s.coast+u*(.133+s.noise+.022*sin(s.m*14+wind)),foam+'b5',u*.01);
   ribbon(samples,s=>s.coast+u*(.09+s.noise+.018*sin(s.m*35+wind)),foam);
@@ -367,7 +403,7 @@ function countryside(leg,wind){
   scatter(.217,(n,c,y,m)=>{
     const x=c-u*(1.3+.13*hash(n));
     if(.5+.5*sin(m*6-1)>.62){
-      line('#dac185',u*.048,[x,y,x+u*.55,y]);
+      line(theme?.shoulder??'#dac185',u*.048,[x,y,x+u*.55,y]);
       stamp(cottage,x,y,u*.005,Math.abs(n)%4);
     }else if(n%2===0)stamp(spruce,x,y,u*.005,1);
   });
@@ -383,7 +419,13 @@ function countryside(leg,wind){
   scatter(2,(n,c,y,m)=>{
     const x=c+u*(1+inlet(m)*.49);
     const size=u*.0061;
-    oval('#e2c78a',x,y,u*.133,u*.064);
+    oval(theme?.shoulder??'#e2c78a',x,y,u*.133,u*.064);
+    if(theme?.lit){
+      const beam=ctx.createLinearGradient(x,0,x+u*1.45,0);
+      beam.addColorStop(0,'#ffed9b91');beam.addColorStop(1,'#ffed9b00');
+      const lamp=y-51*size, end=lamp+u*.46*sin(wind*.45);
+      poly(beam,[x,lamp,x+u*1.45,end-u*.31,x+u*1.45,end+u*.31]);
+    }
     stamp(lighthouse,x,y,size);
     const signal=ctx.createRadialGradient(x,y-51*size,0,x,y-51*size,24*size);
     signal.addColorStop(0,'#fff8c8');signal.addColorStop(1,'#ffc45f00');
@@ -403,10 +445,10 @@ function countryside(leg,wind){
     ctx.closePath();ctx.fillStyle=colour;ctx.fill();
   };
   stripe(0,'#6d5a3e8c',u*2.18);
-  stripe(0,'#d6be97',u*2.13);
+  stripe(0,theme?.shoulder??'#d6be97',u*2.13);
   stripe(0,'#fff0bc',u*2.042);
-  stripe(0,'#364a50',u*2);
-  stripe(.5,'#4c5c61',u);
+  stripe(0,theme?.passing??'#364a50',u*2);
+  stripe(.5,theme?.playing??'#4c5c61',u);
   for(const track of [-.68,-.32,.32,.68]){
     stripe(track,'#162b3021',.104*u);
     stripe(track,'#162b3010',.15*u);
@@ -432,6 +474,17 @@ function traffic(state,input,reduced){
   const {carY,width:u,depth,w,h}=map;
   cards.length=0;
   const scale=Math.min(u*.0051,depth*.0031+.12);
+  const carX=map.x(state.x,carY);
+  const steer=reduced?0:clamp((input.target-state.x)*3,-1,1)*.19;
+  const angle=map.turn(carY)+steer;
+  if(theme?.lit){
+    local(carX,carY,scale*1.08,angle);
+    const lamps=ctx.createLinearGradient(0,-32,0,-145);
+    lamps.addColorStop(0,theme.night?'#ffed9899':'#ffd28e77');
+    lamps.addColorStop(1,'#ffe9ba00');
+    for(const bulb of [-11,11])poly(lamps,[bulb-4,-32,bulb-31,-146,bulb+31,-146,bulb+4,-32]);
+    ctx.restore();
+  }
   for(const obj of state.objects){
     if(obj.taken)continue;
     const y=map.y(obj.y),x=map.x(obj.x,y);
@@ -447,11 +500,9 @@ function traffic(state,input,reduced){
       ctx.restore();
     }else stamp(hazard,x,y,scale);
   }
-  const carX=map.x(state.x,carY);
-  const steer=reduced?0:clamp((input.target-state.x)*3,-1,1)*.19;
   // Orient the car along the tangent. The centre of the roof is the same
   // contact point that the simulation tests on every track.
-  local(carX,carY,1,map.turn(carY)+steer);
+  local(carX,carY,1,angle);
   stamp(wagon,0,0,scale*1.08,Number(input.brake));
   ctx.restore();
   if(state.invulnerable>1){
@@ -460,15 +511,16 @@ function traffic(state,input,reduced){
   }
 }
 
-export function drawDrive(canvas,state,input,reduced){
-  ctx=canvas.getContext('2d');
-  const r=canvas.getBoundingClientRect(),ratio=Math.min(devicePixelRatio||1,2);
-  const w=Math.max(1,Math.round(r.width)),h=Math.max(1,Math.round(r.height));
-  if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){
-    canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
-  }
-  ctx.setTransform(ratio,0,0,ratio,0,0);
+export function drawDrive(c,w,h,state,input,reduced,look){
+  ctx=c;
   map=chart(w,h,state.z);
-  countryside(legAt(state.elapsed),reduced?0:state.elapsed*1.6);
+  const leg=legAt(state.elapsed);
+  theme=look&&trailColours(look,leg);
+  // Keep only one set of sprites. A fresh print can return to native artwork.
+  const next=look?[look.style,look.time,look.weather].join('/'):'native';
+  if(next!==spriteKey){sprites.clear();spriteKey=next;}
+  const elapsed=reduced?0:state.elapsed;
+  countryside(leg,elapsed*1.6);
+  if(theme?.snow)flurries(ctx,w,h,elapsed,theme.pixel);
   traffic(state,input,reduced);
 }

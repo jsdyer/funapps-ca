@@ -10,7 +10,7 @@ function setup(){
   const noop=()=>{};
   const $=id=>{
     if(!elements.has(id)) elements.set(id,{
-      getContext:noop, classList:{add:noop,remove:noop}, focus:noop,
+      getContext:()=>({drawImage:noop}), classList:{add:noop,remove:noop}, focus:noop,
       toggleAttribute:noop, removeAttribute:noop,
     });
     return elements.get(id);
@@ -221,7 +221,7 @@ test('sprint rewards early alignment, ends at three orders and keeps the fastest
   assert.equal(g.best,fast);
   assert.equal(sprint(g,false),slow);
   assert.equal(g.best,fast);
-  assert.match(g.challengeText('counter'),/3 donairs in .*day=2026-12-12&mode=sprint&view=counter$/s);
+  assert.match(g.challengeText('view=counter'),/3 donairs in .*day=2026-12-12&mode=sprint&view=counter$/s);
   for(const fps of [30,120])assert.ok(Math.abs(sprint(g,true,fps)-fast)<=1);
   g.restart('2026-12-12');
   assert.equal(g.best,0);
@@ -251,7 +251,7 @@ test('Last Call charges a life for missing gold or catching red, never for a blu
   assert.equal(g.state,'over');
   assert.equal(g.lives,0);
   assert.equal(g.best,11);
-  assert.match(g.challengeText('pixels'),/mode=last-call&view=pixels$/);
+  assert.match(g.challengeText('view=pixels'),/mode=last-call&view=pixels$/);
   g.restart('2026-12-12',false,'last-call');
   assert.equal(g.lives,3);
   assert.equal(g.misses,0);
@@ -273,10 +273,14 @@ test('all shifts keep each lane free of hidden extras even when the tray stays i
   }
 });
 
-test('only known shifts and camera keys enter shared challenge links',()=>{
+test('challenge links combine a validated shift with the player’s camera and mix',()=>{
   const g=setup();
   for(const mode of ['toString','__proto__','unrecognised','',null])assert.equal(g.readMode(mode),'daily');
   g.restart('2026-12-12',false,'other');
   assert.equal(g.mode,'daily');
-  assert.match(g.challengeText('weird'),/funapps.ca\/play\/donair-dash\/\?day=2026-12-12$/);
+  for(const view of ['','view=counter&','view=pixels&','view=stand&']){
+    const recipe=view+'style=paper&time=night&weather=stars';
+    assert.ok(g.challengeText(recipe).endsWith('?day=2026-12-12&'+recipe));
+  }
+  assert.match(g.challengeText(),/funapps.ca\/play\/donair-dash\/\?day=2026-12-12$/);
 });

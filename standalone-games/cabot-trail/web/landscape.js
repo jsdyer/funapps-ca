@@ -1,4 +1,5 @@
 import {legAt,clamp,TRACK} from './arcade-engine.js';
+import {trailColours,flurries} from './trail-art.js';
 import {curveAt} from './engine.js';
 
 let ctx,inputs;
@@ -122,26 +123,66 @@ function rock(x,y,r){
   polygon('#bc7354',[[x-r*.7,y-r*.3],[x-r*.1,y-r*.62],[x+r*.25,y-r*.12],[x-r*.2,y+r*.3]]);
   line(x-r,y+r*.4,x+r,y+r*.4,'#ff9a5c',Math.max(2,r*.09));
 }
-function drawRoad(w,h,game,reduced){
-  const horizon=h*.345,carY=Math.min(h*.79,h-57-Math.min(w/830,h/430)*36);
+// A broad headland under the Chase horizon. The trees move with the bend
+// against a fixed distant lighthouse. Only the panorama is cached by Studio.
+function cape(a,t,w,h,horizon,crest,leg){
+  ctx.fillStyle=t.ocean;ctx.fillRect(0,0,w,h);
+  const height=horizon/.56;
+  a.coast('cabot',0,0,w,height);
+  const deep=ctx.createLinearGradient(0,height*.84,0,height);
+  deep.addColorStop(0,t.ocean+'00');deep.addColorStop(1,t.ocean);
+  ctx.fillStyle=deep;ctx.fillRect(0,height*.84,w,height*.16+1);
+  const wave=Math.max(2,w*.025);
+  for(let i=0;i<22;i++){
+    const x=w*(.63+.35*Math.sin(i*47)),y=height+i*h*.009;
+    line(x,y,x+wave*(i%3+1),y,t.foam+'8a',1.4);
+  }
+  a.poly([[0,.82*horizon],[crest*.25,horizon*.83],[crest*.45,horizon*.78],
+    [crest*.84,horizon*.92],[crest,horizon],[crest*1.24,horizon*1.39],[0,horizon*1.6]],t.forest);
+  for(let i=0;i<14;i++){
+    const x=crest*(.05+i*.065), y=horizon*(.935+.061*Math.sin(i*.52));
+    const house=leg%2&&i%5===2;
+    a.landmark(house?'cottage':'spruce',x,Math.min(y,horizon),horizon*(house?.14:.16+.08*Math.sin(i*2)));
+  }
+}
+
+function drawRoad(w,h,game,reduced,look,art){
+  const horizon=h*.345,carY=Math.max(h*.63,Math.min(h*.79,h-57-Math.min(w/830,h/430)*36));
   const depth=carY-horizon;
   const bend=curveAt(game.z+280)*.195;
   const point=(x,p)=>[w*project(x,p,bend),horizon+depth*p];
   const strip=(a,b,x1,x2,c)=>polygon(c,[point(x1,a),point(x1,b),point(x2,b),point(x2,a)]);
-  scenery(w,h,horizon,game);
+  const leg=legAt(game.elapsed);
+  const t=look&&trailColours(look,leg);
+  if(art)cape(art,t,w,h,horizon,point(0,0)[0],leg);
+  else scenery(w,h,horizon,game);
   // Keep a real centre line left of the playing area. The three pickup tracks
   // stay inside a broad right lane, including every object around a bend.
-  const colour=legAt(game.elapsed)>=2?'#b9a05d':'#91ae66';
+  const colour=t?.meadow??(leg>=2?'#b9a05d':'#91ae66');
   const n=42;
   // Fill each strip as one continuous polygon. Adjacent, separately rasterised
   // rectangles otherwise leave a ladder of light seams down the tarmac.
-  const edge=x=>Array.from({length:n+1},(_,i)=>point(x,i/n*1.56));
+  // A landscape phone loses height when Studio opens. Continue the road
+  // past the car to the bottom edge, including behind the steering buttons.
+  const end=Math.max(1.56,(h+1-horizon)/depth);
+  const edge=x=>Array.from({length:n+1},(_,i)=>point(x,i/n*end));
   function band(x1,x2,colour){polygon(colour,[...edge(x1),...edge(x2).reverse()]);}
-  polygon(colour,[[0,horizon],...edge(1.72),[0,h]]);
-  band(-3.19,1.2,'#dcc18f');
-  band(-3,1,'#556368');band(-1,1,'#626e6f');
-  band(-1.025,-1.008,'#f6cb58');band(-.986,-.969,'#f6cb58');
-  band(.92,.945,ivory);
+  const verge=[[0,horizon],...edge(1.72),[0,h]];
+  if(art)art.poly(verge,colour);
+  else polygon(colour,verge);
+  band(-3.19,1.2,t?.shoulder??'#dcc18f');
+  band(-3,1,t?.passing??'#556368');band(-1,1,t?.playing??'#626e6f');
+  const yellow=art?.gold??'#f6cb58';
+  band(-1.025,-1.008,yellow);band(-.986,-.969,yellow);
+  band(.92,.945,art?.cream??ivory);
+  if(t?.lit){
+    // Pools of warm light follow the driver's track and the downhill curve.
+    for(const side of [-1,1]){
+      const head=game.x+side*.115;
+      polygon(t.night?'#ffde8150':'#ffba6c2b',[point(head,.95),point(head-.41,.54),
+        point(head-.32,.49),point(head,.46),point(head+.32,.49),point(head+.41,.54)]);
+    }
+  }
   const phase=game.z/602;
   for(let i=0;i<=9;i++){
     const t=(phase%0.15)+i*.15;
@@ -151,12 +192,20 @@ function drawRoad(w,h,game,reduced){
     line(x,y,x,y-p*42,ivory,Math.max(1,p*8));
     line(x,y-p*40,x,y-p*29,red,Math.max(1,p*8));
     const [tx,ty]=point(-3.37,p);
-    tree(tx,ty,w/360*p*1.6,Math.abs(segment)%4);
+    if(art){
+      const height=p*Math.min(w*.49,h*.78);
+      if(tx>-height*.5&&height>2){
+        const house=segment%4===0;
+        art.landmark(house?'cottage':'spruce',tx,ty,height*(house?.52:.94));
+      }
+    }else tree(tx,ty,w/360*p*1.6,Math.abs(segment)%4);
     if(segment%2===0){
       const [xx,yy]=point(1.57,p);
-      tree(xx,yy,p*Math.min(w/500,1.9));
+      if(art)art.landmark('spruce',xx,yy,p*Math.min(w*.22,h*.38));
+      else tree(xx,yy,p*Math.min(w/500,1.9));
     }
   }
+  if(t?.snow)flurries(ctx,w,h,reduced?0:game.elapsed,t.pixel);
   const carScale=Math.min(w/830,h/430,depth/240);
   cards.length=0;
   for(let i=game.objects.length-1;i>=0;i--){
@@ -173,15 +222,40 @@ function drawRoad(w,h,game,reduced){
   }
   const carX=point(game.x,1)[0];
   const steer=reduced?0:clamp((inputs.target-game.x)*3,-1,1);
-  drawCar(carX,carY,carScale,steer);
+  drawCar(carX,carY,carScale,steer,art,t);
   if(game.invulnerable>1){
     ctx.strokeStyle='#f79a47';ctx.lineWidth=5;ctx.strokeRect(2,2,w-4,h-4);
   }
 }
-function drawCar(x, y, scale, steer) {
+function drawCar(x, y, scale, steer, a, t) {
   ctx.save(); ctx.translate(x,y); ctx.scale(scale,scale); ctx.rotate(steer*.026);
   ctx.fillStyle='#183b3740'; ctx.beginPath();ctx.ellipse(0,27,76,17,0,0,Math.PI*2);ctx.fill();
   rounded(-65,-13,18,48,5,'#263c37');rounded(47,-13,18,48,5,'#263c37');
+  if(a){
+    // Two-tone road-trip wagon, chrome luggage rack and a maple decal.
+    a.poly([[-62,22],[-58,-17],[-42,-57],[42,-57],[58,-17],[62,22]],a.red,a.ink,3);
+    a.rect(-43,-61,86,7,a.cream,a.ink,2);
+    for(const post of [-32,26])a.rect(post,-68,6,9,a.ink);
+    a.rect(-47,-71,94,5,a.ink);
+    a.poly([[-37,-49],[37,-49],[47,-18],[-47,-18]],t.lit?a.navy:a.teal,a.ink,3);
+    polygon('#fffbe944',[[-29,-47],[12,-47],[-11,-21],[-44,-21]]);
+    a.poly([[27,-43],[30,-38],[34,-40],[33,-34],[39,-36],[38,-32],[41,-31],
+      [33,-26],[34,-24],[28,-25],[27,-21],[26,-25],[20,-24],[21,-26],[13,-31],
+      [16,-32],[15,-36],[21,-34],[20,-40],[24,-38]],a.cream);
+    a.rect(-63,-13,126,40,a.red,a.ink,3);
+    a.rect(-59,-10,118,5,a.cream);
+    a.rect(-60,21,120,8,a.cream,a.ink,2);
+    a.rect(-17,7,34,14,a.cream,a.ink,1.5);
+    ctx.fillStyle=a.ink;ctx.font='bold 8px system-ui';ctx.textAlign='center';ctx.fillText('CABOT',0,17);
+    for(const light of [-56,34]){
+      a.rect(light,-1,22,13,inputs.brake?'#ff4025':t.lit?'#ff8031':'#812b30',a.ink,2);
+      if(inputs.brake||t.lit){
+        a.oval(light+11,5,inputs.brake?23:15,12,'#ff492668');
+        rounded(light+2,2,18,inputs.brake?7:3,1,inputs.brake?'#fff2a6':'#ffbd66');
+      }
+    }
+    ctx.restore();return;
+  }
   polygon('#b96148',[[-63,20],[-59,-13],[-41,-58],[38,-58],[59,-13],[63,20]]);
   rounded(-61,-12,122,41,10,'#d9835a');
   polygon('#476861',[[-37,-51],[34,-51],[46,-17],[-47,-17]]);
@@ -194,13 +268,7 @@ function drawCar(x, y, scale, steer) {
   if(inputs.brake){rounded(-53,5,23,7,2,'#ff2922');rounded(30,5,23,7,2,'#ff2922');}
   ctx.restore();
 }
-export function drawDrive(canvas,state,input,reduced) {
-  ctx=canvas.getContext('2d');inputs=input;
-  const rect=canvas.getBoundingClientRect(),ratio=Math.min(devicePixelRatio||1,2);
-  const w=Math.max(1,Math.round(rect.width)),h=Math.max(1,Math.round(rect.height));
-  if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){
-    canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
-  }
-  ctx.setTransform(ratio,0,0,ratio,0,0);
-  drawRoad(w,h,state,reduced);
+export function drawDrive(c,w,h,state,input,reduced,look,art) {
+  ctx=c;inputs=input;
+  drawRoad(w,h,state,reduced,look,art);
 }

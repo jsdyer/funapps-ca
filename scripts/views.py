@@ -25,6 +25,8 @@ class View:
     image: str
     size: tuple[int, int]
     extra: Optional[ExtraView] = None
+    # The angle shown on the gallery postcard and in older ?view=studio links.
+    scene: Optional[tuple[str, str]] = None
 
 
 GAMES = {
@@ -36,20 +38,23 @@ GAMES = {
     "cabot-trail": View(
         "overhead", "Chase", "Overhead", "Drive from above", "Cape Breton", "Cabot Trail",
         "Start behind the car, then look down on the road as it winds along the Atlantic. Try lining up a postcard before the next bend without touching the brake.",
-        "Two Canvas cameras draw the same route, one in perspective and one from above.",
-        "The Cape Breton road and the red car seen from directly overhead.", (1000, 640)),
+        "Chase follows the car. Overhead shows the next bend. Driver puts you behind the wheel.",
+        "The Cape Breton road and the red car seen from directly overhead.", (1000, 640),
+        scene=("driver", "Driver")),
     "donair-dash": View(
-        "pixels", "Classic", "16-bit", "Play in 16-bit", "Halifax", "Donair Drop",
+        "pixels", "Classic", "Diner", "Play in the 16-bit diner", "Halifax", "Donair Drop",
         "Look down the wooden counter and line up your tray. Catch the gold check and let the red X pass. A blue clock means you’ll need that ingredient later.",
-        "Try the harbour, the 16-bit diner or the view from the end of the counter. Your order and streak carry over.",
+        "Try the harbour, the 16-bit diner, the counter or the takeout stand. Your order and streak carry over.",
         "A pixel-art Halifax diner with a gold check marking the next ingredient to catch.", (1180, 740),
         ExtraView("counter", "Counter", "Play at the counter",
-                  "Ingredients marked with a check, clock or X approach the tray along a wooden counter.")),
+                  "Ingredients marked with a check, clock or X approach the tray along a wooden counter."),
+        scene=("stand", "Stand")),
     "jellybean-row": View(
         "miniature", "Flat", "3D", "Play in 3D", "St. John’s", "Jellybean Row",
         "Try the untimed tour. Paint one house on Gower Street, then switch to the miniature and finish the row. Match the tins to the numbers above the roofs.",
-        "The 3D houses and the painted street use the same colours, targets and score.",
-        "A miniature row of houses on Gower Street with three numbered paint targets and a ferry in the harbour.", (1100, 675)),
+        "Flat, 3D and Hillside use the same colours, targets and score.",
+        "A miniature row of houses on Gower Street with three numbered paint targets and a ferry in the harbour.", (1100, 675),
+        scene=("hillside", "Hillside")),
 }
 
 
@@ -78,45 +83,57 @@ def studio_panel(slug=None):
                           for i, (code, name) in enumerate(choices.items()))
         groups.append(f'''<div role="group" aria-label="{label}" class="fa-recipe" data-recipe="{key}">
 <span>{label}</span>{options}<button class="fa-cycle" type="button" data-mix="{key}"></button></div>''')
+    reset = '''<button type="button" data-reset-look title="Restore the original artwork for this view" aria-label="Reset to original artwork" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg><span>Original</span></button>''' if slug else ""
     return f'''<div hidden id="fa-studio" data-studio-panel role="group" aria-label="Creative Studio">
 {''.join(groups)}
+{reset}
 <button type="button" data-shuffle title="Shuffle the look" aria-label="Shuffle the look"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h2q3 0 7 6t7 6h2m-4-4 4 4-4 4M3 18h2q2 0 4-3m6-6q2-3 4-3h2m-4-4 4 4-4 4"/></svg><span>Shuffle</span></button>
 <button type="button" data-copy-look title="Copy a link to play this look" aria-label="Copy link to this look"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7l2-2a5 5 0 0 1 7 7l-2 2m-3 3-2 2a5 5 0 1 1-7-7l2-2m-1 6 8-8"/></svg><span>Copy link</span></button>
 <input type="text" readonly hidden aria-label="Link to your game with this look">
 </div>'''
 
 
-def switch(slug):
+def angles(slug):
     view = GAMES.get(slug)
-    if not view and slug not in STUDIO:
+    yield "original", view.original if view else "Original"
+    if view:
+        yield view.key, view.label
+        if view.extra:
+            yield view.extra.key, view.extra.label
+        if view.scene:
+            yield view.scene
+
+
+def switch(slug):
+    if slug not in GAMES and slug not in STUDIO:
         return ""
-    key, original = (view.key, view.original) if view else ("studio", "Original")
-    variants = (view, view.extra) if view else ()
+    view = GAMES.get(slug)
+    choices = list(angles(slug))
     buttons = "".join(
-        f'<button type="button" data-view-switch="{v.key}" aria-pressed="false" title="{v.play} · V">{v.label}</button>'
-        for v in variants if v
+        f'<button type="button" data-view-switch="{key}" aria-pressed="{str(key == "original").lower()}" title="{label} view · V">{label}</button>'
+        for key, label in choices
     )
-    css = "fa-views fa-views-many" if view and view.extra else "fa-views"
+    css = "fa-views"
+    editor = compact = scene = ""
     if slug in STUDIO:
         css += " fa-has-studio"
-        buttons += ('''<button type="button" data-studio aria-label="Creative Studio" title="Creative Studio · change the art, light and sky" aria-pressed="false" aria-controls="fa-studio" aria-expanded="false">
-<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="m10 2 2.6 7.4L20 12l-7.4 2.6L10 22l-2.6-7.4L0 12l7.4-2.6zM20 0l1.2 3.8L25 5l-3.8 1.2L20 10l-1.2-3.8L15 5l3.8-1.2z"/></svg><span>Studio</span></button>''')
-    return f"""<div class="{css}" role="group" aria-label="Game view" aria-keyshortcuts="V" data-view-group="{key}" data-current="original" hidden>
-<button type="button" data-view-switch="original" aria-pressed="true" title="Original view · V">{original}</button>
-{buttons}
-<span role="status"></span></div>"""
+        scene = view.scene[0] if view and view.scene else ""
+        options = "".join(f'<option value="{key}">{label}</option>' for key, label in choices)
+        compact = f'<select data-view-select aria-label="Game view">{options}</select>'
+        editor = '''<button type="button" hidden data-studio aria-label="Creative Studio" title="Creative Studio · change the art, light and sky" aria-controls="fa-studio" aria-expanded="false">
+<svg viewBox="0 0 26 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="m10 2 2.6 7.4L20 12l-7.4 2.6L10 22l-2.6-7.4L0 12l7.4-2.6zM20 0l1.2 3.8L25 5l-3.8 1.2L20 10l-1.2-3.8L15 5l3.8-1.2z"/></svg>Studio</button>'''
+    return f"""<div class="{css}" role="group" aria-label="Game view" aria-keyshortcuts="V" data-view-group="{view.key if view else 'studio'}" data-current="original" data-scene="{scene}" hidden>
+{buttons}{compact}<span role="status"></span></div>{editor}"""
 
 
 def help_text(slug):
     studio = ""
     if slug in STUDIO:
-        studio = f"""<h3>Creative Studio</h3><p>{STUDIO[slug]} Choose the sparkle in the game bar. Mix art, light and sky, then copy a link so a friend can try your look. Tap the sparkle again to fold the controls away.</p>"""
+        studio = f"""<h3>Creative Studio</h3><p>{STUDIO[slug]} Open Studio to change the art, light and sky in any view. Your mix follows you when you switch views. Close Studio to keep playing with that look, or use the reset arrow to restore the original artwork. Copy link shares the view and look for a fresh round.</p>"""
     if slug not in GAMES:
         return studio
-    view = GAMES[slug]
-    names = f"{view.original} or {view.label}"
-    if view.extra:
-        names = f"{view.original}, {view.label} or {view.extra.label}"
+    labels = [label for key, label in angles(slug)]
+    names = ", ".join(labels[:-1]) + " or " + labels[-1]
     return f"""<h3>Switch views</h3><p>Choose {names} in the game bar, or press <kbd>V</kbd> to cycle through the views.
 You’ll keep your place and score. <a href="/views/#{slug}" target="_top">Compare the views</a>.</p>{studio}"""
 
@@ -135,17 +152,25 @@ def studio_gallery(available):
         if slug not in available:
             continue
         name = GAMES[slug].title if slug in GAMES else available[slug]["name"]
+        view = GAMES.get(slug)
+        scene, label = view.scene if view and view.scene else ("studio", "")
+        def launch(key):
+            query = "" if key == "original" else f"?view={key}"
+            return (f'href="/play/{slug}/{query}" data-angle-link="{key}" data-umami-event="game-launch" '
+                    f'data-umami-event-game="{slug}" data-umami-event-source="views" data-umami-event-view="{key}"')
+        others = "".join(f'<a {launch(key)}>{title}</a>' for key, title in angles(slug) if key != scene) if view else ""
+        more = f'<div class="studio-angles"><span>Also try</span>{others}</div>' if others else ""
         cards.append(f"""<article data-preview="{slug}">
-<a href="/play/{slug}/?view=studio" data-umami-event="game-launch" data-umami-event-game="{slug}" data-umami-event-source="views" data-umami-event-view="studio">
+<a {launch(scene)}>
 <canvas width="640" height="360" hidden aria-hidden="true"></canvas>
-<h3>{escape(name)} <span aria-hidden="true">Play <svg width="11" height="12" viewBox="0 0 11 12" fill="currentColor"><path d="M1 1l9 5-9 5Z"/></svg></span></h3></a>
-<p>{escape(description)}</p>
+<h3>{escape(name)} <span>{label or "Play"} <svg width="11" height="12" viewBox="0 0 11 12" fill="currentColor" aria-hidden="true"><path d="M1 1l9 5-9 5Z"/></svg></span></h3></a>
+<p>{escape(description)}</p>{more}
 <button type="button" data-save-card hidden aria-label="Save {escape(name)} postcard as PNG">Save postcard ↓</button></article>""")
     if not cards:
         return ""
     return f"""<section id="studio" aria-labelledby="studio-heading">
 <div class="studio-heading"><h2 id="studio-heading">Creative Studio</h2>
-<p>Pick the art, light and sky for an Atlantic road trip. Play a scene, save a postcard or send a friend your mix.</p></div>
+<p>Mix the art, light and sky across Atlantic Canada. Pick a view under any postcard to play it with your mix. Switch views in the game and the look goes with you.</p></div>
 {studio_panel()}
 <div class="studio-cards">{''.join(cards)}</div>
 <div class="studio-status" role="status"></div>

@@ -8,11 +8,13 @@ The 55-second arcade drive starts with **Drive!**, steering or a touch on the ro
 - The three tracks are all within the broad right-hand side of a fictional highway. Pickups and the car use the same projection on each bend.
 - **Scenic tour** opens the longer four-lookoff adventure described below.
 
-The FunApps view switch loads an illustrated overhead map on demand. Open `/play/cabot-trail/?view=overhead` to begin there. Switch cameras while driving or paused to keep the same steering, braking, postcard positions, time and score. Copy score links to the selected camera.
+Choose **Chase** to follow the car, **Overhead** to see the map or **Driver** to sit behind the wheel. V cycles through the cameras. Open Studio on any camera to choose a print, a time of day and weather. Look for the lighthouse beam after dark and stars reflected off the coast in Overhead. Try [a snowy night from above](https://funapps.ca/play/cabot-trail/?view=overhead&style=paper&time=night&weather=snow).
+
+Switch cameras or change the look while driving or paused to keep the same steering, braking, postcard positions, time and score. Copy score links to the selected camera and look.
 
 ### Quick-play validation
 
-Run `npm test` to exercise both modes. The tests include a perfect arcade run at 15, 30, 60 and 120 fps, quick taps, held crossings, overlapping controls, reversals, drag steering and pickup alignment, finish scoring, pause, resume and a clean reset. Run `npm run build` to syntax-check all six scripts.
+Run `npm test` to exercise both modes. The tests include a perfect arcade run at 15, 30, 60 and 120 fps, quick taps, held crossings, overlapping controls, reversals, drag steering and pickup alignment, finish scoring, pause, resume and a clean reset. Run `npm run build` to syntax-check all eight scripts.
 
 For a browser check, start with Drive!, let the opening postcard come to the car, tap left, then tap right twice. Stay right to avoid the first rock. Pause and resume mid-drive. Try the brake and drag controls, finish the drive and check that Drive again clears the album.
 

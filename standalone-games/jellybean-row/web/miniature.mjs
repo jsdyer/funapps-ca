@@ -8,6 +8,10 @@ const width = 2.22, slope = .055;
 const floor = x => x * slope;
 const position = i => (i - 2) * width;
 const front = .85;
+// A handful of surfaces can change independently of the playable paint.
+// Keep each original swatch so Reset can restore it without a new model.
+const shade = (role, base) => ({role,base});
+const glass=shade('pane','#29516d'), paneLight=shade('glint','#6bb0c5');
 
 // Batch the little wooden shapes. Keep a list of the strips of siding
 // in the colour buffer so that painting doesn't require rebuilding geometry.
@@ -32,7 +36,7 @@ function workshop(scene) {
   const primitive = new T.Object3D(), v = new T.Vector3(), n = new T.Matrix3();
   const color = new T.Color(), material = new T.MeshLambertMaterial({vertexColors:true});
   let vertices=[], normals=[], paint=[], indices=[];
-  const paints = Array.from({length:5}, () => []);
+  const paints = Array.from({length:5}, () => []), surfaces = [];
   function add(form, col, x,y,z, w,h,d, rx=0,ry=0,rz=0) {
     const shape = shapes[form];
     primitive.position.set(x,y,z);
@@ -47,6 +51,9 @@ function workshop(scene) {
       const [index,light,course] = col;
       paints[index].push({start, count, light, course});
       color.set(cream);
+    } else if (col.role) {
+      surfaces.push({start, count, ...col});
+      color.set(col.base);
     } else color.set(col);
     for (let i=0; i<count; i++) {
       v.fromBufferAttribute(shape.attributes.position,i).applyMatrix4(m);
@@ -79,15 +86,15 @@ function workshop(scene) {
       new T.Vector3(0,1,0),b.sub(a).normalize()));
     box(col,mid.x,mid.y,mid.z,thick,len,thick,rot.x,rot.y,rot.z);
   }
-  return {add,box,line,finish,paints};
+  return {add,box,line,finish,paints,surfaces};
 }
 
 function houses({box,add,line}) {
   function windowFrame(x,y,z,w,h) {
     box(ink,x,y,z,w+.09,h+.1,.085);
     box(cream,x,y,z+.04,w+.065,h+.08,.095);
-    box('#29516d',x,y,z+.085,w-.035,h-.035,.035);
-    box('#6bb0c5',x,y-h*.21,z+.099,w-.035,h*.39,.018);
+    box(glass,x,y,z+.085,w-.035,h-.035,.035);
+    box(paneLight,x,y-h*.21,z+.099,w-.035,h*.39,.018);
     box(cream,x,y,z+.116,.025,h,.02);
     box(cream,x,y,z+.116,w,.025,.02);
     box(cream,x,y-h/2-.04,z+.065,w+.13,.052,.18);
@@ -95,7 +102,7 @@ function houses({box,add,line}) {
   }
   for(let i=0;i<5;i++) {
     const x=position(i), y=floor(x)+.14;
-    const roof = ['#37455b','#243044','#405162','#3a3e52','#343143'][i];
+    const roof = shade('roof',['#37455b','#243044','#405162','#3a3e52','#343143'][i]);
     const h=[2.28,2.15,2.47,2.23,2.34][i], top=y+h;
     const door=x+(i%2===0?-.58:.58), bay=x+(i%2===0?.32:-.32);
     const trim=['#275e60','#693137','#d84a36','#f7b840','#303f58'][i];
@@ -122,7 +129,7 @@ function houses({box,add,line}) {
       for(const sign of [-1,1]) box(roof,x,top+.22,sign*.48,2.2,.12,1.13,sign*.5);
       for(const ax of [x-.49,x+.49]) {
         box(cream,ax,top+.25,.54,.51,.43,.43);
-        box(ink,ax,top+.49,.54,.6,.065,.54);
+        box(shade('roof',ink),ax,top+.49,.54,.6,.065,.54);
         windowFrame(ax,top+.267,.76,.32,.28);
       }
       box(ink,x,ridge,0,2.2,.14,.14);
@@ -137,7 +144,7 @@ function houses({box,add,line}) {
     box(trim,door,y+.447,front+.111,.424,.88,.061);
     box('#27445b',door,y+.94,front+.111,.424,.088,.061);
     box(ink,door,y+.647,front+.149,.31,.346,.024);
-    box('#7ec5c7',door,y+.647,front+.166,.263,.293,.016);
+    box(shade('glint','#7ec5c7'),door,y+.647,front+.166,.263,.293,.016);
     box(cream,door,y+.644,front+.18,.268,.026,.022);
     box(cream,door,y+.644,front+.18,.024,.29,.022);
     for(const side of [-1,1]) box(trim,door+.091*side,y+.25,front+.152,.147,.319,.036);
@@ -163,7 +170,7 @@ function houses({box,add,line}) {
       // A neighbouring wall with real windows, visible from the harbour end.
       for(const yy of [.58,1.64]) for(const zz of [-.39,.365]) {
         box(cream,x-1.105,y+yy,zz,.116,.71,.476);
-        box('#254a62',x-1.17,y+yy,zz,.04,.595,.387);
+        box(shade('pane','#254a62'),x-1.17,y+yy,zz,.04,.595,.387);
         box(cream,x-1.195,y+yy,zz,.02,.03,.39);
         box(cream,x-1.195,y+yy,zz,.02,.594,.027);
       }
@@ -178,7 +185,7 @@ function neighbourhood({add,box,line}) {
     add('pole','#745335',x,y+size*.3,z,.113*size,size*.6,.113*size);
     for(let j=0;j<3;j++) {
       const d=size*(.59-.095*j);
-      add('peak',['#235346','#287257','#4d9466'][j],x,y+size*(.4+.17*j),z,d,size*.59,d);
+      add('peak',shade('tree',['#235346','#287257','#4d9466'][j]),x,y+size*(.4+.17*j),z,d,size*.59,d);
     }
   }
   function lamp(x) {
@@ -186,7 +193,7 @@ function neighbourhood({add,box,line}) {
     add('pole',ink,x,y+.79,z,.071,1.65,.071);
     add('pole',ink,x,y+.218,z,.145,.458,.145);
     box(ink,x,y+1.594,z,.278,.064,.278);
-    box('#ffdf8e',x,y+1.74,z,.218,.27,.218);
+    box(shade('lamp','#ffdf8e'),x,y+1.74,z,.218,.27,.218);
     add('peak',ink,x,y+1.975,z,.49,.243,.49);
     for(const dx of [-.099,.099]) for (const dz of [-.099,.099])
       box(ink,x+dx,y+1.724,z+dz,.023,.29,.023);
@@ -194,9 +201,9 @@ function neighbourhood({add,box,line}) {
   // One continuous grade, even underneath the steps and crosswalk.
   const grade=Math.atan(slope);
   box('#8ca862',0,-.48,1,50,.82,7,0,0,grade);
-  box('#536675',0,-.105,3.29,48,.19,2.86,0,0,grade);
+  box(shade('street','#536675'),0,-.105,3.29,48,.19,2.86,0,0,grade);
   for(const z of [1.375,5.23]) {
-    box('#d6c6ac',0,-.048,z,48,.11,1.064,0,0,grade);
+    box(shade('walk','#d6c6ac'),0,-.048,z,48,.11,1.064,0,0,grade);
     for(let k=-18;k<=18;k++) box('#938888',k,floor(k)+.01,z,.018,.015,.986,0,0,grade);
     box(cream,0,.017,z===5.23?4.71:1.903,48,.066,.112,0,0,grade);
   }
@@ -210,7 +217,7 @@ function neighbourhood({add,box,line}) {
     for(let j=0;j<5;j++) {
       const xx=side*(7.27+j*1.954);
       box(colours[(j+1)%5],xx,floor(xx)+.812,-.12,1.878,1.73,1.737);
-      box(ink,xx,floor(xx)+1.681,-.12,1.957,.124,1.846);
+      box(shade('roof',ink),xx,floor(xx)+1.681,-.12,1.957,.124,1.846);
       for(const offset of [-.452,.452]) windowFrameSmall(xx+offset,floor(xx)+1.016,.791);
     }
     // Pennants run across each side lane rather than obscuring a paint cue.
@@ -226,7 +233,7 @@ function neighbourhood({add,box,line}) {
   }
   function windowFrameSmall(x,y,z) {
     box(cream,x,y,z,.513,.836,.118);
-    box('#335979',x,y,z+.041,.401,.703,.093);
+    box(shade('pane','#335979'),x,y,z+.041,.401,.703,.093);
     box(cream,x,y,z+.097,.43,.056,.02);
   }
   // The seaward side of the road has a wooden rail and a rocky bank.
@@ -260,7 +267,7 @@ function neighbourhood({add,box,line}) {
   for(let k=-18;k<=20;k++) {
     const x=k*1.32;
     const y=next();
-    add('rock','#64868a',x,-2.972,-24,6,5+y*6,8,.1,k,.41);
+    add('rock',shade('hill','#64868a'),x,-2.972,-24,6,5+y*6,8,.1,k,.41);
     if(k%2===0)tree(x,-2.464,-18,1.642+next()*2.358);
     add('rock','#627871',x,-3.392,-16.412,2.276,.738,2.16);
     if(y>.84) {
@@ -269,15 +276,16 @@ function neighbourhood({add,box,line}) {
     }
     box(colours[(k+21)%5],x,-2.531+y*.263,-16.913,1.263,1.3,1.136);
     for(const side of [-1,1]) {
-      box(ink,x,-1.819+y*.263,-16.913+side*.33,1.31,.14,.813,side*.41);
+      box(shade('roof',ink),x,-1.819+y*.263,-16.913+side*.33,1.31,.14,.813,side*.41);
     }
-    for(const s of [-.31,.31])box(cream,x+s,-2.396+y*.263,-16.24,.226,.372,.04);
+    for(const s of [-.31,.31])box(shade('lamp',cream),x+s,-2.396+y*.263,-16.24,.226,.372,.04);
   }
   // Harbour, flecks of reflected light and a red-and-white shore light.
-  box('#198b9c',0,-3.497,0,100,.369,69);
+  box(shade('sea','#198b9c'),0,-3.497,0,100,.369,69);
   for(let j=0; j<550; j++) {
     const x=next()*52-24,z=next()*34-16;
-    box(j%3?'#329aae':'#79c1c1',x,-3.301,z,.16+next()*.789,.02,.035+next()*.087,0,.18);
+    const fleck = j%3 ? shade('wave','#329aae') : shade('sparkle','#79c1c1');
+    box(fleck,x,-3.301,z,.16+next()*.789,.02,.035+next()*.087,0,.18);
   }
   const lx=.68, lz=-13.52;
   add('rock','#777574',lx,-3.609,lz,3.565,2.71,2.46);
@@ -286,7 +294,7 @@ function neighbourhood({add,box,line}) {
     add('pole',i%2?brick:cream,lx,-2.194+i*.536,lz,d,.549,d);
   }
   add('pole',ink,lx,.307,lz,.985,.183,.985);
-  add('pole','#ffdd74',lx,.655,lz,.562,.508,.562);
+  add('pole',shade('lamp','#ffdd74'),lx,.655,lz,.562,.508,.562);
   add('peak',brick,lx,1.046,lz,.968,.429,.968);
   add('pole',ink,lx,1.448,lz,.043,.739,.043);
   box(brick,lx+.274,1.57,lz,.514,.285,.053);
@@ -354,6 +362,63 @@ export function miniature(canvas, lost) {
   attribute.setUsage(T.DynamicDrawUsage);
   const previous=[], locked=[], startTimes=[];
   let layout, boxes, redraw=true, settle=false, lastFrame=-Infinity;
+  let mix, grain;
+  function setLook(look, tools, palette) {
+    if (!mix && !look) return;
+    mix = look ? {look,tools} : null;
+    grain = null;
+    const night = look?.time === 'night', dusk = look?.time === 'dusk';
+    const paper = look?.style === 'paper', pixel = look?.style === 'pixel';
+    const snow = look?.weather === 'snow';
+    // This angle looks down at the harbour. Reflect the sky in the water
+    // and the distant fog, and light each pane in the actual street model.
+    const [skyTone,horizon,,sunlight,deep,sea,far,hill,outline,,,gold] = palette || [];
+    const pigment = {
+      hill:far, sea:deep, wave:sea, sparkle:sunlight, street:night || dusk ? outline : null,
+      tree:snow ? '#d5eeee' : hill, walk:snow ? '#e9f5fc' : null,
+      roof:snow ? '#f6fcff' : outline, pane:night || dusk ? gold : deep,
+      glint:night || dusk ? '#ffed95' : sea, lamp:sunlight
+    };
+    const normals = city.geometry.attributes.normal;
+    for (const {start,count,role,base} of kit.surfaces) {
+      color.set(pigment[role] || base);
+      if (night || dusk) {
+        if (role === 'pane' || role === 'glint' || role === 'lamp') color.multiplyScalar(night ? 3 : 1.5);
+      }
+      for (let n=start;n<start+count;n++) {
+        // Bright folded edges and a darker reverse face on the paper roofs.
+        const light = paper && role === 'roof' ? (normals.getY(n)>.5 ? 1.7 : .5) : 1;
+        attribute.setXYZ(n,color.r*light,color.g*light,color.b*light);
+      }
+    }
+    attribute.needsUpdate=true;
+    renderer.setClearColor(skyTone || '#ffead1');
+    scene.fog.color.set(horizon || '#fae9d9');
+    scene.fog.far=night ? 84 : snow ? 67 : 72;
+    sky.color.set(night ? '#a7c2ff' : dusk ? '#ffcdac' : '#fff7e5');
+    sky.groundColor.set(night ? '#99a1e3' : dusk ? '#cfaff1' : '#d2dbff');
+    sky.intensity=night ? 1.43 : paper ? 2.2 : 1.79;
+    sun.color.set(night ? '#c8e3ff' : dusk ? '#ffbe7c' : '#fff3d9');
+    sun.intensity=night ? 1.46 : paper ? 1.64 : 2.09;
+    sun.position.set(dusk ? -9 : 6,dusk ? 6 : 12,10);
+    sun.shadow.radius=paper || pixel ? .5 : 2;
+    renderer.shadowMap.needsUpdate=true;
+    surface.style.imageRendering=pixel ? 'pixelated' : '';
+    redraw=true;
+  }
+
+  function printLayer(w,h) {
+    if (!grain || grain.width!==w || grain.height!==h) {
+      const {look,tools} = mix;
+      grain=document.createElement('canvas');
+      grain.width=w;
+      grain.height=h;
+      tools.createStudio().draw(grain.getContext('2d'),w,h,look,c=>{
+        tools.paintSky(c,w,h,look.weather,look.style==='pixel');
+      });
+    }
+    canvas.getContext('2d').drawImage(grain,0,0);
+  }
   function tint(i,hex,house,t,reduced) {
     // A fresh coat sweeps up the clapboards. A view switch, miss or new row
     // should show the current paint immediately, without replaying the effect.
@@ -413,7 +478,8 @@ export function miniature(canvas, lost) {
   }
   function draw(w,h,state,t,insets,palette,reduced) {
     const playing=state.phase==='play';
-    const dpr=Math.min(devicePixelRatio,1.65,Math.sqrt(1800000/(w*h)));
+    const dpr=mix?.look.style==='pixel' ? Math.min(.6,480/Math.max(w,h)) :
+      Math.min(devicePixelRatio,1.65,Math.sqrt(1800000/(w*h)));
     const key=[w,h,dpr,playing,insets.side,insets.top,insets.bottom,insets.card].join('/');
     if(key!==layout) {
       layout=key;
@@ -433,6 +499,7 @@ export function miniature(canvas, lost) {
       redraw=false;
       lastFrame=t;
     }
+    if (mix && w>0 && h>0) printLayer(w,h);
     return boxes;
   }
   surface.addEventListener('webglcontextlost', lost);
@@ -448,5 +515,5 @@ export function miniature(canvas, lost) {
     renderer.forceContextLoss();
   }
   canvas.before(surface);
-  return {draw,dispose};
+  return {draw,dispose,setLook};
 }

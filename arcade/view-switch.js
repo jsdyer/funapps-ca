@@ -1,146 +1,179 @@
-// This script lives inside the game. Only the surrounding, same-origin player
-// owns the buttons and the public URL. A view never navigates the game frame.
+// The parent owns the controls and public address. Switching a view or a look
+// asks the running game to redraw. It never navigates the game frame.
 (() => {
   'use strict';
   if (parent === window) return;
-  let group;
+  let doc, group;
   try {
-    if (parent.document.querySelector('#fa-frame')?.contentWindow !== window) return;
-    group = parent.document.querySelector('[data-view-group]');
+    doc = parent.document;
+    if (doc.querySelector('#fa-frame')?.contentWindow !== window) return;
+    group = doc.querySelector('[data-view-group]');
   } catch { return; }
   if (!group) return;
+
   const buttons = [...group.querySelectorAll('[data-view-switch]')];
+  const select = group.querySelector('[data-view-select]');
   const status = group.querySelector('[role="status"]');
-  // The button order defines both the keyboard cycle and the allowed URL values.
   const views = buttons.map(button => button.dataset.viewSwitch);
   const original = 'original';
-  let active = original;
-  let switching = false;
-  let failed = false;
-  let render, dismiss;
-  const studio=group.querySelector('[data-studio]');
-  const panel=parent.document.querySelector('[data-studio-panel]');
-  const mixer=studio && window.funappsMixer?.(panel, next=>switchTo('studio','button',next),
-    briefly, ()=>active==='studio' && !switching);
-  if(studio && !mixer) studio.hidden=true;
-  let look=mixer?.look;
-  // Some games start with just their original and a Studio scene.
-  if (mixer && views.length===1) views.push('studio');
+  const scene = group.dataset.scene;
+  const studio = doc.querySelector('[data-studio]');
+  const panel = doc.querySelector('[data-studio-panel]');
+  let active = original, applied = null;
+  let render, dismiss, pending, rendering = false, failed = false;
+  const mixer = panel && window.funappsMixer?.(panel,
+    look => request(pending?.view || active, 'button', look), briefly, () => !rendering);
 
   function fold(open) {
-    if(!open && panel.contains(parent.document.activeElement)) window.focus();
-    panel.hidden=!open;
+    if (!open && panel.contains(doc.activeElement)) studio.focus();
+    panel.hidden = !open;
     studio.setAttribute('aria-expanded', String(open));
   }
 
-  function markStudio(view,url) {
-    const on=view==='studio';
-    studio.setAttribute('aria-pressed', String(on));
-    fold(on);
-    mixer.mark(on ? look : null,url);
-  }
-
-  function briefly(text){
+  function briefly(text, ms = 2400) {
     clearTimeout(dismiss);
-    status.textContent=text;
-    dismiss=setTimeout(()=>{status.textContent='';},2400);
+    status.textContent = text;
+    dismiss = setTimeout(() => { status.textContent = ''; }, ms);
   }
 
-  function handle(button,click) {
-    // Keep the iframe focused during pointer use. Tab and Enter still work.
+  function handle(button, click) {
+    // Leave keyboard/game controls focused during pointer use.
     button.onpointerdown = button.onmousedown = e => e.preventDefault();
     button.onclick = click;
   }
 
-  function prepareStudio(){
-    handle(studio,()=>{
-      if(active==='studio') fold(panel.hidden);
-      else switchTo('studio','button');
-    });
-  }
-
-  function mark(view) {
+  function mark(view, look, source) {
+    const changed = view !== active;
+    const newStyle = look?.style !== applied?.style;
     active = view;
+    applied = look;
     group.dataset.current = view;
     for (const button of buttons) {
       button.setAttribute('aria-pressed', String(button.dataset.viewSwitch === view));
     }
+    if (select) select.value = view;
     const url = new URL(parent.location.href);
     if (view !== original) url.searchParams.set('view', view);
-    else url.searchParams.delete('view');
-    if(mixer) markStudio(view,url);
-    // Keep daily challenge parameters and the back button intact.
+    else if (url.searchParams.has('view')) url.searchParams.delete('view');
+    if (mixer) {
+      studio.dataset.active = String(!!look);
+      studio.setAttribute('aria-label', look ? 'Creative Studio, custom look applied' : 'Creative Studio');
+      mixer.mark(look, url);
+    }
+    // Preserve challenge parameters and the back button.
     if (url.href !== parent.location.href) {
       try { parent.history.replaceState(parent.history.state, '', url.href); } catch {}
+    }
+    if (changed || newStyle || source === 'fallback') {
+      const type = changed || source === 'fallback' ? 'funapps-view' : 'funapps-style';
+      doc.dispatchEvent(new parent.CustomEvent(type, {detail: {view, source}}));
     }
   }
 
   function unavailable() {
-    if (active === original && !switching) return;
-    failed = true;
-    if (!switching) switchTo(original, 'fallback');
+    if (rendering) failed = true;
+    else if (active !== original || applied) request(original, 'fallback', applied);
   }
 
-  async function switchTo(view, source, next=look) {
-    if (!render || switching || (view === active && !failed && next===look)) return;
-    const announce = view!==active || (view==='studio' && look?.style!==next.style);
-    switching = true;
+  async function paint(view, look) {
     failed = false;
+    try {
+      // A postcard angle uses the shared drawing tools even in its native
+      // appearance. Its defaults never force a mix onto the next camera.
+      await render(view !== original, view, look || (view === scene ? mixer?.defaults : null));
+    } catch { return false; }
+    return !failed;
+  }
+
+  async function request(view, source, look = mixer?.look || null) {
+    if (!render || (!rendering && view === active && look === applied && source !== 'fallback')) return;
+    // Coalesce rapid taps while a new camera or the art module is loading.
+    pending = {view, source, look};
+    if (mixer) mixer.mark(look);
+    if (rendering) return;
+    rendering = true;
     group.setAttribute('aria-busy', 'true');
     clearTimeout(dismiss);
     status.textContent = '';
-    try {
-      // Older games only need the first argument.
-      await render(view !== original, view, next);
-      if(view==='studio') look=next;
-    } catch {
-      failed = true;
-    }
-    if (failed || source === 'fallback') {
-      if (failed) {
-        try { await render(false, original); } catch {}
+    while (pending) {
+      const target = pending;
+      const ok = await paint(target.view, target.look);
+      if (pending !== target) continue;
+      if (!ok) {
+        target.source = 'fallback';
+        // If WebGL fails, carry the mix back to the original camera. If the
+        // artwork fails to load too, recover with the built-in graphics.
+        if (target.view === original || !target.look || !(await paint(original, target.look))) {
+          target.look = null;
+          await paint(original, null);
+        }
+        target.view = original;
       }
-      source = 'fallback';
-      view = original;
-      status.textContent = 'Couldn’t load this view. You can keep playing the original.';
-      dismiss = setTimeout(() => { status.textContent = ''; }, 5500);
+      if (pending !== target) continue;
+      pending = null;
+      if (target.source === 'fallback') {
+        if (mixer && !target.look) fold(false);
+        briefly('Couldn’t load this view. You can keep playing the original.', 5500);
+      }
+      mark(target.view, target.look, target.source);
     }
-    mark(view);
-    switching = false;
+    rendering = false;
     group.removeAttribute('aria-busy');
-    if(announce || source==='fallback') parent.document.dispatchEvent(new parent.CustomEvent('funapps-view', {
-      detail: {view, source}
-    }));
   }
 
   function shortcut(event) {
     if (event.code !== 'KeyV' || event.repeat || event.ctrlKey || event.metaKey ||
         event.altKey || event.isComposing || event.defaultPrevented ||
-        event.target.closest('input,textarea,select,[contenteditable],dialog') ||
-        parent.document.querySelector('dialog[open]')) return;
+        event.target.closest?.('input,textarea,select,[contenteditable],dialog') ||
+        doc.querySelector('dialog[open]') || views.length < 2) return;
     event.preventDefault();
-    switchTo(views[(views.indexOf(active) + 1) % views.length], 'keyboard');
+    request(views[(views.indexOf(pending?.view || active) + 1) % views.length], 'keyboard');
   }
 
   window.funappsViews = Object.freeze({
     get current() { return active; },
-    get studioQuery() { return new URLSearchParams(look).toString(); },
+    get studioQuery() { return new URLSearchParams(applied || {}).toString(); },
+    get viewQuery() {
+      const query = new URLSearchParams();
+      if (active !== original) query.set('view', active);
+      for (const [key, value] of Object.entries(applied || {})) query.set(key, value);
+      return query.toString();
+    },
     get alternate() { return active !== original; },
     fallback: unavailable,
-    register(renderer) {
+    register(renderer, playState) {
       if (render) return;
       render = renderer;
-      if(mixer) prepareStudio();
-      for(const button of buttons) handle(button,()=>switchTo(button.dataset.viewSwitch,'button'));
+      for (const button of buttons) handle(button, () => request(button.dataset.viewSwitch, 'button'));
+      if (select) {
+        // Native phone pickers move focus out of the frame, which pauses
+        // timed games. Only resume a round that was running before the tap.
+        let playing = false;
+        select.onpointerdown = () => { playing = !!playState?.playing(); };
+        select.onblur = () => { playing = false; };
+        select.onchange = async () => {
+          await request(select.value, 'button');
+          if (doc.activeElement !== select || !doc.hasFocus() || doc.hidden) return;
+          const resume = playing;
+          window.focus();
+          if (resume) playState.resume();
+        };
+      }
       group.hidden = false;
       window.addEventListener('keydown', shortcut);
-      // Assign the parent handler to the frame node's sibling. This avoids
-      // retaining listeners from an old frame when the child document reloads.
       group.onkeydown = shortcut;
-      if(panel) panel.onkeydown = shortcut;
       const initial = new URL(parent.location.href).searchParams.get('view');
-      if ((mixer && initial==='studio') || (initial !== original && views.includes(initial))) switchTo(initial, 'link');
-      else mark(original);
+      const legacy = initial === 'studio' && mixer;
+      const view = legacy && scene ? scene : views.includes(initial) ? initial : original;
+      const look = mixer && (legacy || mixer.requested) ? mixer.look : null;
+      if (mixer) {
+        studio.hidden = false;
+        handle(studio, () => fold(panel.hidden));
+        panel.onkeydown = studio.onkeydown = shortcut;
+        fold(!!look);
+      }
+      if (view !== original || look) request(view, 'link', look);
+      else mark(original, null, 'link');
     }
   });
 })();

@@ -320,7 +320,7 @@
       ],
       "local_bundle": true,
       "audited_at": "2026-11-23",
-      "play_updated_at": "2026-12-12",
+      "play_updated_at": "2026-12-19",
       "detail_updated_at": "2026-12-12"
     },
     {
@@ -416,7 +416,7 @@
       "domain_configured": false,
       "legacy_url": "https://jellybean-row-funapps.netlify.app/",
       "local_bundle": true,
-      "play_updated_at": "2026-12-12",
+      "play_updated_at": "2026-12-19",
       "detail_updated_at": "2026-12-12"
     },
     {
@@ -447,7 +447,7 @@
       "color": "#efcb9c",
       "controls": [
         "Catch the gold check. A blue clock means wait for that ingredient. Let the red crosses go by. Try one untimed practice order to learn the signals.",
-        "Tap or drag to move your tray. Use the arrow keys, A and D, or the number keys 1–5. Press P to pause or V to switch between the harbour, the 16-bit diner and the waterfront counter.",
+        "Tap or drag to move your tray. Use the arrow keys, A and D, or the number keys 1–5. Press P to pause. Press V to switch between Classic, Diner, Counter and Stand. Studio changes the artwork in all four views.",
         "Daily gives you 60 seconds. A red cross costs two seconds. Sprint times three orders and adds two seconds for each extra. Get into position early to speed up the line.",
         "In Last Call, you have three lives. Miss a gold check or catch a red cross and you lose one. The longer you last, the faster the orders come."
       ],
@@ -458,8 +458,8 @@
       "domain_configured": true,
       "legacy_url": "https://donair.funapps.ca/",
       "local_bundle": true,
-      "play_updated_at": "2026-12-12",
-      "detail_updated_at": "2026-12-12"
+      "play_updated_at": "2026-12-19",
+      "detail_updated_at": "2026-12-19"
     },
     {
       "slug": "clams-and-chips",

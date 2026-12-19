@@ -452,8 +452,8 @@
 
 /* Leave the original canvas above the scene for full-resolution paint cues. */
 .jb-model {pointer-events:none}
-.jb-miniature .jb-brand {background:#fff8e5ec;padding:6px 11px;border-radius:12px}
-.jb-miniature .jb-banner {background:#fff8e5f5}
+.jb-miniature .jb-brand,.jb-mixed .jb-brand {background:#fff8e5ec;padding:6px 11px;border-radius:12px}
+.jb-miniature .jb-banner,.jb-mixed .jb-banner {background:#fff8e5f5}
 .jb-miniature .jb-house:hover {background:#fff1}
 @media(min-width:660px), (min-width:530px) and (max-height:410px) {
   .jb-miniature .jb-card {

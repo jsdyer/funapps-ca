@@ -29,6 +29,8 @@
   footer input{accent-color:#ffcc3d;width:16px;height:16px}
   #c{outline:0}
   #wrap:has(.overlay:not(.hidden)) #c{visibility:hidden}
+  #preview{width:auto;height:auto;max-width:78%;max-height:35%;aspect-ratio:16/9;object-fit:contain;flex:0 1 auto;min-height:0}
+  @media(max-height:460px){#preview{display:none}}
   #finishArt{width:min(224px,80%);height:auto;max-height:31%;background:transparent;object-fit:contain;flex-shrink:1;min-height:0}
   @media(max-height:580px){#finishArt{display:none}}
   @media (max-width:500px) or (max-height:620px) {footer .links{display:none}body footer{justify-content:center;gap:22px}}
@@ -186,24 +188,24 @@
   body[data-stand=paper] .overlay{border:2px dashed #f4c88d}
   /* Keep the Studio preview visible above a short recipe card. */
   @media(max-height:510px){
-    body[data-stand] #start #poster{display:block;position:fixed;top:3px;right:14px;height:38px;max-height:none;border-radius:5px}
+    body[data-remix] #start #poster{display:block;position:fixed;top:3px;right:14px;height:38px;max-height:none;border-radius:5px}
   }
   @media(min-height:430px) and (max-height:510px) and (max-width:489px){
-    body[data-stand] #start #poster{position:static;height:auto;max-height:28%}
-    body[data-stand] #start .help,body[data-stand] #start .day{display:none}
+    body[data-remix] #start #poster{position:static;height:auto;max-height:28%}
+    body[data-remix] #start .help,body[data-remix] #start .day{display:none}
   }
   @media(max-height:470px) and (min-width:490px){
     body[data-stand]{background:#112e3f}
-    body[data-stand]:has(#start:not(.hidden)) header{padding-bottom:clamp(56px,21vh,80px)}
-    body[data-stand] #start #poster{height:clamp(49px,20vh,73px);top:30px;right:auto;left:calc(max(0px,50vw - 450px) + 80px);transform:translateX(-50%)}
+    body[data-remix]:has(#start:not(.hidden)) header{padding-bottom:clamp(56px,21vh,80px)}
+    body[data-remix] #start #poster{height:clamp(49px,20vh,73px);top:30px;right:auto;left:calc(max(0px,50vw - 450px) + 80px);transform:translateX(-50%)}
   }
   @media(max-height:250px) and (min-width:490px){
-    body[data-stand]:has(#start.hidden) h1{display:none}
-    body[data-stand] #start{gap:3px;padding-block:3px}
-    body[data-stand] #start .recipe-row canvas{width:18px;height:18px;margin-bottom:2px}
-    body[data-stand] #start #shiftInfo{max-width:none;min-height:0;font-size:12px;line-height:1.1}
-    body[data-stand] #start .shifts button{min-height:28px}
-    body[data-stand] #start .actions button{min-height:31px;padding-block:3px;font-size:14px}
+    body[data-remix]:has(#start.hidden) h1{display:none}
+    body[data-remix] #start{gap:3px;padding-block:3px}
+    body[data-remix] #start .recipe-row canvas{width:18px;height:18px;margin-bottom:2px}
+    body[data-remix] #start #shiftInfo{max-width:none;min-height:0;font-size:12px;line-height:1.1}
+    body[data-remix] #start .shifts button{min-height:28px}
+    body[data-remix] #start .actions button{min-height:31px;padding-block:3px;font-size:14px}
   }
 </style>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64">
@@ -250,6 +252,7 @@
   </div>
   <div class="overlay hidden" id="break">
     <h2>On break</h2>
+    <canvas id="preview" width="416" height="234" aria-hidden="true"></canvas>
     <p id="reminder"></p>
     <p class="help" id="scoring"></p>
     <p class="legend"><i class="signal">✓</i>Catch <i class="signal later"></i>Later <i class="signal skip">×</i>Skip</p>
@@ -599,7 +602,7 @@ function renderRecipe(){
 }
 let lessMotion = store.get('donairDashLessMotion') === '1';
 let sound = store.get('donairDashSound') === '1', audio;
-let pixelShop, counter, studio;
+let pixelShop, counter, studio, classicArt;
 let backdrop, announced='', stackOffset=0;
 $('best').textContent = best;
 
@@ -641,6 +644,7 @@ function resize(){
   if (!tray.x) tray.x = tray.target = W/2;
   tray.x = clamp(tray.x, tray.w/2, W - tray.w/2); tray.target = clamp(tray.target, tray.w/2, W - tray.w/2);
   backdrop = buildHarbour();
+  if(state==='paused') render();
 }
 function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
 const itemSize = () => Math.min(62, W*.143, H*.144);
@@ -676,6 +680,10 @@ function start(training=false, variant=selected){
   reportShift('start');
 }
 
+function showPreview(){
+  const preview=$('preview');
+  preview.getContext('2d').drawImage($('poster'),0,0,preview.width,preview.height);
+}
 function pause(){
   if(state!=='play') return;
   state='paused';
@@ -685,6 +693,7 @@ function pause(){
   $('reminder').textContent='Next up · '+ING[ticket[step]].name;
   $('scoring').textContent=practice ? 'No timer. Finish one ticket to practise. Afterwards, try the daily shift.' :
     shifts[mode].rules+' Each complete donair earns 75 bonus points.';
+  showPreview();
   $('break').classList.remove('hidden');
   $('resume').focus({preventScroll:true});
 }
@@ -755,15 +764,14 @@ function end(){
   reportShift('finish');
   $('again').focus({preventScroll:true});
 }
-function challengeText(view, mix){
+function challengeText(viewQuery){
   const link='https://funapps.ca/play/donair-dash/?day='+day+
-    (mode==='daily' ? '' : '&mode='+mode)+(['pixels','counter','studio'].includes(view)?'&view='+view:'')+
-    (view==='studio' && mix?'&'+mix:'');
+    (mode==='daily' ? '' : '&mode='+mode)+(viewQuery?'&'+viewQuery:'');
   return 'Donair Drop · '+shifts[mode].name+' · Halifax · '+day+'\n'+resultLine()+
     ' · best streak '+longest+'\nTry my shift at '+link;
 }
 async function copyScore(){
-  const text=challengeText(window.funappsViews?.current,window.funappsViews?.studioQuery);
+  const text=challengeText(window.funappsViews?.viewQuery);
   try {
     await navigator.clipboard.writeText(text);
     $('copyStatus').textContent='Score and shift link copied.';
@@ -942,6 +950,10 @@ function buildHarbour(){
   canvas.width=cv.width; canvas.height=cv.height;
   const c=canvas.getContext('2d'), random=rng(1955);
   c.scale(DPR,DPR);
+  if(classicArt){
+    classicArt.wharf(c,W,H,ticketH(),trayY()+10);
+    return canvas;
+  }
   const sea=H*.735, scale=Math.min(W/480,H/350);
   const sky=c.createLinearGradient(0,0,0,sea);
   sky.addColorStop(0,'#091e38'); sky.addColorStop(.56,'#1c4060'); sky.addColorStop(1,'#895463');
@@ -1104,8 +1116,9 @@ function render(){
     const y=ticketH()+(ty-ticketH()-stackOffset)*target.progress;
     ctx.fillStyle=locked ? '#fff4ad21' : '#ffda630e';
     ctx.fillRect(x-size*.6,y,size*1.2,ty-y);
-    ctx.strokeStyle=locked ? '#fff3a9' : '#e2b441'; ctx.lineWidth=2.5;
-    ctx.beginPath(); ctx.moveTo(x-8,ty-10); ctx.lineTo(x,ty-3); ctx.lineTo(x+8,ty-10); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x-8,ty-10); ctx.lineTo(x,ty-3); ctx.lineTo(x+8,ty-10);
+    if(classicArt){ctx.strokeStyle='#17223c'; ctx.lineWidth=6; ctx.stroke();}
+    ctx.strokeStyle=locked ? '#fff3a9' : '#e2b441'; ctx.lineWidth=2.5; ctx.stroke();
   }
   drawTray();
   // Ringed items land on top of the stack. Only the horizontal coordinate
@@ -1118,7 +1131,7 @@ function render(){
       ctx.fillStyle='#182d3b'; ctx.strokeStyle='#ffcf49'; ctx.lineWidth=3;
       ctx.beginPath(); ctx.arc(0,0,size*.535,0,Math.PI*2); ctx.fill(); ctx.stroke();
     } else {
-      ctx.fillStyle='#071c3460'; ctx.beginPath(); ctx.arc(0,0,size*.48,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle=classicArt?'#10243bd9':'#071c3460'; ctx.beginPath(); ctx.arc(0,0,size*.48,0,Math.PI*2); ctx.fill();
     }
     if(!lessMotion) ctx.rotate(it.rot*Math.sin(it.phase+it.progress*4));
     drawIng(it.key,0,0,size);
@@ -1252,6 +1265,26 @@ function drawDonair(c, st, x, base, width, alpha=1){
 // A wide version of the same scene for the title screen and catalogue.
 function drawCounter(c,w,h){
   c.save(); c.scale(w/832,h/468);
+  if(classicArt) classicArt.wharf(c,832,468,0,387,true);
+  else classicWindows(c);
+  c.fillStyle='#d79451'; c.fillRect(0,387,832,81);
+  c.fillStyle='#7e4934'; c.fillRect(0,409,832,59);
+  c.fillStyle='#573629'; c.beginPath(); c.ellipse(416,412,234,17,0,0,Math.PI*2);c.fill();
+  c.fillStyle='#7b91a4'; roundRect(c,208,379,416,33,16); c.fill();
+  c.fillStyle='#e6f1f7'; roundRect(c,203,372,426,17,8); c.fill();
+  drawDonair(c,classic,416,383,412);
+  for(const [key,x,y,size,a] of [['onion',108,163,146,-.21],['banana',146,295,101,.17],['tomato',712,148,126,.16],['lettuce',694,276,115,.15],['sauce',405,128,125,-.04]]){
+    c.save(); c.translate(x,y); c.rotate(a);
+    c.lineWidth=5; c.lineCap='round'; c.strokeStyle='#ffecbd78';
+    if(key!=='sauce') for(let i=-1;i<=1;i+=2){
+      c.beginPath(); c.moveTo(i*13,-size*.49); c.lineTo(i*13,-size*.49-11-i*4); c.stroke();
+    }
+    ING[key].draw(c,size); c.restore();
+  }
+  c.restore();
+}
+
+function classicWindows(c){
   const glow=c.createLinearGradient(0,0,0,468);
   glow.addColorStop(0,'#11283f'); glow.addColorStop(1,'#285569');
   c.fillStyle=glow; c.fillRect(0,0,832,468);
@@ -1272,21 +1305,6 @@ function drawCounter(c,w,h){
     c.fillStyle=i%2?'#ffedc1':'#e26041';
     roundRect(c,i*76-39,-45,76,112,38); c.fill();
   }
-  c.fillStyle='#d79451'; c.fillRect(0,387,832,81);
-  c.fillStyle='#7e4934'; c.fillRect(0,409,832,59);
-  c.fillStyle='#573629'; c.beginPath(); c.ellipse(416,412,234,17,0,0,Math.PI*2);c.fill();
-  c.fillStyle='#7b91a4'; roundRect(c,208,379,416,33,16); c.fill();
-  c.fillStyle='#e6f1f7'; roundRect(c,203,372,426,17,8); c.fill();
-  drawDonair(c,classic,416,383,412);
-  for(const [key,x,y,size,a] of [['onion',108,163,146,-.21],['banana',146,295,101,.17],['tomato',712,148,126,.16],['lettuce',694,276,115,.15],['sauce',405,128,125,-.04]]){
-    c.save(); c.translate(x,y); c.rotate(a);
-    c.lineWidth=5; c.lineCap='round'; c.strokeStyle='#ffecbd78';
-    if(key!=='sauce') for(let i=-1;i<=1;i+=2){
-      c.beginPath(); c.moveTo(i*13,-size*.49); c.lineTo(i*13,-size*.49-11-i*4); c.stroke();
-    }
-    ING[key].draw(c,size); c.restore();
-  }
-  c.restore();
 }
 
 function drawFinishedOrder(c){
@@ -1383,7 +1401,7 @@ showMenu();
 window.addEventListener('resize', resize);
 new ResizeObserver(resize).observe(cv);
 function classicArtwork(){
-  drawCounter($('poster').getContext('2d'),832,468);
+  if(!counter && !studio) drawCounter($('poster').getContext('2d'),832,468);
   const finished=$('finishArt').getContext('2d');
   finished.clearRect(0,0,448,222);
   drawFinishedOrder(finished);
@@ -1391,29 +1409,39 @@ function classicArtwork(){
 function refreshArt(){
   if(!pixelShop){
     classicArtwork();
-    if(counter) counter.poster($('poster'),drawDonair,drawIng);
+    if(counter) counter.poster($('poster'),drawDonair);
     if(studio) studio.poster($('poster'));
   }
   renderRecipe();
+  if(state==='paused') showPreview();
 }
 refreshArt();
 window.funappsViews?.register(async (alternate,view,look)=>{
   const requested=view || (alternate?'pixels':'original');
   // Keep painting the current view while a new renderer downloads.
-  const nextStudio=requested==='studio' ? (await import('./studio.mjs')).makeStand(look) : null;
-  const nextCounter=requested==='counter' ? (await import('./counter.mjs')).makeCounter() : null;
+  const art=look ? await import('./studio.mjs') : null;
+  const mix=art && requested!=='stand' ? art.shopArt(look) : null;
+  const nextStudio=requested==='stand' ? art.makeStand(look) : null;
+  const nextCounter=requested==='counter' ? counter || (await import('./counter.mjs')).makeCounter() : null;
   const nextShop=requested==='pixels' ?
-    await (await import('./pixel-shop.mjs')).openShop($('poster'),$('finishArt')) : null;
+    await (await import('./pixel-shop.mjs')).openShop($('poster'),$('finishArt'),mix) : null;
   if(pixelShop && !nextShop) pixelShop.close();
-  counter?.close?.();
+  if(counter && !nextCounter) counter.close();
   studio?.close();
   studio=nextStudio;
   studio?.open();
   pixelShop=nextShop;
   counter=nextCounter;
+  counter?.setArt(mix);
+  document.body.toggleAttribute('data-remix',!!look);
+  const nextClassic=requested==='original' ? mix : null;
+  if(nextClassic!==classicArt) {
+    classicArt=nextClassic;
+    backdrop=buildHarbour();
+  }
   refreshArt();
-  if(state==='play') render();
-});
+  if(state==='play' || state==='paused') render();
+}, {playing:()=>state==='play',resume});
 resize();
 })();
 </script>

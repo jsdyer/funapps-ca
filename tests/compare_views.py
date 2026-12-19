@@ -15,6 +15,26 @@ VIEWS = {
     'donair-dash': {'pixels': 'pixel-shop.mjs', 'counter': 'counter.mjs'},
     'jellybean-row': {'miniature': 'miniature.mjs'},
 }
+SCENES = {'cabot-trail': 'driver', 'donair-dash': 'stand', 'jellybean-row': 'hillside'}
+
+
+def cameras(slug):
+    # The comparison sliders show the matched game captures. Studio previews
+    # cover one more playable camera for each of the three Atlantic games.
+    variants = VIEWS[slug].copy()
+    if slug in SCENES:
+        variants[SCENES[slug]] = 'studio.mjs'
+    return variants
+
+
+def choose_view(page, key, touch):
+    select = page.locator('[data-view-select]')
+    if select.is_visible():
+        select.select_option(key)
+    else:
+        button = page.locator(f'[data-view-switch="{key}"]')
+        button.tap() if touch else button.click()
+    expect(page.locator('[data-view-group]')).to_have_attribute('data-current', key, timeout=15000)
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -58,12 +78,15 @@ def check_gallery(page, base):
 
 
 def check_player(page, base, slug, touch, requests):
-    variants = VIEWS[slug]
+    variants = cameras(slug)
     target = base + '/play/' + slug + '/?example=1#round'
     requests.clear()
     page.goto(target)
     group = page.locator('[data-view-group]')
     expect(group).to_be_visible()
+    compact = touch and slug in SCENES
+    assert page.locator('[data-view-select]').is_visible() == compact
+    assert group.locator('[data-view-switch=original]').is_visible() != compact
     assert all('/play/shared/three/' not in u and not u.endswith(tuple(variants.values())) for u in requests)
     assert page.evaluate('document.querySelector(".fa-bar nav").scrollWidth <= innerWidth')
     frame = page.frames[-1]
@@ -72,11 +95,14 @@ def check_player(page, base, slug, touch, requests):
     for index, (key, asset) in enumerate(variants.items()):
         button = group.locator(f'[data-view-switch="{key}"]')
         if index:
+            frame.evaluate('window.focus()')
             page.keyboard.press('v')
         else:
-            button.tap() if touch else button.click()
+            choose_view(page, key, touch)
         expect(group).to_have_attribute('data-current', key, timeout=15000)
         expect(button).to_have_attribute('aria-pressed', 'true')
+        if compact:
+            expect(page.locator('[data-view-select]')).to_have_value(key)
         assert frame.evaluate('window.funappsViews.current') == key
         assert frame.evaluate('window.funappsViews.alternate')
         assert any(u.endswith(asset) for u in requests)
@@ -87,11 +113,9 @@ def check_player(page, base, slug, touch, requests):
     expect(group).to_have_attribute('data-current', 'original')
     assert page.url == target and frame.evaluate('window.sameGame && !window.funappsViews.alternate')
     if len(variants) > 1:
-        # Choose either alternate directly, then switch between them in reverse.
+        # Choose the cameras directly in reverse order.
         for key in reversed(variants):
-            button = group.locator(f'[data-view-switch="{key}"]')
-            button.tap() if touch else button.click()
-            expect(group).to_have_attribute('data-current', key)
+            choose_view(page, key, touch)
             assert page.url == shared[key] and frame.evaluate('window.sameGame')
     for key, url in shared.items():
         page.goto('about:blank')
@@ -99,7 +123,7 @@ def check_player(page, base, slug, touch, requests):
         expect(group).to_have_attribute('data-current', key, timeout=15000)
 
 
-def check_recovery(page, base):
+def check_recovery(page, base, touch):
     page.goto(base + '/play/donair-dash/?view=unknown&example=1#round')
     expect(page.locator('[data-view-group]')).to_be_visible()
     expect(page.locator('[data-view-switch=original]')).to_have_attribute('aria-pressed', 'true')
@@ -109,9 +133,14 @@ def check_recovery(page, base):
     page.route('**/counter.mjs', lambda route: route.abort())
     page.goto(base + '/play/donair-dash/?view=pixels&example=1#round')
     expect(page.locator('[data-view-group]')).to_have_attribute('data-current', 'pixels')
-    page.locator('[data-view-switch="counter"]').click()
+    if touch:
+        page.locator('[data-view-select]').select_option('counter')
+    else:
+        page.locator('[data-view-switch="counter"]').click()
     expect(page.locator('[data-view-group] [role=status]')).to_contain_text('original')
     expect(page.locator('[data-view-switch=original]')).to_have_attribute('aria-pressed', 'true')
+    if touch:
+        expect(page.locator('[data-view-select]')).to_have_value('original')
     assert page.url == base + '/play/donair-dash/?example=1#round'
 
     page.add_init_script("""const getContext = HTMLCanvasElement.prototype.getContext;
@@ -142,7 +171,7 @@ def main():
             for slug in VIEWS:
                 check_player(page, base, slug, touch, requests)
                 print(width, slug, 'passed')
-            check_recovery(page, base)
+            check_recovery(page, base, touch)
             page.close()
             assert not errors, errors
         browser.close()

@@ -238,7 +238,8 @@ With Umami enabled, page views, activity opens and saves, and outbound deal clic
 | Event | When it fires | Event fields |
 | --- | --- | --- |
 | `game-launch` | A visitor follows a Play link on the hub, a guide or the comparison page. | Game slug and button location (`hero`, `poster`, `guide-poster`, `arcade`, `search`, `guide`, `related`, `bulletin`, `press`, or `views`) and the view when selected explicitly. |
-| `game-view` | One view change, opening an alternate link or automatic fallback. One player may switch many times. | Game slug, view, Studio art style when applicable, source (`link`, `keyboard`, `button`, or `fallback`). |
+| `game-view` | One camera change, opening a link to an alternate view or automatic fallback. | Game slug, view, Studio art style when applicable, source (`link`, `keyboard`, `button`, or `fallback`). |
+| `game-style` | A change of art style within a view, including a reset or direct mix on the original view. | Game slug, view, style, source. |
 | `donair-start` / `donair-finish` | Start or complete a Donair Drop shift, including a replay or practice order. | Game slug, mode and current view. No score, time, ingredients or challenge date. |
 | `game-interaction` | First real control input on a play page, including game menu buttons. Toolbar and guide interactions do not count. | Game slug and current view when applicable. |
 | `game-engaged` | A later control input after 30 visible seconds since first input. At most once per page. Paused time can count. | Game slug and current view when applicable. |
@@ -277,9 +278,9 @@ The [comparison page](https://funapps.ca/views/) pairs gameplay captures taken a
 | Game | Alternate view | Rendering |
 | --- | --- | --- |
 | Rideau Lockmaster | [3D canal](https://funapps.ca/play/rideau-lockmaster/?view=3d) | Three.js with animated water and gates |
-| Cabot Trail | [Overhead](https://funapps.ca/play/cabot-trail/?view=overhead) | Second Canvas camera |
-| Donair Drop | [16-bit](https://funapps.ca/play/donair-dash/?view=pixels) or [Counter](https://funapps.ca/play/donair-dash/?view=counter) | Pixel diner or a waterfront prep counter with perspective |
-| Jellybean Row | [Miniature](https://funapps.ca/play/jellybean-row/?view=miniature) | Three.js streetscape |
+| Cabot Trail | [Overhead](https://funapps.ca/play/cabot-trail/?view=overhead) and [Driver](https://funapps.ca/play/cabot-trail/?view=driver) | Aerial and dashboard Canvas cameras |
+| Donair Drop | [Diner](https://funapps.ca/play/donair-dash/?view=pixels), [Counter](https://funapps.ca/play/donair-dash/?view=counter) and [Stand](https://funapps.ca/play/donair-dash/?view=stand) | 16-bit diner, waterfront prep counter and harbour takeout window |
+| Jellybean Row | [Miniature](https://funapps.ca/play/jellybean-row/?view=miniature) and [Hillside](https://funapps.ca/play/jellybean-row/?view=hillside) | Three.js streetscape and illustrated hillside |
 
 The public player owns the controls. The game registers a renderer with `window.funappsViews?.register` and keeps one simulation running. Use a dynamic import for assets needed only in the second view. A rejected load restores the original view. Call `window.funappsViews.fallback()` on WebGL context loss. Keep the local Three.js version in sync with `scripts/three_shared.py`.
 
@@ -287,14 +288,16 @@ The registry in `scripts/views.py` supplies labels, links and preview dimensions
 
 ## Creative Studio
 
-[Mix an Atlantic scene](https://funapps.ca/views/#studio) and launch Cabot Trail, Donair Drop or Jellybean Row with the same look. The sparkle opens Studio in the player. Select it again to collapse the controls. The original view buttons and V continue to work. A copied link carries the selections and supported challenge settings. A friend starts a fresh round. Saving a postcard creates a PNG in the browser.
+[Mix an Atlantic scene](https://funapps.ca/views/#studio) for Cabot Trail, Donair Drop or Jellybean Row. Use the camera buttons, phone menu or **V** to switch views. Open **Studio** to mix art, light and sky in any view. Close the controls to keep the mix, or use the reset arrow to bring back that view’s original artwork.
 
-A **game** owns its simulation, timers, input, scoring and saved records. A **view** maps world coordinates to the screen and maps touches back to world coordinates. Studio is one such view per supported game. Its **look** consists of art style, light and sky. The shared renderer draws a single scene with those settings. It cannot infer depth or the identity of an object from a finished frame.
+For example, [drive overhead at dusk](https://funapps.ca/play/cabot-trail/?view=overhead&style=paper&time=dusk&weather=stars), then press V for the view from the driver’s seat. Copy link shares the camera, look and supported challenge settings. A friend starts a fresh round. Save postcard on the gallery produces a PNG in the browser.
+
+Each **game** owns its simulation, timers, input, scoring and saved records. A **view** maps world coordinates to the screen and touches back to the world. A **look** supplies the same art, lighting and sky choices to every camera. The renderer draws each setting using the scene’s geometry and materials.
 
 ### Reusing the renderer
 
 1. For a game that uses the shared iframe player, add its slug and scene description to `STUDIO` in `scripts/views.py`. This enables the switcher, player controls and gallery even if the game has no other cameras. Use `GAMES` only for additional camera comparisons. Keep the model separate from drawing and register the switcher callback as described above.
-2. Put a lazy renderer in the game's `web/studio.mjs`. On `view === 'studio'`, the registered callback receives the frozen `look` as its third argument. Load the module before releasing the previous view. Let a failed import reject so the switcher can return to the original.
+2. Use `register(async (alternate, view, look) => { … })`. The third argument is a frozen mix on any camera or `null` for its native art. The optional `scene` in the registry names the postcard camera, which receives the default mix for native art. Older `?view=studio` links open that camera. Lazy-load assets before releasing the current view. Let failed imports reject so the switcher can recover. Use `window.funappsViews.viewQuery` for a camera and mix in share links.
 3. Call `createStudio()` from `/arcade/studio.mjs` once per surface. Pass logical dimensions and the existing context to `stage.draw(ctx, width, height, look, (c, art) => { … })`. Draw into `c`, which may have a different backing resolution. Use `art.coast`, `art.landmark`, polygons, lines, rectangles and ovals with the shared inks. Cache stable layers and draw text and target cues afterwards at native resolution.
 4. Export `preview(canvas, look)` to paint one representative frame at 640 × 360 with the same routines. The gallery imports this function without mounting games. There is no separate screenshot library for the combinations.
 5. Extend `tests/studio.py` with the game's controls and a progress check. Rebuild and run that suite and `tests/compare_views.py`. Exercise transitions during play, pause, touch alignment, copying, reload, reduced motion and failed downloads.

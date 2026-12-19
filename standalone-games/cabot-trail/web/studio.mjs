@@ -2,9 +2,10 @@
 // same geometry. Nothing here advances the clock, the car or the score.
 import {createStudio} from '/arcade/studio.mjs';
 import {TRACK,aligned,clamp,legAt} from './arcade-engine.js';
+import {trailColours,flurries} from './trail-art.js';
 import {curveAt} from './engine.js';
 
-const studio=createStudio();
+const gallery=createStudio();
 const cards=[];
 let road;
 const span=3.5*55/.32;  // Engine distance from a pickup's spawn to its catch.
@@ -54,16 +55,13 @@ function band(c,start,end,colour,from=0,to=1){
 
 function route(c,a,state,look){
   const {w,h,top,hood,depth,point,x}=road;
-  const winter=look.weather==='snow',night=look.time==='night';
-  const leg=legAt(state.elapsed);
-  const meadow=winter?'#c2dbe1':night?'#195160':['#689851','#87a34c','#d69942','#af6840'][leg];
-  const pavement=night?'#253553':look.time==='dusk'?'#5f525c':'#51636a';
+  const {snow:winter,night,meadow,playing,shoulder,forest}=trailColours(look,legAt(state.elapsed));
   // The hillside reaches the bottom corners, even on the outside of a bend.
   // The road crests a wooded headland before it disappears over the ridge.
   c.fillStyle=meadow;c.fillRect(0,0,w,h);
   a.coast('cabot',0,0,w,top/.615);
   const crest=x(0,0);
-  const bluff=winter?'#b2cdd8':night?'#25495a':'#396965';
+  const bluff=winter?(night?'#7695be':'#b2cdd8'):forest;
   const hills=[[0,.76],[.2,.84],[.35,.81],[.49,.89],[.61,.88],[.74,.93],[.87,.91],[1,.96],[1.08,1],[1,1.04],[0,1.04]];
   a.poly(hills.map(([u,v])=>[u*crest,v*top]),bluff);
   // Small spruces along the crest keep the vanishing point on solid land.
@@ -74,8 +72,8 @@ function route(c,a,state,look){
   }
   const verge=Array.from({length:25},(_,i)=>point(1.22+1.15*(i/22)**3,i/22));
   a.poly([[0,top],...verge,[0,hood+40]],meadow);
-  band(c,-3.16,1.14,winter?'#f3ffff':'#d5b77f');
-  band(c,-3,1,pavement);
+  band(c,-3.16,1.14,shoulder);
+  band(c,-3,1,playing);
   band(c,-3,-1,'#0a193326');
   band(c,-2.94,-2.916,a.cream);
   band(c,-1.045,-1.017,a.gold);
@@ -231,25 +229,13 @@ function cockpit(c,a,state,input,reduced){
   c.restore();
 }
 
-export function drawDrive(canvas,state,input,reduced,look){
-  const rect=canvas.getBoundingClientRect(),ratio=Math.min(devicePixelRatio||1,2);
-  const w=Math.max(1,Math.round(rect.width)),h=Math.max(1,Math.round(rect.height));
-  if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){
-    canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
-  }
-  const ctx=canvas.getContext('2d');
-  ctx.setTransform(ratio,0,0,ratio,0,0);
-  paint(ctx,w,h,state,input,reduced,look);
-}
-
-function paint(ctx,w,h,state,input,reduced,look){
+export function drawDrive(c,w,h,state,input,reduced,look,art){
   road=windscreen(w,h,state);
-  studio.draw(ctx,w,h,look,(c,art)=>{
-    route(c,art,state,look);
-    pickups(c,art,state,reduced);
-    cockpit(c,art,state,input,reduced);
-    if(state.invulnerable>1)art.rect(3,3,w-6,h-6,null,'#f79a47',6);
-  });
+  route(c,art,state,look);
+  if(look.weather==='snow')flurries(c,w,road.hood,reduced?0:state.elapsed,look.style==='pixel');
+  pickups(c,art,state,reduced);
+  cockpit(c,art,state,input,reduced);
+  if(state.invulnerable>1)art.rect(3,3,w-6,h-6,null,'#f79a47',6);
 }
 
 // Freeze one bend for the gallery. No animation, controls or game clock.
@@ -257,5 +243,7 @@ export function preview(canvas,look){
   canvas.width=640;canvas.height=360;
   const state={x:0,z:4470,elapsed:23,daylight:32,speed:55,
     objects:[{x:TRACK,y:.88,kind:'photo'},{x:-TRACK,y:.416,kind:'photo'}]};
-  paint(canvas.getContext('2d'),640,360,state,{target:.1},false,look);
+  gallery.draw(canvas.getContext('2d'),640,360,look,(c,art)=>{
+    drawDrive(c,640,360,state,{target:.1},false,look,art);
+  });
 }
